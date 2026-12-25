@@ -507,11 +507,7 @@ function Match:wireObjectives()
 	local safe = map.safe
 	self.safePrompt = Props.prompt(safe.pad, "Ввести код", "Сейф директора", 0)
 	self:onPrompt(self.safePrompt, function(player)
-		if not self.power then
-			Net.send(player, "Msg", "Сейф не працює без електрики", "info")
-			return
-		end
-		Net.send(player, "OpenSafe")
+		Net.send(player, "OpenSafe", (self:codeText()))
 	end)
 
 	-- 5. вихід
@@ -561,7 +557,7 @@ function Match:tryCode(player, code)
 		return
 	end
 	local safe = self.map.safe
-	if not self.power or self.team.exit or (safe.pad.Position - root.Position).Magnitude > 16 then
+	if self.team.exit or (safe.pad.Position - root.Position).Magnitude > 16 then
 		return
 	end
 	if code ~= self.code then
@@ -572,24 +568,28 @@ function Match:tryCode(player, code)
 	end
 	self.team.exit = true
 	self.safePrompt.Enabled = false
-	safe.door:Destroy()
-	safe.pad:Destroy()
+	safe.open()
 	self:broadcast("Event", "SafeOpen", safe.spot.Position)
-	self:broadcast("Msg", "Сейф відкрито! Головний ключ у вас. Біжіть до ВИХОДУ в приймальні", "good")
+	self:broadcast("Msg", "Сейф відкрито! Головний ключ у вас. ВИХІД тут, у приймальні", "good")
 	self:radio("Safe")
 	self:pushState()
 end
 
-function Match:pushState()
-	local t = self.team
-	local digits = ""
-	local found = 0
+-- "3 _ 7 _" і скільки цифр уже знайдено
+function Match:codeText()
+	local list, found = {}, 0
 	for i = 1, 4 do
-		digits ..= (t.digits[i] or "_") .. (if i < 4 then " " else "")
-		if t.digits[i] then
+		list[i] = self.team.digits[i] or "_"
+		if self.team.digits[i] then
 			found += 1
 		end
 	end
+	return table.concat(list, " "), found
+end
+
+function Match:pushState()
+	local t = self.team
+	local digits, found = self:codeText()
 	local list = {}
 	local function add(text, done)
 		table.insert(list, { text = text, done = done and true or false })
@@ -600,9 +600,7 @@ function Match:pushState()
 		add(`Перекрий газ: {t.valves}/{Config.Valves}`, t.valves >= Config.Valves)
 		add(if t.blue then "Відімкни сині двері" else "Знайди синій ключ", self.doors.Blue)
 	end
-	if self.doors.Blue or found > 0 then
-		add(`Код сейфа: {digits}`, t.exit)
-	end
+	add(if found == 4 then `Відкрий сейф у приймальні: {digits}` else `Сейф у приймальні. Код із записок: {digits}`, t.exit)
 	if t.exit then
 		add(if self.exitOpen then "БІЖИ ДО ВИХОДУ!" elseif self.exitOpening then "ВИЖИВИ, доки відчиняються ворота" else "Відчини головний вихід", false)
 	end
@@ -644,9 +642,7 @@ function Match:goals()
 			mark("blue", map.doors.Blue.lock.Position, "до синіх дверей")
 		end
 	end
-	if self.doors.Blue and self.power and t.digits[1] and t.digits[2] and t.digits[3] and t.digits[4] then
-		mark("safe", map.safe.pad.Position, "до сейфа в кабінеті директора")
-	end
+	mark("safe", map.safe.pad.Position, "до сейфа в приймальні") -- на мапі завжди, але останнім у списку
 	return out
 end
 

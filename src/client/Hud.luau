@@ -127,8 +127,9 @@ local function buildLobby()
 end
 
 local function buildSafe()
-	safeFrame = make("Frame", { Name = "Safe", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.62, 0.62), SizeConstraint = Enum.SizeConstraint.RelativeYY, BackgroundColor3 = C(28, 30, 32), BorderSizePixel = 0 }, gui)
+	safeFrame = make("Frame", { Name = "Safe", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.62, 0.62), SizeConstraint = Enum.SizeConstraint.RelativeYY, BackgroundColor3 = C(28, 30, 32), BorderSizePixel = 0, ZIndex = 10 }, gui)
 	make("UICorner", { CornerRadius = UDim.new(0.04, 0) }, safeFrame)
+	local known = text({ Name = "Known", Size = UDim2.fromScale(1.3, 0.08), Position = UDim2.fromScale(-0.15, -0.1), TextColor3 = C(255, 222, 150) }, safeFrame)
 	local entry = ""
 	local display = text({ Text = "_ _ _ _", Size = UDim2.fromScale(0.7, 0.16), Position = UDim2.fromScale(0.05, 0.04), TextColor3 = C(110, 230, 140) }, safeFrame)
 	local function show()
@@ -189,7 +190,8 @@ local function buildSafe()
 			close()
 		end
 	end)
-	Net.onClient("OpenSafe", function()
+	Net.onClient("OpenSafe", function(digits)
+		known.Text = if string.find(digits, "_", 1, true) then `Знайдено: {digits}   Решта цифр у записках` else `Код: {digits}`
 		entry = ""
 		show()
 		safeFrame.Visible = true

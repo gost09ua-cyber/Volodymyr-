@@ -79,6 +79,9 @@ local function setGoals(list)
 		used[key] = n + 1
 		local d = dot(0.05, KIND[g.kind] or C(255, 255, 255), 6)
 		d.Position = toMap(g.x + n * 9, g.z)
+		if g.kind == "safe" then
+			make("TextLabel", { Text = "СЕЙФ", BackgroundTransparency = 1, Font = Enum.Font.Oswald, TextScaled = true, TextColor3 = C(120, 255, 180), TextStrokeTransparency = 0.2, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(5, 1.5), ZIndex = 6 }, d)
+		end
 		table.insert(marks, d)
 	end
 end

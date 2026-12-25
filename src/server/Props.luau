@@ -292,21 +292,47 @@ function Props.closet(parent, b)
 		part(m, "Slat", Vector3.new(3.8, 0.24, 0.2), at(b, 0, 4.2 + i * 0.72, 3.5), col, M.Metal)
 	end
 	part(m, "DoorGap", Vector3.new(0.08, 8, 0.24), at(b, 0, 4, 3.5), DARK, M.Metal)
-	-- усередині: кров, подряпини й написи тих, хто ховався тут раніше
-	local BLOOD = C(84, 8, 6)
-	local function inner(name, size, x, y, z, str, color, side)
-		local p = part(m, name, size, at(b, x, y, z), BLOOD, M.SmoothPlastic, { Transparency = 1, CanCollide = false })
-		local label = Props.text(p, side, str, color, Enum.Font.Oswald)
-		label.Rotation = math.random(-8, 8)
+	-- усередині без написів: щоразу інший малюнок на задній стінці, видно крізь щілини
+	local BLOOD, BLACK = C(84, 8, 6), C(6, 4, 4)
+	local function mark(size, x, y, angle, color, z)
+		part(m, "Mark", size, at(b, x, y, z or 0.33) * CFrame.Angles(0, 0, math.rad(angle or 0)), color or BLOOD, M.SmoothPlastic, { CanCollide = false })
 	end
-	inner("InnerText", Vector3.new(2.6, 0.7, 0.04), 0, 6.3, 3.37, ({ "ТИХО", "ВОНА ТУТ", "|||| |||| |||", "НЕ ДИХАЙ" })[math.random(4)], C(150, 16, 10), Enum.NormalId.Back)
-	inner("BackText", Vector3.new(3.4, 2.4, 0.04), 0, 5.4, 0.33, "НАС БУЛО 13", C(130, 12, 8), Enum.NormalId.Front)
+	local art = math.random(4)
+	if art == 1 then
+		-- обличчя, намальоване пальцем: чорні очі, з яких тече, і зубатий рот
+		for _, side in { -1, 1 } do
+			mark(Vector3.new(0.62, 0.8, 0.04), side * 0.62, 5.5, side * 14, BLACK)
+			mark(Vector3.new(0.1, math.random(9, 18) / 10, 0.04), side * 0.62, 4.6, 0)
+		end
+		for k = -4, 4 do
+			mark(Vector3.new(0.1, 0.62, 0.04), k * 0.24, 4.05 + math.abs(k) * 0.09, if k % 2 == 0 then 32 else -32)
+		end
+	elseif art == 2 then
+		-- криваві відбитки долонь, що сповзають донизу
+		for k = 1, 3 do
+			local x, y = -1.9 + k * 0.95, math.random(44, 60) / 10
+			mark(Vector3.new(0.46, 0.5, 0.04), x, y)
+			for f = -1.5, 1.5 do
+				mark(Vector3.new(0.09, 0.42, 0.04), x + f * 0.13, y + 0.44, -f * 7)
+			end
+			mark(Vector3.new(0.09, 0.34, 0.04), x + 0.32, y + 0.06, -50)
+			mark(Vector3.new(0.3, 1.5, 0.03), x, y - 0.9)
+		end
+	elseif art == 3 then
+		-- глибокі сліди кігтів
+		for k = 0, 3 do
+			mark(Vector3.new(0.09, 2.6, 0.04), -0.75 + k * 0.42, 5 + (k % 2) * 0.2, -22, BLACK)
+			mark(Vector3.new(0.05, 2.1, 0.05), -0.7 + k * 0.42, 5, -22)
+		end
+	end
 	for _ = 1, 5 do
-		-- патьоки на задній стінці й дверцятах
+		-- патьоки на задній стінці
 		local long = math.random(6, 22) / 10
-		local x = math.random(-16, 16) / 10
-		part(m, "Blood", Vector3.new(0.12, long, 0.04), at(b, x, 5 - long / 2, 0.33), BLOOD, M.SmoothPlastic, { CanCollide = false })
-		part(m, "Blood", Vector3.new(0.09, long * 0.35, 0.04), at(b, x, 6.75 - long * 0.17, 3.37), BLOOD, M.SmoothPlastic, { CanCollide = false })
+		mark(Vector3.new(0.12, long, 0.04), math.random(-16, 16) / 10, 4 - long / 2)
+	end
+	-- на дверцятах, просто перед очима, лише тонкі подряпини
+	for k = 0, 2 do
+		mark(Vector3.new(0.04, 0.9, 0.04), 0.9 + k * 0.16, 6.5, -16, BLACK, 3.37)
 	end
 	local handle = part(m, "Handle", Vector3.new(0.2, 0.9, 0.3), at(b, 0.5, 4.3, 3.7), C(130, 120, 90), M.Metal)
 	return {
@@ -398,11 +424,39 @@ end
 
 function Props.safe(parent, b)
 	local m = model(parent, "Safe")
-	part(m, "Body", Vector3.new(3.6, 3.8, 2.6), at(b, 0, 1.9, 1.5), C(52, 56, 58), M.DiamondPlate)
-	local door = part(m, "Door", Vector3.new(3, 3.2, 0.25), at(b, 0, 1.9, 2.9), C(70, 74, 76), M.Metal)
-	local pad = part(m, "Pad", Vector3.new(0.9, 1.1, 0.12), at(b, 0.7, 2.2, 3.05), C(30, 90, 60), M.Neon)
-	Props.light(pad, C(60, 200, 120), 5, 0.6)
-	return { model = m, door = door, pad = pad, spot = at(b, 0, 3.8, 1.5) }
+	local col = C(74, 80, 84)
+	-- порожнистий корпус: коли дверцята відчиняться, усередині видно ключ
+	part(m, "Back", Vector3.new(4.4, 5, 0.3), at(b, 0, 2.5, 0.3), col, M.Metal)
+	part(m, "L", Vector3.new(0.4, 5, 2.6), at(b, -2, 2.5, 1.5), col, M.Metal)
+	part(m, "R", Vector3.new(0.4, 5, 2.6), at(b, 2, 2.5, 1.5), col, M.Metal)
+	part(m, "Top", Vector3.new(4.4, 0.4, 2.6), at(b, 0, 4.8, 1.5), col, M.Metal)
+	part(m, "Bottom", Vector3.new(4.4, 0.8, 2.6), at(b, 0, 0.4, 1.5), col, M.Metal)
+	local _, ring = Props.key(m, at(b, 0, 1.6, 1.4), C(240, 200, 90))
+	-- дверцята: усі ці деталі повертаються разом
+	local hinge = at(b, -1.8, 2.6, 2.8)
+	local pad = part(m, "Pad", Vector3.new(1.1, 1.3, 0.14), at(b, 0.85, 3, 3.06), C(60, 230, 130), M.Neon)
+	local door = {
+		part(m, "Door", Vector3.new(3.6, 3.8, 0.35), at(b, 0, 2.7, 2.8), C(96, 102, 106), M.DiamondPlate),
+		pad,
+		part(m, "Hub", Vector3.new(0.5, 0.5, 0.4), at(b, -0.7, 2.7, 3.1), C(190, 160, 80), M.Metal),
+	}
+	for k = 0, 2 do
+		table.insert(door, part(m, "Wheel", Vector3.new(0.16, 1.7, 0.16), at(b, -0.7, 2.7, 3.2) * CFrame.Angles(0, 0, math.rad(k * 60)), C(190, 160, 80), M.Metal))
+	end
+	Props.light(pad, C(90, 240, 150), 14, 1.4)
+	local sign = part(m, "Sign", Vector3.new(3.4, 1.1, 0.12), at(b, 0, 5.8, 0.4), C(18, 20, 20), M.Metal)
+	local _, gui = Props.text(sign, Enum.NormalId.Back, "СЕЙФ", C(110, 250, 160))
+	gui.LightInfluence = 0 -- напис світиться й без електрики
+	local function open()
+		pad.Color = C(30, 60, 44)
+		ring.Transparency = 0
+		local turn = hinge * CFrame.Angles(0, math.rad(-110), 0) * hinge:Inverse()
+		for _, d in door do
+			d.CanCollide = false
+			d.CFrame = turn * d.CFrame
+		end
+	end
+	return { model = m, pad = pad, open = open, spot = at(b, 0, 3.8, 1.5) }
 end
 
 return Props

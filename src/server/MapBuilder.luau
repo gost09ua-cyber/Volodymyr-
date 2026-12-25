@@ -284,8 +284,20 @@ function MapBuilder.build(parent)
 		end
 		if r.kind == "generator" then
 			out.generator = Props.generator(furniture, pop().base)
-		elseif r.kind == "office" then
-			out.safe = Props.safe(furniture, pop().base)
+		elseif r.kind == "reception" then
+			-- сейф на стіні навпроти старту: його видно з першої секунди
+			local start, best = center(MapData.Start), 1
+			local function far(slot)
+				return slot.base.Position.Z + math.abs(slot.base.Position.X - start.X) * 0.1
+			end
+			for i, slot in slots do
+				if far(slot) < far(slots[best]) then
+					best = i
+				end
+			end
+			local slot = table.remove(slots, best)
+			claim(slot)
+			out.safe = Props.safe(furniture, slot.base)
 		end
 		if isValveRoom[r.id] then
 			table.insert(out.valves, Props.valve(furniture, pop().base))
