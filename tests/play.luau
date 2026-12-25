@@ -155,7 +155,7 @@ local function any()
 end
 local function use(promptParent, prompt, done, goal)
 	-- повторюємо, доки дія справді не відбудеться (бота могли спіймати на півдорозі)
-	for _ = 1, 25 do
+	for _ = 1, 60 do
 		local b = any()
 		if not b or not match.running then
 			return
@@ -175,7 +175,7 @@ local function use(promptParent, prompt, done, goal)
 		end
 	end
 	if match.running then
-		error(`бот 25 разів не зміг: {promptParent.Name} {promptParent.Position}, спіймано {caught}, час {match.clock}, стан {match.monster and match.monster.state}, бот {bots[1].Character.HumanoidRootPart.Position}, останнє: {seenMsgs[#seenMsgs]}`)
+		error(`бот 60 разів не зміг: {promptParent.Name} {promptParent.Position}, спіймано {caught}, час {match.clock}, стан {match.monster and match.monster.state}, бот {bots[1].Character.HumanoidRootPart.Position}, останнє: {seenMsgs[#seenMsgs]}`)
 	end
 end
 local function collect(name, zone)

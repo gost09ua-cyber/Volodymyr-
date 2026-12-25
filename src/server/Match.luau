@@ -44,8 +44,8 @@ function Match.new(onDone, level, party)
 	end
 	-- за великою командою вона стежить пильніше
 	local diff = table.clone(Config.Difficulty[level])
-	diff.Rest /= 1 + 0.12 * (party - 1)
-	diff.Near += 0.03 * (party - 1)
+	diff.Rest /= 1 + 0.07 * (party - 1)
+	diff.Near += 0.015 * (party - 1)
 	local self = setmetatable({
 		onDone = onDone,
 		diff = diff,
