@@ -154,13 +154,12 @@ function Controls.init()
 		end
 		updateCameraMode()
 	end)
-	-- у шафі одразу дивимось крізь щілини назовні
 	player:GetAttributeChangedSignal("Hidden"):Connect(function()
-		task.wait(0.1)
-		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-		if player:GetAttribute("Hidden") and root then
+		-- виходимо обличчям у кімнату, а не в стінку
+		local view = player:GetAttribute("ClosetView")
+		if not player:GetAttribute("Hidden") and view and playing() then
 			local cam = workspace.CurrentCamera
-			cam.CFrame = CFrame.lookAt(cam.CFrame.Position, cam.CFrame.Position + root.CFrame.LookVector)
+			cam.CFrame = CFrame.lookAt(cam.CFrame.Position, cam.CFrame.Position + view.LookVector)
 		end
 	end)
 	updateCameraMode()
@@ -168,10 +167,11 @@ function Controls.init()
 	-- У ШАФІ: камера не крутиться, а одразу дивиться крізь щілини на вихід
 	RunService:BindToRenderStep("ClosetView", Enum.RenderPriority.Camera.Value + 2, function()
 		local cam = workspace.CurrentCamera
-		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-		if root and playing() and player:GetAttribute("Hidden") and cam.CameraType ~= Enum.CameraType.Scriptable then
+		-- напрямок дає сервер: сам персонаж у виді від першої особи крутиться за камерою
+		local view = player:GetAttribute("ClosetView")
+		if view and playing() and player:GetAttribute("Hidden") and cam.CameraType ~= Enum.CameraType.Scriptable then
 			local breath = math.sin(os.clock() * 1.6) * 0.025
-			cam.CFrame = root.CFrame * CFrame.new(0.35, 2.25 + breath, -0.1)
+			cam.CFrame = view * CFrame.new(0.35, 2.25 + breath, -0.1)
 		end
 	end)
 

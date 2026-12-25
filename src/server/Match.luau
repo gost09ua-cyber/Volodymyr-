@@ -679,6 +679,7 @@ function Match:wireClosets()
 			c.occupant = player
 			rec.closet = c
 			self:setLight(rec, false)
+			player:SetAttribute("ClosetView", c.inside) -- куди дивитися: крізь щілини на вихід
 			player:SetAttribute("Hidden", true)
 			prompt.ActionText = "Вийти"
 			root.Anchored = true

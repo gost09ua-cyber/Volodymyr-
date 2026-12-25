@@ -7,8 +7,8 @@ local C, M = Color3.fromRGB, Enum.Material
 local A = CFrame.Angles
 
 local PALETTES = {
-	nurse = { skin = C(66, 60, 52), cloth = C(92, 88, 78), hair = C(12, 10, 10), stain = C(74, 18, 14), eye = C(255, 236, 200) },
-	shadow = { skin = C(6, 6, 8), cloth = C(4, 4, 6), hair = C(2, 2, 3), stain = C(3, 3, 3), eye = C(255, 40, 30) },
+	nurse = { skin = C(46, 42, 36), cloth = C(40, 38, 33), hair = C(12, 10, 10), stain = C(74, 18, 14), eye = C(255, 236, 200) },
+	shadow = { skin = C(0, 0, 0), cloth = C(0, 0, 0), hair = C(0, 0, 0), stain = C(60, 0, 0), eye = C(255, 40, 30) },
 }
 
 function Creature.new(style, parent)
@@ -26,7 +26,8 @@ function Creature.new(style, parent)
 		p.CanTouch = false
 		p.Size = size
 		p.Color = color
-		p.Material = material or M.SmoothPlastic
+		-- чорний неон не відбиває світла: тінь лишається чорною навіть під ліхтариком
+		p.Material = if style == "shadow" then M.Neon else material or M.SmoothPlastic
 		p.TopSurface = Enum.SurfaceType.Smooth
 		p.BottomSurface = Enum.SurfaceType.Smooth
 		if mesh then
@@ -43,13 +44,13 @@ function Creature.new(style, parent)
 	local S = Enum.MeshType.Sphere
 
 	-- тулуб і рвана сукня
-	add("torso", Vector3.new(1.7, 1.5, 0.9), CFrame.new(0, 2, 0), pal.cloth, M.Fabric)
-	add("torso", Vector3.new(1.25, 1.3, 0.75), CFrame.new(0, 0.7, 0), pal.cloth, M.Fabric)
-	add("torso", Vector3.new(1.1, 1, 0.05), CFrame.new(0.2, 1.7, -0.47), pal.stain, M.Fabric)
-	add("torso", Vector3.new(1.6, 1.6, 1.2), CFrame.new(0, -0.6, 0), pal.cloth, M.Fabric)
+	add("torso", Vector3.new(1.7, 1.5, 0.9), CFrame.new(0, 2, 0), pal.cloth)
+	add("torso", Vector3.new(1.25, 1.3, 0.75), CFrame.new(0, 0.7, 0), pal.cloth)
+	add("torso", Vector3.new(1.1, 1, 0.05), CFrame.new(0.2, 1.7, -0.47), pal.stain)
+	add("torso", Vector3.new(1.6, 1.6, 1.2), CFrame.new(0, -0.6, 0), pal.cloth)
 	for i = -1, 1 do
-		add("torso", Vector3.new(0.5, 1.3, 0.1), CFrame.new(i * 0.55, -1.8 - math.abs(i) * 0.25, -0.5) * A(0.1, 0, i * 0.08), pal.cloth, M.Fabric)
-		add("torso", Vector3.new(0.5, 1.5, 0.1), CFrame.new(i * 0.55, -1.8, 0.5) * A(-0.1, 0, i * 0.08), pal.cloth, M.Fabric)
+		add("torso", Vector3.new(0.5, 1.3, 0.1), CFrame.new(i * 0.55, -1.8 - math.abs(i) * 0.25, -0.5) * A(0.1, 0, i * 0.08), pal.cloth)
+		add("torso", Vector3.new(0.5, 1.5, 0.1), CFrame.new(i * 0.55, -1.8, 0.5) * A(-0.1, 0, i * 0.08), pal.cloth)
 	end
 	add("torso", Vector3.new(0.4, 0.9, 0.4), CFrame.new(0, 3.1, -0.1), pal.skin)
 	-- голова

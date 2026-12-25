@@ -53,7 +53,7 @@ end
 
 local function faceLight(creature, color)
 	local p = Fx.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, Transparency = 1, Size = Vector3.new(0.2, 0.2, 0.2) }, creature.model)
-	Fx.make("PointLight", { Color = color or Color3.fromRGB(255, 170, 130), Range = 9, Brightness = 0.9 }, p)
+	Fx.make("PointLight", { Color = color or Color3.fromRGB(255, 170, 130), Range = 9, Brightness = 1.3 }, p)
 	return p
 end
 
@@ -278,14 +278,19 @@ function Scares.strong.reveal()
 	local lamp = faceLight(c)
 	Sfx.play("Click", 0.8, 1, 3)
 	Sfx.scream("FearHit", 1.3, 1.2, 4)
+	Hud.hide(true)
 	local t = 0
 	-- просто стоїть і дивиться. Це найгірше
 	while t < 1.1 and ok() do
 		local dt = RunService.RenderStepped:Wait()
 		t += dt
-		c:pose(facing(spot), dt, 0, "idle")
-		lamp.CFrame = CFrame.new(spot:Lerp(floorPos(eye().Position), 0.35) + Vector3.new(0, 5, 0))
+		-- вона вища за двері: нахиляємо, щоб обличчя було навпроти твого
+		local now = eye().Position
+		local target = Vector3.new(spot.X, now.Y + 0.2, spot.Z)
+		c:faceAt(CFrame.lookAt(target, now), dt, "idle")
+		lamp.CFrame = CFrame.new(target:Lerp(now, 0.45) - Vector3.new(0, 1, 0))
 	end
+	Hud.hide(false)
 	c:destroy()
 	return finish(4)
 end
@@ -324,7 +329,7 @@ function Scares.strong.crowd()
 		local dt = RunService.RenderStepped:Wait()
 		t += dt
 		for _, it in all do
-			it.c:pose(facing(it.p), dt, 0, if t > 1.1 then "reach" else "idle")
+			it.c:pose(facing(it.p) * CFrame.new(0, -2, 0), dt, 0, if t > 1.1 then "reach" else "idle")
 		end
 	end
 	Fx.setBlack(0)
