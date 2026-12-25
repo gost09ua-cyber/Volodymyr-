@@ -9,7 +9,7 @@ local Sfx = require(script.Parent.Sfx)
 local Hud = require(script.Parent.Hud)
 local Fx = require(script.Parent.CameraFx)
 
-local Controls = { flicker = 0, deadUntil = 0 } -- flicker: 0..1, ліхтарик блимає поруч із нею
+local Controls = { flicker = 0, deadUntil = 0, onMap = nil :: any } -- flicker: 0..1, ліхтарик блимає поруч із нею
 local player = Players.LocalPlayer
 local crouched, sprinting = false, false
 local beamPart, beam, fill
@@ -115,18 +115,18 @@ function Controls.init()
 		local k = input.KeyCode
 		if k == Enum.KeyCode.F or k == Enum.KeyCode.ButtonY then
 			Controls.light()
-		elseif k == Enum.KeyCode.LeftShift then
+		elseif k == Enum.KeyCode.LeftShift or k == Enum.KeyCode.RightShift then
 			setSprint(true)
 		elseif k == Enum.KeyCode.ButtonL3 then
 			setSprint(not sprinting)
-		elseif k == Enum.KeyCode.C or k == Enum.KeyCode.LeftControl or k == Enum.KeyCode.ButtonB then
+		elseif k == Enum.KeyCode.LeftControl or k == Enum.KeyCode.RightControl or k == Enum.KeyCode.ButtonB then
 			toggleCrouch()
 		elseif input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			spectateIndex += 1
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
-		if input.KeyCode == Enum.KeyCode.LeftShift and sprinting then
+		if (input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift) and sprinting then
 			setSprint(false)
 		end
 	end)
@@ -136,6 +136,11 @@ function Controls.init()
 			setSprint(not sprinting)
 		end,
 		crouchToggle = toggleCrouch,
+		map = function()
+			if Controls.onMap then
+				Controls.onMap()
+			end
+		end,
 	})
 
 	for _, name in { "InMatch", "Alive" } do

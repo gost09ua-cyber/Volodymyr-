@@ -145,6 +145,19 @@ Boiler room
 Corridor {1}
 Code digit #{1}: {2}
 Note #{1}. Digit: {2}
+Close
+Stairs
+Elevator
+Floor {1}
+The elevator has no power. Start the generator first
+Pills
+Pills: your stamina lasts longer ({1} s)
+Intensive Care
+Pharmacy
+Treatment Room
+Canteen
+Staff Room
+Doctor's Office
 Tags
 Gas
 PART 1: NIGHT SHIFT

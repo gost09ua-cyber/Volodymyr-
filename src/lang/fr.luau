@@ -145,6 +145,19 @@ Chaufferie
 Couloir {1}
 Chiffre n° {1} : {2}
 Note n° {1}. Chiffre : {2}
+Fermer
+Escalier
+Ascenseur
+Étage {1}
+L'ascenseur n'a pas de courant. Démarre d'abord le générateur
+Pilules
+Pilules : ton endurance dure plus longtemps ({1} s)
+Réanimation
+Pharmacie
+Salle de soins
+Cantine
+Salle du personnel
+Cabinet du médecin
 Plaques
 Gaz
 PARTIE 1 : GARDE DE NUIT

@@ -145,6 +145,19 @@ Bilik dandang
 Koridor {1}
 Nombor kod {1}: {2}
 Nota {1}. Nombor: {2}
+Tutup
+Tangga
+Lif
+Tingkat {1}
+Lif tiada kuasa. Hidupkan penjana dahulu
+Pil
+Pil: stamina anda tahan lebih lama ({1} s)
+Rawatan rapi
+Farmasi
+Bilik rawatan
+Kantin
+Bilik kakitangan
+Bilik doktor
 Tag
 Gas
 ]==]

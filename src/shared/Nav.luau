@@ -13,6 +13,7 @@ export type Nav = typeof(setmetatable(
 		solid: { boolean }, -- стіна
 		soft: { boolean }, -- меблі (монстр їх обходить, якщо може)
 		opening: { boolean },
+		links: { [number]: number }, -- сходи: клітинка на одному поверсі -> клітинка на іншому
 	},
 	Nav
 ))
@@ -44,7 +45,9 @@ function Nav.new(): Nav
 		carve(r, true)
 	end
 	carve(MapData.Porch)
-	return setmetatable({ solid = solid, soft = soft, opening = opening }, Nav)
+	local s = MapData.Stairs
+	local low, high = index(s.x, s.y), index(s.x, s.up)
+	return setmetatable({ solid = solid, soft = soft, opening = opening, links = { [low] = high, [high] = low } }, Nav)
 end
 
 function Nav.setDoor(self: Nav, door: MapData.Door, isOpen: boolean)
@@ -69,6 +72,10 @@ end
 
 function Nav.toWorld(cx: number, cy: number): Vector3
 	return ORIGIN + Vector3.new((cx - 0.5) * CELL, 0, (cy - 0.5) * CELL)
+end
+
+function Nav.floorAt(cy: number): number
+	return if cy > MapData.FLOOR_ROWS then 2 else 1
 end
 
 function Nav.isOpenAt(self: Nav, pos: Vector3): boolean
@@ -166,8 +173,17 @@ function Nav.path(self: Nav, from: Vector3, to: Vector3): { Vector3 }?
 		if not closed[cur] then
 			closed[cur] = true
 			local cx, cy = (cur - 1) % W + 1, (cur - 1) // W + 1
-			for k = 1, 4 do
-				local x, y = cx + DX[k], cy + DY[k]
+			for k = 1, 5 do
+				local x, y
+				if k == 5 then
+					local link = self.links[cur]
+					if not link then
+						break
+					end
+					x, y = (link - 1) % W + 1, (link - 1) // W + 1
+				else
+					x, y = cx + DX[k], cy + DY[k]
+				end
 				if not self:isSolid(x, y) then
 					local nb = index(x, y)
 					local cost = g[cur] + (if self.soft[nb] then 4 else 1)
@@ -175,7 +191,7 @@ function Nav.path(self: Nav, from: Vector3, to: Vector3): { Vector3 }?
 						g[nb] = cost
 						came[nb] = cur
 						n += 1
-						heapN[n], heapF[n] = nb, cost + math.abs(x - gx) + math.abs(y - gy)
+						heapN[n], heapF[n] = nb, cost + (if Nav.floorAt(y) == Nav.floorAt(gy) then math.abs(x - gx) + math.abs(y - gy) else 0)
 						local j = n
 						while j > 1 and heapF[j] < heapF[j // 2] do
 							local p = j // 2
@@ -211,7 +227,7 @@ function Nav.randomNear(self: Nav, pos: Vector3, minD: number, maxD: number): Ve
 	for _ = 1, 40 do
 		local a, d = math.random() * math.pi * 2, minD + math.random() * (maxD - minD)
 		local x, y = math.floor(cx + math.cos(a) * d + 0.5), math.floor(cy + math.sin(a) * d + 0.5)
-		if not self:isSolid(x, y) and y < 33 and not self.soft[index(x, y)] then
+		if not self:isSolid(x, y) and (y < 33 or y > MapData.FLOOR_ROWS) and not self.soft[index(x, y)] then
 			return Nav.toWorld(x, y)
 		end
 	end

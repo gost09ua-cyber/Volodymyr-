@@ -145,6 +145,19 @@ Ruang ketel
 Koridor {1}
 Angka kode no. {1}: {2}
 Catatan no. {1}. Angka: {2}
+Tutup
+Tangga
+Lift
+Lantai {1}
+Lift tidak ada listrik. Nyalakan generator dulu
+Pil
+Pil: staminamu tahan lebih lama ({1} dtk)
+Perawatan intensif
+Apotek
+Ruang tindakan
+Kantin
+Ruang staf
+Ruang dokter
 Label
 Gas
 BAGIAN 1: SIF MALAM

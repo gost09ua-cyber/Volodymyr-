@@ -145,6 +145,19 @@ Kazan dairesi
 Koridor {1}
 Kod rakamı {1}: {2}
 Not {1}. Rakam: {2}
+Kapat
+Merdiven
+Asansör
+{1}. kat
+Asansörde elektrik yok. Önce jeneratörü çalıştır
+Haplar
+Haplar: dayanıklılığın daha uzun sürer ({1} sn)
+Yoğun bakım
+Eczane
+Tedavi odası
+Yemekhane
+Personel odası
+Doktor odası
 Künyeler
 Gaz
 BÖLÜM 1: GECE NÖBETİ

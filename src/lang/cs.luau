@@ -145,6 +145,19 @@ Kotelna
 Chodba {1}
 Číslice kódu {1}: {2}
 Lístek {1}. Číslice: {2}
+Zavřít
+Schody
+Výtah
+{1}. patro
+Výtah nemá proud. Nejdřív spusť generátor
+Prášky
+Prášky: síly vydrží déle ({1} s)
+Jednotka intenzivní péče
+Lékárna
+Ošetřovna
+Jídelna
+Místnost personálu
+Ordinace lékaře
 Štítky
 Plyn
 ]==]

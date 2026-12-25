@@ -145,6 +145,19 @@ Dhoma e kaldajës
 Korridori {1}
 Shifra {1} e kodit: {2}
 Letra {1}. Shifra: {2}
+Mbyll
+Shkallët
+Ashensori
+Kati {1}
+Ashensori nuk ka rrymë. Ndiz më parë gjeneratorin
+Hape
+Hape: forca zgjat më shumë ({1} s)
+Kujdesi intensiv
+Farmacia
+Dhoma e trajtimit
+Mensa
+Dhoma e stafit
+Zyra e mjekut
 Etiketat
 Gazi
 ]==]

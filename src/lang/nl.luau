@@ -145,6 +145,19 @@ Ketelruimte
 Gang {1}
 Codecijfer {1}: {2}
 Briefje {1}. Cijfer: {2}
+Sluiten
+Trap
+Lift
+Verdieping {1}
+De lift heeft geen stroom. Start eerst de generator
+Pillen
+Pillen: je uithouding duurt langer ({1} s)
+Intensive care
+Apotheek
+Behandelkamer
+Kantine
+Personeelskamer
+Artsenkamer
 Labels
 Gas
 ]==]

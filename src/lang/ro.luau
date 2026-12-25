@@ -145,6 +145,19 @@ Camera cazanelor
 Coridorul {1}
 Cifra {1} din cod: {2}
 Biletul {1}. Cifra: {2}
+Închide
+Scări
+Lift
+Etajul {1}
+Liftul nu are curent. Pornește mai întâi generatorul
+Pastile
+Pastile: rezistența ține mai mult ({1} s)
+Terapie intensivă
+Farmacie
+Sala de tratament
+Cantină
+Camera personalului
+Cabinetul medicului
 Ecusoane
 Gaz
 ]==]

@@ -145,6 +145,19 @@ Heizraum
 Flur {1}
 Codeziffer Nr. {1}: {2}
 Zettel Nr. {1}. Ziffer: {2}
+Schließen
+Treppe
+Aufzug
+Etage {1}
+Der Aufzug hat keinen Strom. Starte zuerst den Generator
+Pillen
+Pillen: Deine Ausdauer hält länger ({1} s)
+Intensivstation
+Apotheke
+Behandlungsraum
+Kantine
+Personalraum
+Arztzimmer
 Marken
 Gas
 TEIL 1: NACHTSCHICHT

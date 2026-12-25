@@ -132,6 +132,17 @@ local function walk(b, goal, reach)
 		end
 		local t = path[i] or flat
 		local d = t - p
+		if d.Magnitude > 14 and path[i] and i > 1 then
+			-- наступна точка на іншому поверсі: тиснемо E на сходах
+			for _, q in match.map.portals do
+				if q.kind == "stairs" and q.floor == Nav.floorAt(select(2, Nav.toCell(p))) then
+					root.AssemblyLinearVelocity = V3.zero
+					q.prompt.Triggered:Fire(b)
+				end
+			end
+			path = nil
+			return false
+		end
 		if d.Magnitude < 1 then
 			i += 1
 			if i > #path + 1 then
@@ -168,7 +179,7 @@ local function use(promptParent, prompt, done, goal)
 			if rec.lives == deaths and not rec.busy and promptParent.Parent then
 				prompt.Triggered:Fire(b)
 			end
-			run(0.2)
+			run(0.45)
 			if not done or done() then
 				return
 			end

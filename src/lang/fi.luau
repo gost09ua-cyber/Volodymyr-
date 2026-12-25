@@ -145,6 +145,19 @@ Kattilahuone
 Käytävä {1}
 Koodin numero {1}: {2}
 Lappu {1}. Numero: {2}
+Sulje
+Portaat
+Hissi
+Kerros {1}
+Hississä ei ole virtaa. Käynnistä ensin generaattori
+Pillerit
+Pillerit: voimat kestävät pidempään ({1} s)
+Teho-osasto
+Apteekki
+Hoitohuone
+Ruokala
+Henkilökunnan huone
+Lääkärin huone
 Laatat
 Kaasu
 ]==]

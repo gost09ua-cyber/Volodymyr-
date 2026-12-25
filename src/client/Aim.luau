@@ -26,7 +26,7 @@ local function pick()
 					-- під ліжком працює лише кнопка «Вийти» цього ж ліжка
 					score = if p:GetAttribute("Hideout") then -(p.Position - root.Position).Magnitude else nil
 				else
-					score = to.Unit:Dot(cam.CFrame.LookVector) - to.Magnitude * 0.004
+					score = to.Unit:Dot(cam.CFrame.LookVector) - to.Magnitude * 0.004 - (if p:GetAttribute("Opened") then 0.04 else 0) -- річ у шухляді важливіша за кнопку «Закрити»
 				end
 				if score and score > bestScore then
 					best, bestScore = prompt, score

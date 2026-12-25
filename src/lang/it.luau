@@ -145,6 +145,19 @@ Locale caldaie
 Corridoio {1}
 Cifra n. {1}: {2}
 Biglietto n. {1}. Cifra: {2}
+Chiudi
+Scale
+Ascensore
+Piano {1}
+L'ascensore è senza corrente. Accendi prima il generatore
+Pillole
+Pillole: la resistenza dura di più ({1} s)
+Terapia intensiva
+Farmacia
+Sala medicazioni
+Mensa
+Sala del personale
+Studio medico
 Targhette
 Gas
 PARTE 1: TURNO DI NOTTE

@@ -64,6 +64,18 @@ local function walk(b, goal, reach)
 		end
 		local t = path[i] or flat
 		local d = t - p
+		if d.Magnitude > 14 and path[i] and i > 1 then
+			-- наступна точка на іншому поверсі: тиснемо E на сходах
+			for _, q in match.map.portals do
+				if q.kind == "stairs" and q.floor == Nav.floorAt(select(2, Nav.toCell(p))) then
+					root.AssemblyLinearVelocity = V3.zero
+					q.prompt.Triggered:Fire(b)
+				end
+			end
+			path = nil
+			pause(1.2)
+			continue
+		end
 		if d.Magnitude < 1 then
 			i += 1
 			if i > #path + 1 then
@@ -165,7 +177,7 @@ local function act(b)
 		for zone, list in map.spots do
 			if zone == 1 or (zone == 2 and match.doors.Red) or (zone == 3 and match.doors.Blue) then
 				for _, s in list do
-					if s.prompt and free(s) then
+					if s.prompt and not s.searched and free(s) then
 						local score = (s.cf.Position - pos).Magnitude + (if rooms[s.room] then 0 else 90)
 						if not best or score < bestScore then
 							best, bestScore = s, score

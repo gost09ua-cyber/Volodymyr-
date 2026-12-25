@@ -13,23 +13,34 @@ local CELL, WH = MapData.CELL, MapData.WALL_H
 local MapBuilder = {}
 
 local KINDS = {
-	reception = { "desk", "pew", "cabinet", "cupboard", "wheelchair" },
+	reception = { "desk", "bench", "cabinet", "cupboard", "bench", "wheelchair" },
+	icu = { "icubed", "cabinet", "icubed", "medcab", "icubed", "cabinet", "curtain" },
+	pharmacy = { "medcab", "shelf", "medcab", "cabinet", "desk" },
+	treatment = { "gurney", "medcab", "curtain", "cabinet", "sink", "cupboard" },
+	canteen = { "cupboard", "bench", "sink", "cabinet", "shelf" },
+	staff = { "desk", "cupboard", "bench", "cabinet", "desk", "sink" },
 	laundry = { "shelf", "crate", "cupboard", "sink", "cabinet" },
 	chapel = { "altar", "pew", "pew", "pew", "cabinet" },
-	ward = { "bed", "cabinet", "bed", "desk", "wheelchair" },
+	ward = { "bed", "cabinet", "bed", "curtain", "bed", "cabinet", "wheelchair" },
 	kitchen = { "sink", "shelf", "cupboard", "desk" },
 	generator = { "crate", "cabinet", "shelf", "cupboard" },
 	storage = { "shelf", "shelf", "crate", "cabinet", "desk" },
 	nursery = { "crib", "crib", "cabinet", "cupboard", "desk" },
-	surgery = { "gurney", "cabinet", "cupboard", "shelf" },
-	lab = { "shelf", "desk", "cabinet", "gurney", "sink" },
+	surgery = { "medcab", "gurney", "cabinet", "xray", "cupboard", "sink" },
+	lab = { "shelf", "desk", "medcab", "xray", "cabinet", "sink" },
 	bath = { "bathtub", "sink", "bathtub", "sink", "cabinet" },
-	morgue = { "gurney", "gurney", "cabinet", "gurney" },
+	morgue = { "gurney", "gurney", "cabinet", "gurney", "medcab" },
 	dolls = { "mannequin", "mannequin", "crate", "mannequin", "shelf" },
-	office = { "desk", "shelf", "cabinet", "cupboard" },
+	office = { "desk", "shelf", "cabinet", "cupboard", "xray" },
 	boiler = { "tank", "crate", "tank", "shelf", "cabinet" },
-	corridor = { "wheelchair", "gurney", "cabinet" },
+	corridor = { "wheelchair", "gurney", "bench", "bench" },
 }
+-- що стоїть посеред великих кімнат
+local CENTER = { surgery = "operating", morgue = "autopsy", canteen = "table" }
+-- сейф щоразу в іншій кімнаті другого поверху
+local SAFE_ROOMS = { "Кабінет лікаря", "Аптека", "Ординаторська", "Процедурна" }
+-- лінія на підлозі коридору: зелена, червона, синя — за частиною лікарні
+local GUIDE = { C(38, 84, 60), C(98, 30, 26), C(34, 52, 104) }
 
 local FLOORS = {
 	corridor = { C(64, 66, 60), M.CeramicTiles },
@@ -42,6 +53,12 @@ local FLOORS = {
 	office = { C(66, 46, 32), M.WoodPlanks },
 	nursery = { C(74, 56, 46), M.WoodPlanks },
 	reception = { C(72, 70, 62), M.CeramicTiles },
+	ward = { C(70, 78, 72), M.CeramicTiles },
+	icu = { C(78, 90, 88), M.CeramicTiles },
+	pharmacy = { C(86, 90, 82), M.CeramicTiles },
+	treatment = { C(84, 92, 90), M.CeramicTiles },
+	canteen = { C(84, 80, 68), M.CeramicTiles },
+	staff = { C(66, 50, 38), M.WoodPlanks },
 }
 
 local WRITINGS = {
@@ -175,6 +192,36 @@ local function buildShell(folder, nav)
 	for _, d in MapData.Doors do
 		lintel(d)
 	end
+	-- таблички з назвами кімнат над кожним входом
+	for _, r in MapData.Openings do
+		local alongX = nav:isSolid(r.x - 1, r.y)
+		local step = if alongX then Vector3.new(0, 0, 1) else Vector3.new(1, 0, 0)
+		local size = if alongX then r.h else r.w
+		for _, side in { -1, 1 } do
+			local away = if side == 1 then size else -1
+			local room = Nav.roomAt(r.x + (if alongX then 0 else away), r.y + (if alongX then away else 0))
+			if room and room.kind ~= "corridor" then
+				-- табличка висить з протилежного боку: її бачиш, коли підходиш
+				local pos = center(r, 10.2) - step * side * (size * CELL / 2 + 0.1)
+				Props.plate(folder, CFrame.lookAt(pos, pos - step * side), room.id)
+			end
+		end
+	end
+	for _, r in MapData.Corridors do
+		local wide = r.w > r.h
+		local long = (if wide then r.w else r.h) * CELL - 2
+		part(folder, "Guide", if wide then Vector3.new(long, 0.02, 0.5) else Vector3.new(0.5, 0.02, long), CFrame.new(center(r, 0.21)), GUIDE[r.zone], M.SmoothPlastic, { CanCollide = false })
+		-- когось тягли підлогою
+		if math.random() < 0.5 then
+			local len = math.random(9, 20)
+			local at = center(r, 0.23) + (if wide then Vector3.new(math.random(-1, 1) * long / 4, 0, 2.4) else Vector3.new(2.4, 0, math.random(-1, 1) * long / 4))
+			local cf = CFrame.new(at) * CFrame.Angles(0, (if wide then math.pi / 2 else 0) + math.random(-10, 10) / 60, 0)
+			for _, x in { -0.45, 0.4 } do
+				part(folder, "Drag", Vector3.new(0.5, 0.02, len), cf * CFrame.new(x, 0, 0), C(62, 8, 6), M.SmoothPlastic, { CanCollide = false })
+			end
+			part(folder, "Pool", Vector3.new(0.04, 3, 3), cf * CFrame.new(0, 0, len / 2) * CFrame.Angles(0, 0, math.pi / 2), C(62, 8, 6), M.SmoothPlastic, { CanCollide = false, Shape = Enum.PartType.Cylinder })
+		end
+	end
 end
 
 local function lamp(folder, pos, strength)
@@ -238,7 +285,9 @@ function MapBuilder.build(parent, valveCount, fuseCount)
 		spots = { {}, {}, {} }, -- шухляди, шафки й полиці за зонами
 		tops = { {}, {}, {} }, -- стільниці, де речі лежать на видноті
 		valves = {},
+		portals = {}, -- сходи й ліфт
 	}
+	local safeRoom = SAFE_ROOMS[math.random(#SAFE_ROOMS)]
 	for _, d in MapData.Doors do
 		out.doors[d.id] = buildDoor(folder, d)
 	end
@@ -283,22 +332,28 @@ function MapBuilder.build(parent, valveCount, fuseCount)
 			end
 			return slot
 		end
+		if r.kind == "stairs" or r.kind == "lift" then
+			-- задня стінка ніші; вихід — обличчям до коридору
+			local wall = center(r) + Vector3.new(0, 0, r.h * CELL / 2)
+			local floor = Nav.floorAt(r.y)
+			local portal = Props[r.kind](furniture, CFrame.lookAt(wall, wall + Vector3.new(0, 0, -1)), floor)
+			local out3 = wall + Vector3.new(0, 3, -12.5)
+			portal.kind, portal.floor, portal.exit = r.kind, floor, CFrame.lookAt(out3, out3 + Vector3.new(0, 0, -1))
+			table.insert(out.portals, portal)
+			table.insert(out.lamps, lamp(folder, center(r, WH - 0.4) + Vector3.new(0, 0, -4), 0.9))
+			continue
+		end
+		if CENTER[r.kind] and r.w >= 6 then
+			local x, y = r.x + r.w // 2 - 1, r.y + r.h // 2
+			local i = Nav.index(x, y)
+			taken[i], nav.soft[i] = true, true
+			Props.Center[CENTER[r.kind]](furniture, CFrame.new(Nav.toWorld(x, y)))
+		end
 		if r.kind == "generator" then
 			out.generator = Props.generator(furniture, pop().base, fuseCount)
-		elseif r.kind == "reception" then
-			-- сейф на стіні навпроти старту: його видно з першої секунди
-			local start, best = center(MapData.Start), 1
-			local function far(slot)
-				return slot.base.Position.Z + math.abs(slot.base.Position.X - start.X) * 0.1
-			end
-			for i, slot in slots do
-				if far(slot) < far(slots[best]) then
-					best = i
-				end
-			end
-			local slot = table.remove(slots, best)
-			claim(slot)
-			out.safe = Props.safe(furniture, slot.base)
+		elseif r.id == safeRoom then
+			out.safe = Props.safe(furniture, pop().base)
+			out.safe.room = r.id
 		elseif r.id == "Палата 13" then
 			out.board = Props.board(furniture, pop().base)
 		end

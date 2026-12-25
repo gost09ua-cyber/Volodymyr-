@@ -145,6 +145,19 @@ Pannrum
 Korridor {1}
 Kodsiffra {1}: {2}
 Lapp {1}. Siffra: {2}
+Stäng
+Trappa
+Hiss
+Våning {1}
+Hissen har ingen ström. Starta generatorn först
+Piller
+Piller: orken räcker längre ({1} s)
+Intensivvård
+Apotek
+Behandlingsrum
+Matsal
+Personalrum
+Läkarrum
 Brickor
 Gas
 ]==]

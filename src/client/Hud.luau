@@ -72,7 +72,7 @@ local function buildMatch()
 	staminaFill = bar(status, 0.74, C(70, 110, 130), "СИЛИ")
 
 	if UserInputService.KeyboardEnabled then
-		text({ Name = "Keys", Text = "F — ліхтарик   SHIFT — біг   C — присісти   E — взяти   M — мапа", Size = UDim2.fromScale(0.3, 0.025), Position = UDim2.fromScale(0.69, 0.95), TextColor3 = DIM, TextXAlignment = Enum.TextXAlignment.Right }, matchFrame)
+		text({ Name = "Keys", Text = "F — ліхтарик   SHIFT — біг   CTRL — присісти   E — взяти   M — мапа", Size = UDim2.fromScale(0.36, 0.03), Position = UDim2.fromScale(0.63, 0.95), TextColor3 = DIM, TextXAlignment = Enum.TextXAlignment.Right }, matchFrame)
 	end
 	spectate = text({ Name = "Spectate", Size = UDim2.fromScale(0.5, 0.05), Position = UDim2.fromScale(0.25, 0.8), Visible = false }, matchFrame)
 end
@@ -95,6 +95,11 @@ function Hud.touchButtons(actions)
 	round("СВІТЛО", 0.93, 0.34, actions.light)
 	round("БІГ", 0.93, 0.53, actions.sprintToggle)
 	round("ТИХО", 0.83, 0.43, actions.crouchToggle)
+	local map = round("Мапа", 0.83, 0.62, actions.map)
+	map.Visible = false
+	workspace:GetAttributeChangedSignal("MapFound"):Connect(function()
+		map.Visible = workspace:GetAttribute("MapFound") == true
+	end)
 end
 
 local soundButton, lobbyHint, diffFrame, diffInfo

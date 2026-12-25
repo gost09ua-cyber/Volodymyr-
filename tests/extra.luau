@@ -1,5 +1,5 @@
 --!nocheck
--- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet
+-- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors
 local process = require("@lune/process")
 local Mock = require("./mock")
 local what = process.args[1]
@@ -131,6 +131,67 @@ elseif what == "closet" then
 		run(1)
 		assert(Match.current == nil)
 	end
+elseif what == "floors" then
+	-- шухляди зачиняються назад разом із речами; у кожній кімнаті є припаси; сходи й ліфт возять між поверхами
+	local p = Mock.addPlayer("A")
+	local m = Match.new(function() end, 2, 1)
+	m:add(p)
+	run(6)
+	local rec = m.records[p]
+	rec.safeUntil = math.huge
+	local root = p.Character.HumanoidRootPart
+	local spot, rooms, stocked = nil, {}, {}
+	for z = 1, 3 do
+		for _, s in m.map.spots[z] do
+			rooms[s.room] = true
+			if s.loot or s.item then
+				stocked[s.room] = true
+			end
+			if s.front and s.loot and not s.entry then
+				spot = s
+			end
+		end
+	end
+	for name in rooms do
+		assert(stocked[name], "порожня кімната: " .. name)
+	end
+	root.CFrame = Mock.CFrame.new(spot.cf.Position)
+	local shut = spot.front.CFrame
+	for _ = 1, 3 do
+		spot.prompt.Triggered:Fire(p)
+		run(0.6)
+		assert(spot.open and spot.item.Parent == m.items and spot.prompt.ActionText == "Закрити", "не відчинилась")
+		spot.prompt.Triggered:Fire(p)
+		run(0.6)
+		assert(not spot.open and spot.item.Parent == nil and spot.prompt.ActionText == "Відкрити", "не зачинилась")
+		assert((spot.front.CFrame.Position - shut.Position).Magnitude < 0.01, "шухляда не стала на місце")
+	end
+	local function ride(kind, from)
+		for _, q in m.map.portals do
+			if q.kind == kind and q.floor == from then
+				root.CFrame = q.exit
+				q.prompt.Triggered:Fire(p)
+			end
+		end
+		run(7)
+		local _, cy = m.nav.toCell(root.Position)
+		return m.nav.floorAt(cy)
+	end
+	assert(ride("stairs", 1) == 2 and ride("stairs", 2) == 1, "сходи не працюють")
+	assert(ride("lift", 1) == 1, "ліфт поїхав без струму")
+	m:powerOn()
+	assert(ride("lift", 1) == 2 and ride("lift", 2) == 1, "ліфт не працює")
+	assert(not root.Anchored and not rec.busy)
+	assert(m.nav.floorAt(select(2, m.nav.toCell(m.map.safe.pad.Position))) == 2, "сейф не на другому поверсі")
+	-- вона теж уміє ходити сходами (гравець далеко, у палаті 13)
+	rec.safeUntil = 0
+	root.CFrame = Mock.CFrame.new(m.nav.toWorld(43, 31))
+	m:spawnMonster()
+	m.monster.pos, m.monster.state = m.nav.toWorld(9, 22), "investigate"
+	m.monster.goal = m.nav.toWorld(9, 47 + 22)
+	assert(run(20, function()
+		return m.nav.floorAt(select(2, m.nav.toCell(m.monster.pos))) == 2
+	end), "вона не піднялася сходами")
 elseif what == "scares" then
 	local p = Mock.addPlayer("A")
 	Mock.localPlayer = p

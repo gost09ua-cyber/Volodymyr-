@@ -145,6 +145,19 @@ Katlaruum
 Koridor {1}
 Koodi number {1}: {2}
 Sedel {1}. Number: {2}
+Sulge
+Trepp
+Lift
+{1}. korrus
+Liftil pole voolu. Käivita kõigepealt generaator
+Tabletid
+Tabletid: jõudu jätkub kauemaks ({1} s)
+Intensiivravi
+Apteek
+Protseduurituba
+Söökla
+Personali tuba
+Arsti kabinet
 Sildid
 Gaas
 ]==]

@@ -145,6 +145,19 @@ Kotlovnica
 Hodnik {1}
 Znamenka koda {1}: {2}
 Papirić {1}. Znamenka: {2}
+Zatvori
+Stubište
+Dizalo
+{1}. kat
+Dizalo nema struje. Prvo pokreni generator
+Tablete
+Tablete: snaga traje dulje ({1} s)
+Intenzivna njega
+Ljekarna
+Soba za previjanje
+Blagovaonica
+Soba za osoblje
+Liječnička ordinacija
 Pločice
 Plin
 ]==]

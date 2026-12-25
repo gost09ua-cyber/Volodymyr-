@@ -112,6 +112,13 @@ function Monster:moveTo(goal, speed, dt)
 				return (flat - self.pos).Magnitude < MapData.CELL
 			end
 			waypoint = path[1]
+			if (waypoint - self.pos).Magnitude > MapData.CELL * 2 then
+				-- сходи: вона вже на іншому поверсі
+				self.hooks.event("Stairs", self.pos)
+				self.pos = waypoint
+				self.hooks.event("Stairs", self.pos)
+				return false
+			end
 		end
 	end
 	local d = waypoint - self.pos
@@ -134,6 +141,13 @@ function Monster:pickPatrol(targets)
 	end
 	for _ = 1, 12 do
 		local r = MapData.Rooms[math.random(#MapData.Rooms)]
+		-- здебільшого тримається того поверху, де є люди
+		if #targets > 0 and math.random() < 0.45 then
+			local _, ty = Nav.toCell(targets[math.random(#targets)].pos)
+			if Nav.floorAt(ty) ~= Nav.floorAt(r.y) then
+				continue
+			end
+		end
 		local p = Nav.toWorld(r.x + r.w // 2, r.y + r.h // 2)
 		local close = false
 		for _, t in targets do

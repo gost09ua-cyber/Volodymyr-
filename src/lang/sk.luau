@@ -145,6 +145,19 @@ Kotolňa
 Chodba {1}
 Číslica kódu {1}: {2}
 Lístok {1}. Číslica: {2}
+Zavrieť
+Schody
+Výťah
+{1}. poschodie
+Výťah nemá prúd. Najprv spusti generátor
+Tabletky
+Tabletky: sily vydržia dlhšie ({1} s)
+Jednotka intenzívnej starostlivosti
+Lekáreň
+Ošetrovňa
+Jedáleň
+Miestnosť personálu
+Ordinácia lekára
 Štítky
 Plyn
 ]==]

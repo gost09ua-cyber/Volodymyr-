@@ -145,6 +145,19 @@ Kazánház
 Folyosó {1}
 Kódszám {1}: {2}
 Cédula {1}. Szám: {2}
+Bezárás
+Lépcső
+Lift
+{1}. emelet
+A liftben nincs áram. Előbb indítsd be a generátort
+Tabletták
+Tabletták: tovább bírod erővel ({1} mp)
+Intenzív osztály
+Gyógyszertár
+Kezelő
+Étkező
+Személyzeti szoba
+Orvosi szoba
 Táblák
 Gáz
 ]==]

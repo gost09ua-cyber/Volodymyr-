@@ -145,6 +145,19 @@ Kotłownia
 Korytarz {1}
 Cyfra kodu nr {1}: {2}
 Kartka nr {1}. Cyfra: {2}
+Zamknij
+Schody
+Winda
+Piętro {1}
+Winda nie ma prądu. Najpierw uruchom generator
+Tabletki
+Tabletki: siły starczy na dłużej ({1} s)
+Intensywna terapia
+Apteka
+Gabinet zabiegowy
+Stołówka
+Pokój personelu
+Gabinet lekarza
 Plakietki
 Gaz
 CZĘŚĆ 1: NOCNA ZMIANA

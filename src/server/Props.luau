@@ -88,11 +88,28 @@ local TweenService = game:GetService("TweenService")
 local SLIDE = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
 local function slide(parts, target)
-	return function()
-		for _, p in parts do
-			TweenService:Create(p, SLIDE, { CFrame = target(p.CFrame) }):Play()
+	local shut = {}
+	for i, p in parts do
+		shut[i] = p.CFrame
+	end
+	-- open = true відчиняє, false зачиняє назад
+	return function(open)
+		for i, p in parts do
+			TweenService:Create(p, SLIDE, { CFrame = if open then target(shut[i]) else shut[i] }):Play()
 		end
 	end
+end
+
+local WHITE, STEEL = C(168, 172, 164), C(126, 134, 136)
+-- крапельниця: x, z — де стоїть
+local function drip(m, b, x, z)
+	local soft = { CanCollide = false }
+	part(m, "Pole", Vector3.new(0.12, 6.6, 0.12), at(b, x, 3.3, z), STEEL, M.Metal, soft)
+	part(m, "Foot", Vector3.new(1.2, 0.12, 0.12), at(b, x, 0.12, z), STEEL, M.Metal, soft)
+	part(m, "Foot", Vector3.new(0.12, 0.12, 1.2), at(b, x, 0.12, z), STEEL, M.Metal, soft)
+	part(m, "Hook", Vector3.new(0.9, 0.08, 0.08), at(b, x, 6.5, z), STEEL, M.Metal, soft)
+	part(m, "Bag", Vector3.new(0.55, 0.9, 0.18), at(b, x + 0.35, 5.9, z), if math.random() < 0.5 then C(96, 14, 12) else C(150, 160, 140), M.Glass, { CanCollide = false, Transparency = 0.2 })
+	part(m, "Tube", Vector3.new(0.04, 3, 0.04), at(b, x + 0.35, 4, z), C(120, 30, 26), M.SmoothPlastic, soft)
 end
 
 -- шухляда: y — середина, front — де її передня стінка; виїжджає на ext
@@ -147,6 +164,9 @@ function F.bed(parent, b)
 	part(m, "Stain", Vector3.new(1.6, 0.04, 1.9), at(b, 0.3, 2.56, 3), C(60, 34, 26), M.Fabric)
 	part(m, "Pillow", Vector3.new(2, 0.4, 1), at(b, 0, 2.7, 0.9) * CFrame.Angles(0, 0.2, 0), C(165, 160, 145), M.Fabric)
 	part(m, "Head", Vector3.new(3.5, 2, 0.2), at(b, 0, 2.8, 0.25), RUST, M.CorrodedMetal)
+	if math.random() < 0.45 then
+		drip(m, b, 2.3, 0.8)
+	end
 	-- рване простирадло звисає: з-під ліжка видно лише підлогу й чиїсь ноги
 	for k = -2, 2 do
 		local long = 0.5 + (k * k % 3) * 0.2
@@ -355,6 +375,231 @@ function F.crate(parent, b)
 	return { { cf = at(b, -0.6, 1.82, 1.8), front = lid, move = slide({ lid }, function(cf)
 		return turn * cf
 	end) } }
+end
+
+-- ===== ЛІКАРНЯНЕ =====
+-- реанімаційне ліжко: монітор з рівною лінією і крапельниця. Під нього не залізеш: там механізм
+function F.icubed(parent, b)
+	local m = model(parent, "IcuBed")
+	part(m, "Base", Vector3.new(2.6, 1.6, 4), at(b, 0, 0.9, 2.9), STEEL, M.Metal)
+	part(m, "Mattress", Vector3.new(3.2, 0.6, 5.4), at(b, 0, 2.2, 3), SHEET, M.Fabric)
+	part(m, "Head", Vector3.new(3.4, 2, 0.2), at(b, 0, 2.9, 0.3), WHITE, M.SmoothPlastic)
+	part(m, "Stain", Vector3.new(1.9, 0.04, 2.4), at(b, -0.2, 2.52, 3.4), C(70, 14, 10), M.Fabric)
+	for _, x in { -1.7, 1.7 } do
+		part(m, "Rail", Vector3.new(0.1, 0.6, 3), at(b, x, 2.8, 2.6), STEEL, M.Metal)
+	end
+	part(m, "Strap", Vector3.new(3.3, 0.08, 0.35), at(b, 0, 2.56, 2.4), C(58, 40, 28), M.Leather)
+	drip(m, b, -2.3, 1)
+	part(m, "Arm", Vector3.new(0.14, 0.14, 1.4), at(b, 2.2, 5.4, 0.7), STEEL, M.Metal, { CanCollide = false })
+	local screen = part(m, "Monitor", Vector3.new(1.7, 1.3, 0.3), at(b, 2.2, 5.4, 1.4), C(14, 18, 16), M.SmoothPlastic, { CanCollide = false })
+	local line = part(m, "Pulse", Vector3.new(1.4, 0.07, 0.04), at(b, 2.2, 5.4, 1.58), C(70, 255, 120), M.Neon, { CanCollide = false })
+	for k = 1, 3 do
+		part(m, "Beat", Vector3.new(0.06, 0.3 + k * 0.12, 0.04), at(b, 1.6 + k * 0.16, 5.4, 1.58), C(70, 255, 120), M.Neon, { CanCollide = false })
+	end
+	Props.light(line, C(70, 255, 130), 9, 0.7)
+	screen.Reflectance = 0.05
+	return { { top = at(b, 0.9, 2.55, 4.6) } }
+end
+
+-- ширма: інколи за нею хтось стоїть
+function F.curtain(parent, b)
+	local m = model(parent, "Curtain")
+	local soft = { CanCollide = false }
+	part(m, "Rail", Vector3.new(4.6, 0.12, 0.12), at(b, 0, 7.4, 2.6), STEEL, M.Metal, soft)
+	for _, x in { -2.3, 2.3 } do
+		part(m, "Post", Vector3.new(0.12, 7.4, 0.12), at(b, x, 3.7, 2.6), STEEL, M.Metal, soft)
+	end
+	for i = 0, 5 do
+		part(m, "Cloth", Vector3.new(0.82, 6.3, 0.1), at(b, -1.95 + i * 0.78, 4.1, 2.6 + (i % 2) * 0.14), C(116, 132, 122), M.Fabric, { CanCollide = false, Transparency = 0.12 })
+	end
+	part(m, "Hand", Vector3.new(0.5, 0.6, 0.03), at(b, 0.7, 4.6, 2.86), C(92, 12, 10), M.SmoothPlastic, soft)
+	part(m, "Smear", Vector3.new(0.4, 1.8, 0.03), at(b, 0.75, 3.5, 2.86), C(92, 12, 10), M.SmoothPlastic, soft)
+	if math.random() < 0.5 then
+		Props.mannequin(m, at(b, 0, 0, 1.3), false)
+	end
+	return {}
+end
+
+-- скляна аптечна шафка: двоє дверцят, за кожними своя полиця
+function F.medcab(parent, b)
+	local m = model(parent, "MedCabinet")
+	for _, x in { -1.6, 0, 1.6 } do
+		part(m, "Side", Vector3.new(0.1, 6, 1.5), at(b, x, 3, 0.85), WHITE, M.Metal)
+	end
+	part(m, "Back", Vector3.new(3.2, 6, 0.1), at(b, 0, 3, 0.1), C(120, 126, 120), M.Metal)
+	part(m, "Top", Vector3.new(3.4, 0.14, 1.7), at(b, 0, 6.05, 0.9), WHITE, M.Metal)
+	for _, y in { 0.1, 1.7, 3.2, 4.7 } do
+		part(m, "Board", Vector3.new(3.2, 0.1, 1.4), at(b, 0, y, 0.85), WHITE, M.Metal)
+	end
+	for k = 0, 5 do
+		part(m, "Bottle", Vector3.new(0.6, 0.3, 0.3), at(b, -1.2 + k * 0.48, 5.06, 0.7) * CFrame.Angles(0, 0, math.pi / 2), if k % 2 == 0 then C(110, 60, 24) else C(70, 96, 84), M.Glass, { Shape = Enum.PartType.Cylinder, CanCollide = false })
+	end
+	part(m, "CrossA", Vector3.new(1, 0.3, 0.06), at(b, 0, 6.6, 0.3), C(170, 24, 20), M.SmoothPlastic, { CanCollide = false })
+	part(m, "CrossB", Vector3.new(0.3, 1, 0.06), at(b, 0, 6.6, 0.32), C(170, 24, 20), M.SmoothPlastic, { CanCollide = false })
+	local out = {}
+	for _, side in { -1, 1 } do
+		local d = door(m, b, side * 0.8, 3, 1.66, 1.6, 5.9, side, at(b, side * 0.8, 3.26, 1), C(150, 170, 164), M.Glass)
+		d.front.Transparency = 0.45
+		table.insert(out, d)
+	end
+	return out
+end
+
+-- світний екран зі знімками
+function F.xray(parent, b)
+	local m = model(parent, "XRay")
+	part(m, "Frame", Vector3.new(4.8, 2.8, 0.2), at(b, 0, 5.4, 0.15), DARK, M.Metal)
+	for _, x in { -1.15, 1.15 } do
+		local film = part(m, "Film", Vector3.new(2, 2.4, 0.08), at(b, x, 5.4, 0.3), C(120, 160, 176), M.Neon, { Transparency = 0.35 })
+		part(m, "Skull", Vector3.new(0.9, 1, 0.05), at(b, x, 5.8, 0.38), C(20, 30, 36), M.SmoothPlastic, { CanCollide = false })
+		part(m, "Jaw", Vector3.new(0.6, 0.45, 0.05), at(b, x, 5.05, 0.38), C(20, 30, 36), M.SmoothPlastic, { CanCollide = false })
+		for _, e in { -0.2, 0.2 } do
+			part(m, "Eye", Vector3.new(0.2, 0.24, 0.05), at(b, x + e, 5.9, 0.42), C(190, 225, 235), M.Neon, { CanCollide = false })
+		end
+		if x > 0 then
+			Props.light(film, C(150, 200, 220), 9, 0.6)
+		end
+	end
+	part(m, "Desk", Vector3.new(4.4, 0.2, 1.6), at(b, 0, 3, 0.9), STEEL, M.Metal)
+	part(m, "Under", Vector3.new(4, 2.8, 0.2), at(b, 0, 1.5, 0.3), STEEL, M.Metal)
+	return { { top = at(b, 1.2, 3.1, 0.9) } }
+end
+
+-- лавка для відвідувачів
+function F.bench(parent, b)
+	local m = model(parent, "Bench")
+	for i = 0, 2 do
+		local x = -1.7 + i * 1.7
+		part(m, "Seat", Vector3.new(1.5, 0.2, 1.5), at(b, x, 1.7, 1.3), C(44, 74, 84), M.SmoothPlastic)
+		part(m, "Back", Vector3.new(1.5, 1.6, 0.16), at(b, x, 2.8, 0.55), C(44, 74, 84), M.SmoothPlastic)
+	end
+	part(m, "Beam", Vector3.new(5, 0.2, 0.3), at(b, 0, 1.45, 1.2), STEEL, M.Metal)
+	for _, x in { -2, 2 } do
+		part(m, "Leg", Vector3.new(0.2, 1.4, 1.3), at(b, x, 0.7, 1.2), STEEL, M.Metal)
+	end
+	return { { top = at(b, 1.7, 1.82, 1.3) } }
+end
+
+-- ВЕЛИКІ РЕЧІ ПОСЕРЕД КІМНАТИ: cf — точка на підлозі
+local Center = {}
+Props.Center = Center
+function Center.operating(parent, cf)
+	local m = model(parent, "OperatingTable")
+	local soft = { CanCollide = false }
+	part(m, "Column", Vector3.new(1.2, 2.6, 1.2), cf * CFrame.new(0, 1.3, 0), STEEL, M.Metal)
+	part(m, "Top", Vector3.new(2.4, 0.35, 6), cf * CFrame.new(0, 2.8, 0), C(70, 78, 80), M.Metal)
+	part(m, "Pad", Vector3.new(2.2, 0.25, 5.8), cf * CFrame.new(0, 3.05, 0), C(30, 44, 42), M.Leather)
+	part(m, "Blood", Vector3.new(1.6, 0.04, 2.6), cf * CFrame.new(0.1, 3.2, 0.3), C(84, 8, 6), M.SmoothPlastic, soft)
+	part(m, "Pool", Vector3.new(3.4, 0.03, 4.2), cf * CFrame.new(0.8, 0.17, 0.6) * CFrame.Angles(0, 0.3, 0), C(58, 6, 5), M.SmoothPlastic, soft)
+	for _, z in { -1.4, 1.2 } do
+		part(m, "Strap", Vector3.new(2.6, 0.08, 0.35), cf * CFrame.new(0, 3.24, z), C(58, 40, 28), M.Leather, soft)
+	end
+	part(m, "Stem", Vector3.new(0.25, 4, 0.25), cf * CFrame.new(0, 11, 0), STEEL, M.Metal, soft)
+	part(m, "LampHead", Vector3.new(0.6, 3.4, 3.4), cf * CFrame.new(0, 8.8, 0) * CFrame.Angles(0, 0, math.pi / 2 + 0.2), STEEL, M.Metal, { CanCollide = false, Shape = Enum.PartType.Cylinder })
+	local bulb = part(m, "Bulb", Vector3.new(0.1, 1.1, 1.1), cf * CFrame.new(0.05, 8.45, 0) * CFrame.Angles(0, 0, math.pi / 2 + 0.2), C(190, 210, 190), M.Neon, { CanCollide = false, Shape = Enum.PartType.Cylinder })
+	local spot = Instance.new("SpotLight")
+	spot.Face, spot.Angle, spot.Range, spot.Brightness, spot.Color = Enum.NormalId.Left, 70, 14, 1.6, C(200, 225, 205)
+	spot.Parent = bulb
+	-- столик з інструментами
+	part(m, "Tray", Vector3.new(1.6, 0.1, 1.1), cf * CFrame.new(2.6, 3, -1.6), STEEL, M.Metal)
+	part(m, "TrayLeg", Vector3.new(0.15, 3, 0.15), cf * CFrame.new(2.6, 1.5, -1.6), STEEL, M.Metal)
+	for k = 0, 3 do
+		part(m, "Tool", Vector3.new(0.08, 0.05, 0.8), cf * CFrame.new(2.1 + k * 0.32, 3.09, -1.6), if k == 2 then C(110, 12, 10) else METAL, M.Metal, soft)
+	end
+end
+function Center.table(parent, cf)
+	local m = model(parent, "DiningTable")
+	part(m, "Top", Vector3.new(3.4, 0.2, 5.4), cf * CFrame.new(0, 3, 0), C(120, 118, 104), M.SmoothPlastic)
+	part(m, "Leg", Vector3.new(0.4, 3, 3.6), cf * CFrame.new(0, 1.5, 0), STEEL, M.Metal)
+	for _, x in { -2.4, 2.4 } do
+		part(m, "Bench", Vector3.new(1.1, 0.2, 5), cf * CFrame.new(x, 1.8, 0), C(44, 74, 84), M.SmoothPlastic)
+		part(m, "BenchLeg", Vector3.new(0.3, 1.8, 4), cf * CFrame.new(x, 0.9, 0), STEEL, M.Metal)
+	end
+	-- накрито на тринадцятьох, але хтось не доїв
+	for k = -1, 1 do
+		for _, x in { -1.1, 1.1 } do
+			part(m, "Plate", Vector3.new(0.08, 0.9, 0.9), cf * CFrame.new(x, 3.14, k * 1.7) * CFrame.Angles(0, 0, math.pi / 2), C(170, 168, 156), M.SmoothPlastic, { CanCollide = false, Shape = Enum.PartType.Cylinder })
+		end
+	end
+	part(m, "Food", Vector3.new(0.6, 0.2, 0.5), cf * CFrame.new(1.1, 3.25, 1.7), C(74, 14, 12), M.Slate, { CanCollide = false })
+end
+function Center.autopsy(parent, cf)
+	Center.operating(parent, cf)
+	local m = model(parent, "BodyBag")
+	part(m, "Bag", Vector3.new(1.9, 1, 5), cf * CFrame.new(0, 3.7, 0), C(18, 20, 22), M.Leather, { CanCollide = false })
+	part(m, "Zip", Vector3.new(0.08, 0.04, 4.6), cf * CFrame.new(0, 4.22, 0), STEEL, M.Metal, { CanCollide = false })
+end
+
+-- ===== СХОДИ Й ЛІФТ =====
+-- кожен повертає { handle, sign }: ручка для кнопки E
+function Props.stairs(parent, b, floor)
+	local m = model(parent, "Stairs")
+	local high = if floor == 1 then 4.8 else 0
+	if floor == 1 then
+		for i = 1, 8 do
+			part(m, "Step", Vector3.new(8, i * 0.6, 0.8), at(b, 0, i * 0.3, 10.2 - i * 0.75), C(78, 78, 72), M.Concrete)
+			part(m, "Edge", Vector3.new(8, 0.06, 0.16), at(b, 0, i * 0.6 + 0.02, 10.52 - i * 0.75), C(150, 126, 40), M.SmoothPlastic, { CanCollide = false })
+		end
+		part(m, "Landing", Vector3.new(8, 4.8, 4), at(b, 0, 2.4, 2), C(78, 78, 72), M.Concrete)
+	end
+	for _, x in { -4.2, 4.2 } do
+		part(m, "Rail", Vector3.new(0.2, 0.2, 7.6), at(b, x, high / 2 + 3.2, 6.6) * CFrame.Angles(if floor == 1 then math.rad(-32) else 0, 0, 0), RUST, M.CorrodedMetal, { CanCollide = false })
+	end
+	-- двері з матовим склом, за яким темрява
+	part(m, "Frame", Vector3.new(6.4, 7.6, 0.3), at(b, 0, high + 3.8, 0.2), DARK, M.Metal)
+	for _, x in { -1.45, 1.45 } do
+		part(m, "Door", Vector3.new(2.8, 7, 0.25), at(b, x, high + 3.5, 0.45), C(70, 88, 84), M.CorrodedMetal)
+		part(m, "Glass", Vector3.new(1.3, 2, 0.06), at(b, x, high + 5, 0.6), C(8, 10, 12), M.Glass, { Reflectance = 0.1 })
+	end
+	local spot = part(m, "Handle", Vector3.new(0.6, 0.6, 0.3), at(b, 0, high + 3.2, 0.75), C(150, 138, 104), M.Metal, { CanCollide = false })
+	local sign = part(m, "Sign", Vector3.new(5, 1.1, 0.12), at(b, 0, 12.2, 0.4), C(10, 40, 26), M.Metal)
+	local _, gui = Props.text(sign, Enum.NormalId.Front, "Сходи", C(110, 250, 160))
+	gui.LightInfluence = 0
+	Props.light(sign, C(60, 220, 130), 14, 0.8)
+	return { model = m, handle = spot }
+end
+
+function Props.lift(parent, b, floor)
+	local m = model(parent, "Lift")
+	part(m, "Frame", Vector3.new(8.4, 9.6, 0.4), at(b, 0, 4.8, 0.3), DARK, M.Metal)
+	for _, x in { -1.8, 1.8 } do
+		part(m, "Door", Vector3.new(3.5, 8.4, 0.3), at(b, x, 4.2, 0.6), STEEL, M.DiamondPlate)
+	end
+	part(m, "Gap", Vector3.new(0.12, 8.4, 0.34), at(b, 0, 4.2, 0.6), C(6, 6, 6), M.SmoothPlastic)
+	-- хтось намагався відчинити зсередини
+	for k = 0, 3 do
+		part(m, "Scratch", Vector3.new(0.08, 1.9, 0.04), at(b, 0.7 + k * 0.28, 4.6, 0.78) * CFrame.Angles(0, 0, 0.16), C(84, 10, 8), M.SmoothPlastic, { CanCollide = false })
+	end
+	local panel = part(m, "Panel", Vector3.new(0.9, 1.6, 0.2), at(b, 4.8, 4.2, 0.4), C(50, 54, 56), M.Metal)
+	local button = part(m, "Button", Vector3.new(0.4, 0.4, 0.16), at(b, 4.8, 4.3, 0.56), C(60, 20, 16), M.Neon)
+	local board = part(m, "Floor", Vector3.new(1.8, 1.2, 0.2), at(b, 0, 10.4, 0.4), C(12, 8, 8), M.Metal)
+	local digit, gui = Props.text(board, Enum.NormalId.Front, tostring(floor), C(80, 20, 16))
+	gui.LightInfluence = 0
+	local light = Props.light(button, C(90, 230, 130), 10, 0.8)
+	light.Enabled = false
+	return {
+		model = m,
+		handle = panel,
+		-- генератор запрацював: ліфт ожив
+		power = function()
+			button.Color, digit.TextColor3, light.Enabled = C(70, 230, 110), C(255, 60, 40), true
+		end,
+	}
+end
+
+-- табличка з назвою кімнати
+function Props.plate(parent, cf, text)
+	local p = part(parent, "RoomPlate", Vector3.new(4.6, 1, 0.12), cf, C(30, 60, 58), M.Metal, { CanCollide = false })
+	local _, gui = Props.text(p, Enum.NormalId.Front, text, C(206, 214, 200))
+	gui.LightInfluence = 0.35
+end
+
+function Props.pills(parent, cf)
+	local m = model(parent, "PillBox")
+	local jar = part(m, "Jar", Vector3.new(0.7, 0.5, 0.5), cf * CFrame.new(0, 0.36, 0) * CFrame.Angles(0, 0, math.pi / 2), C(60, 130, 210), M.SmoothPlastic, { CanCollide = false, Shape = Enum.PartType.Cylinder })
+	part(m, "Lid", Vector3.new(0.18, 0.56, 0.56), cf * CFrame.new(0, 0.78, 0) * CFrame.Angles(0, 0, math.pi / 2), C(200, 200, 194), M.SmoothPlastic, { CanCollide = false, Shape = Enum.PartType.Cylinder })
+	Props.light(jar, C(90, 170, 255), 4, 0.5)
+	return m, jar
 end
 
 -- дрібниці, які трапляються в шухлядах замість потрібного

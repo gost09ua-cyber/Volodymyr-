@@ -145,6 +145,19 @@ Sala das caldeiras
 Corredor {1}
 Dígito nº {1}: {2}
 Bilhete nº {1}. Dígito: {2}
+Fechar
+Escadas
+Elevador
+Andar {1}
+O elevador está sem energia. Ligue o gerador primeiro
+Comprimidos
+Comprimidos: seu fôlego dura mais ({1} s)
+Terapia intensiva
+Farmácia
+Sala de procedimentos
+Refeitório
+Sala da equipe
+Consultório médico
 Plaquetas
 Gás
 PARTE 1: TURNO DA NOITE

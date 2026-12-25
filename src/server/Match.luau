@@ -59,6 +59,7 @@ function Match.new(onDone, level, party)
 		valve = 0, -- номер вентиля, який зараз можна крутити
 		lost = {}, -- ще не знайдені важливі предмети: { kind, room, zone, spot }
 		tapes = 0,
+		taken = {}, -- речі, які вже забрали
 		records = {},
 		conns = {},
 		team = { fuses = 0, inserted = 0, valves = 0, red = false, blue = false, exit = false, tags = 0, hung = 0, digits = {} },
@@ -84,6 +85,7 @@ function Match.new(onDone, level, party)
 	self:placeItems()
 	self:wireObjectives()
 	self:wireClosets()
+	self:wirePortals()
 	self:setLamps(0.16)
 	self:startChapter(1)
 
@@ -189,7 +191,7 @@ function Match:toStart(rec)
 	-- прокидаємось на початку найдальшої відкритої зони (але не там, де вона)
 	local home = START
 	for _, c in { { "Blue", BLUE_HALL }, { "Red", RED_HALL } } do
-		if self.doors[c[1]] and not self.exitOpening then
+		if self.doors[c[1]] and self.chapter < 5 then -- у розділі «Сейф» усе важливе вже біля старту
 			if not self.monster or (self.monster.pos - c[2]).Magnitude > 60 then
 				home = c[2]
 				break
@@ -282,6 +284,7 @@ function Match:pickup(m, handle, name, hint, fn)
 		if m.Parent == nil or fn(player, rec) == false then
 			return
 		end
+		self.taken[m] = true
 		m:Destroy()
 		if hint then
 			self:broadcast("Msg", `{player.DisplayName} знаходить: {name}`, "good")
@@ -291,54 +294,71 @@ function Match:pickup(m, handle, name, hint, fn)
 	return prompt
 end
 
--- меблі, які можна обшукати
+-- меблі, які можна відчинити, зазирнути й зачинити назад
 function Match:searchable(spot)
 	if spot.open then
-		-- полиця без дверцят: річ видно одразу
+		-- відкрита полиця або вже відчинена шухляда: річ видно одразу
 		self:reveal(spot)
 		return
 	end
-	if spot.prompt then
+	if spot.prompt or not spot.front then
 		return
 	end
 	spot.handle = spot.front
 	spot.prompt = Props.prompt(spot.front, "Відкрити", "", Config.SearchTime)
 	spot.prompt.MaxActivationDistance = 7
 	CollectionService:AddTag(spot.front, "Aim")
-	self:onPrompt(spot.prompt, function(player, rec)
-		if not spot.prompt then
-			return
+	self:onPrompt(spot.prompt, function()
+		spot.open = not spot.open
+		spot.move(spot.open)
+		spot.prompt.ActionText = if spot.open then "Закрити" else "Відкрити"
+		spot.front:SetAttribute("Opened", spot.open)
+		if spot.open then
+			spot.searched = true
 		end
-		spot.prompt:Destroy()
-		spot.prompt = nil
-		CollectionService:RemoveTag(spot.front, "Aim")
-		spot.open = true
-		spot.move()
 		self:broadcast("Event", if spot.entry then "Found" else "Empty", spot.cf.Position)
-		task.delay(0.3, function()
-			if self.running and self.items.Parent then
+		-- речі з'являються, коли шухляда вже виїхала, і ховаються разом із нею
+		task.delay(0.28, function()
+			if not self.running or not self.items.Parent then
+				return
+			end
+			if spot.open then
 				self:reveal(spot)
+			else
+				for _, m in { spot.item or false, spot.junk or false } do
+					if m and not self.taken[m] then
+						m.Parent = nil
+					end
+				end
 			end
 		end)
-		if not spot.entry and rec.battery < 80 and math.random() < 0.12 then
-			rec.battery = math.min(100, rec.battery + 25)
-			Net.send(player, "Msg", "+25%", "good")
-		end
 	end)
 end
 
--- показує, що лежить у відкритому місці: потрібна річ або якийсь мотлох
+-- показує, що лежить у відкритому місці: важлива річ, припаси або якийсь мотлох
 function Match:reveal(spot)
 	local entry = spot.entry
 	if entry then
 		spot.entry = nil
-		if spot.junk then
-			spot.junk:Destroy()
-			spot.junk = nil
+		for _, m in { spot.item or false, spot.junk or false } do
+			if m and not self.taken[m] then
+				self.taken[m] = true
+				m:Destroy()
+			end
 		end
+		spot.junk, spot.loot = nil, nil
 		entry.model, entry.handle, entry.prompt = entry.make(spot.cf, entry)
-		spot.item = entry.model
-	elseif not spot.junk and not spot.item then
+		spot.item, spot.owner = entry.model, entry
+		return
+	end
+	if spot.loot then
+		spot.item, spot.owner = spot.loot(spot.cf), nil
+		spot.loot = nil
+	elseif spot.item and not self.taken[spot.item] then
+		spot.item.Parent = self.items
+	elseif spot.junk then
+		spot.junk.Parent = self.items
+	elseif not spot.item then
 		spot.junk = Props.junk(self.items, spot.cf)
 	end
 end
@@ -347,9 +367,10 @@ end
 function Match:hide(kind, zone, make)
 	local best, bestScore = nil, math.huge
 	for _, s in self.map.spots[zone] do
-		if not s.entry and not (s.item and s.item.Parent) then
+		local mine = s.item and not self.taken[s.item]
+		if not s.entry and not (mine and s.owner) then
 			-- краще: ще не обшукане місце в кімнаті, де нічого важливого немає
-			local score = (self.usedRooms[s.room] or 0) * 2 + (if s.open and s.front then 5 else 0) + math.random()
+			local score = (self.usedRooms[s.room] or 0) * 2 + (if s.searched then 5 else 0) + (if mine then 8 else 0) + math.random() * 1.5
 			if score < bestScore then
 				best, bestScore = s, score
 			end
@@ -359,6 +380,7 @@ function Match:hide(kind, zone, make)
 	self.usedRooms[best.room] = (self.usedRooms[best.room] or 0) + 1
 	local entry = { kind = kind, room = best.room, zone = zone, spot = best, make = make }
 	best.entry = entry
+	best.searched = false
 	table.insert(self.lost, entry)
 	self:searchable(best)
 end
@@ -435,7 +457,7 @@ function Match:placeItems()
 	-- МАПА: на початку її ні в кого немає. Лежить на видноті в одній з кімнат старого крила
 	local old = self.map.tops[1]
 	for i, spot in old do
-		if spot.room ~= "Приймальня" then
+		if spot.room ~= "Приймальня" and spot.top.Position.Z < MapData.FLOOR_ROWS * MapData.CELL then
 			table.remove(old, i)
 			local m, h = Props.map(items, spot.top)
 			self.mapRoom = spot.room
@@ -459,45 +481,139 @@ function Match:placeItems()
 			self:broadcast("Page", tape.title, tape.text, `Касети: {self.tapes}/{#Story.Tapes}`)
 		end)
 	end
+	-- дещо лежить просто на столах
 	for zone = 1, 3 do
-		for _ = 1, (if self.level == 1 then 2 else 1) + (if self.party > 3 then 1 else 0) do
+		for _ = 1, self.plan.Batteries // 2 do
 			local cf = take(zone)
-			if not cf then
-				break
+			if cf then
+				self:battery(cf)
 			end
-			local m, h = Props.medkit(items, cf)
-			self:pickup(m, h, "Аптечка", nil, function(player, rec)
-				if rec.lives >= self.diff.Lives then
-					Net.send(player, "Msg", "Ти цілий. Залиш її на потім або для друга", "info")
-					return false
-				end
-				rec.lives += 1
-				player:SetAttribute("Lives", rec.lives)
-				Net.send(player, "Event", "Pickup", h.Position)
-				Net.send(player, "Msg", "+1 життя", "good")
-				return true
-			end)
 		end
-		for _ = 1, self.plan.Batteries do
-			local cf = take(zone)
-			if not cf then
-				break
-			end
-			local m, h = Props.battery(items, cf)
-			self:pickup(m, h, "Батарейка", nil, function(player, rec)
-				if rec.battery > 92 then
-					Net.send(player, "Msg", "Ліхтарик і так заряджений", "info")
-					return false
+	end
+	-- ПРИПАСИ: щогри в інших шухлядах, але в КОЖНІЙ кімнаті щось та є
+	for zone = 1, 3 do
+		local rooms = {}
+		for _, spot in self.map.spots[zone] do
+			rooms[spot.room] = rooms[spot.room] or {}
+			table.insert(rooms[spot.room], spot)
+		end
+		local medkits = (if self.level == 1 then 5 elseif self.level == 2 then 3 else 2) + self.party // 2
+		local names = {}
+		for name in rooms do
+			table.insert(names, name)
+		end
+		table.sort(names) -- порядок від словника не залежить, його задає лише випадок
+		for _, name in MapBuilder.shuffle(names) do
+			local list = MapBuilder.shuffle(rooms[name])
+			for i = 1, math.max(1, math.floor(#list * Config.Loot[self.level] + math.random())) do
+				if not list[i] then
+					break
 				end
-				rec.battery = math.min(100, rec.battery + Config.BatteryPickup)
-				Net.send(player, "Event", "Pickup", h.Position)
-				Net.send(player, "Msg", `+{Config.BatteryPickup}%`, "good")
-				return true
-			end)
+				local dice = math.random()
+				if dice < 0.22 and medkits > 0 then
+					medkits -= 1
+					list[i].loot = function(cf)
+						return self:medkit(cf)
+					end
+				elseif dice < 0.5 then
+					list[i].loot = function(cf)
+						return self:pills(cf)
+					end
+				else
+					list[i].loot = function(cf)
+						return self:battery(cf)
+					end
+				end
+			end
 		end
 		for _, spot in self.map.spots[zone] do
 			self:searchable(spot)
 		end
+	end
+end
+
+-- ===== припаси =====
+function Match:battery(cf)
+	local m, h = Props.battery(self.items, cf)
+	self:pickup(m, h, "Батарейка", nil, function(player, rec)
+		if rec.battery > 92 then
+			Net.send(player, "Msg", "Ліхтарик і так заряджений", "info")
+			return false
+		end
+		rec.battery = math.min(100, rec.battery + Config.BatteryPickup)
+		Net.send(player, "Event", "Pickup", h.Position)
+		Net.send(player, "Msg", `+{Config.BatteryPickup}%`, "good")
+		return true
+	end)
+	return m
+end
+function Match:medkit(cf)
+	local m, h = Props.medkit(self.items, cf)
+	self:pickup(m, h, "Аптечка", nil, function(player, rec)
+		if rec.lives >= self.diff.Lives then
+			Net.send(player, "Msg", "Ти цілий. Залиш її на потім або для друга", "info")
+			return false
+		end
+		rec.lives += 1
+		player:SetAttribute("Lives", rec.lives)
+		Net.send(player, "Event", "Pickup", h.Position)
+		Net.send(player, "Msg", "+1 життя", "good")
+		return true
+	end)
+	return m
+end
+-- пігулки: одразу повні сили, а втома настає повільніше
+function Match:pills(cf)
+	local m, h = Props.pills(self.items, cf)
+	self:pickup(m, h, "Пігулки", nil, function(player, rec)
+		rec.stamina = 100
+		rec.pillsUntil = self.clock + Config.PillsTime
+		Net.send(player, "Event", "Pickup", h.Position)
+		Net.send(player, "Msg", `Пігулки: сил вистачить надовше ({Config.PillsTime} с)`, "good")
+		return true
+	end)
+	return m
+end
+
+-- ===== сходи й ліфт =====
+function Match:wirePortals()
+	for _, p in self.map.portals do
+		local other
+		for _, q in self.map.portals do
+			if q.kind == p.kind and q.floor ~= p.floor then
+				other = q
+			end
+		end
+		local prompt = Props.prompt(p.handle, `{other.floor} поверх`, if p.kind == "lift" then "Ліфт" else "Сходи", 0.3)
+		prompt.MaxActivationDistance = 12
+		p.prompt = prompt
+		self:onPrompt(prompt, function(player, rec)
+			if p.kind == "lift" and not self.power then
+				Net.send(player, "Event", "Locked", p.handle.Position)
+				Net.send(player, "Msg", "Ліфт без струму. Спершу увімкни генератор", "info")
+				return
+			end
+			-- інколи ліфт застрягає між поверхами
+			local stuck = p.kind == "lift" and math.random() < Config.LiftStuckChance
+			local wait = if stuck then 6 elseif p.kind == "lift" then 2.4 else 1
+			rec.busy = true
+			local root = rootOf(player)
+			root.Anchored = true
+			Net.send(player, "Travel", p.kind, other.floor, wait, stuck)
+			self:broadcast("Event", "Stairs", p.handle.Position)
+			task.delay(wait, function()
+				if self.records[player] ~= rec or not self.running then
+					return
+				end
+				rec.busy = false
+				local now = rootOf(player)
+				if now and rec.alive then
+					rec.safeUntil = math.max(rec.safeUntil, self.clock + 1.5)
+					player.Character:PivotTo(other.exit + Vector3.new(math.random(-20, 20) / 10, 0, 0))
+					now.Anchored = false
+				end
+			end)
+		end)
 	end
 end
 
@@ -570,6 +686,11 @@ function Match:powerOn()
 	self.power = true
 	workspace:SetAttribute("Power", true)
 	self:setLamps(0.5)
+	for _, p in self.map.portals do
+		if p.power then
+			p.power()
+		end
+	end
 	self:broadcast("Event", "Power", gen.panel.Position)
 	self:radio("Power")
 	self:startChapter(2)
@@ -891,7 +1012,7 @@ function Match:pushState()
 		add(`Бирки на дошку в палаті 13: {t.hung}/{self.plan.Tags}` .. (if t.tags > 0 then ` (+{t.tags})` else ""))
 	end
 	if not t.exit then
-		add(if found == 4 then `Відкрий сейф: {digits}` else `Код сейфа із записок: {digits}`)
+		add(if found == 4 then `Відкрий сейф: {digits}` .. ` · {map.safe.room}` else `Код сейфа із записок: {digits}`)
 	else
 		add(if self.exitOpen then "ВОРОТА ВІДЧИНЕНО! БІЖИ!" elseif self.exitOpening then "ВИЖИВИ, доки відчиняються ворота" else "Відчини головний вихід")
 	end
@@ -959,7 +1080,7 @@ function Match:goals()
 	if self.doors.Blue and t.tags > 0 then
 		mark("board", map.board.wood.Position, "Палата 13")
 	end
-	mark("safe", map.safe.pad.Position, "Приймальня") -- на мапі завжди, але останнім у списку
+	mark("safe", map.safe.pad.Position, map.safe.room) -- на мапі завжди, але останнім у списку
 	return out
 end
 
@@ -1149,7 +1270,7 @@ function Match:step(dt)
 			local v = root.AssemblyLinearVelocity
 			local moving = Vector3.new(v.X, 0, v.Z).Magnitude > 2
 			if rec.mode == "sprint" and moving and not rec.closet then
-				rec.stamina = math.max(0, rec.stamina - Config.StaminaDrain * dt)
+				rec.stamina = math.max(0, rec.stamina - Config.StaminaDrain * (if self.clock < (rec.pillsUntil or 0) then 0.35 else 1) * dt)
 				if rec.stamina <= 0 then
 					self:applyMode(rec, "walk")
 					Net.send(player, "Event", "Tired", root.Position)
@@ -1181,7 +1302,7 @@ function Match:step(dt)
 			-- втеча
 			if self.exitOpen and not rec.busy then
 				local _, cy = Nav.toCell(root.Position)
-				if cy >= MapData.Porch.y then
+				if cy >= MapData.Porch.y and Nav.floorAt(cy) == 1 then
 					rec.escaped = true
 					player:SetAttribute("Alive", false)
 					self:broadcast("Msg", `{player.DisplayName} ВТІК!`, "good")

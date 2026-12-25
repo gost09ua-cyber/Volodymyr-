@@ -145,6 +145,19 @@ Sala de calderas
 Pasillo {1}
 Dígito n.º {1}: {2}
 Nota n.º {1}. Dígito: {2}
+Cerrar
+Escaleras
+Ascensor
+Planta {1}
+El ascensor no tiene corriente. Enciende primero el generador
+Pastillas
+Pastillas: tu energía dura más ({1} s)
+Cuidados intensivos
+Farmacia
+Sala de curas
+Comedor
+Sala de personal
+Consulta del médico
 Placas
 Gas
 PARTE 1: TURNO DE NOCHE

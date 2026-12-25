@@ -53,10 +53,10 @@ local function applyMood()
 	Lighting.ClockTime = 0
 	Lighting.FogStart = 0
 	if inMatch then
-		Lighting.Ambient = C(74, 80, 98)
-		Lighting.OutdoorAmbient = C(74, 80, 98)
-		Lighting.FogColor = C(4, 5, 6)
-		Lighting.FogEnd = 150
+		Lighting.Ambient = C(66, 74, 90)
+		Lighting.OutdoorAmbient = C(66, 74, 90)
+		Lighting.FogColor = C(4, 6, 6)
+		Lighting.FogEnd = 130
 	else
 		Lighting.Ambient = C(120, 128, 156)
 		Lighting.OutdoorAmbient = C(120, 128, 156)
@@ -84,6 +84,7 @@ local EVENTS = {
 	Paper = function(p) Sfx.at("Paper", p, 1.2, 1, 60) end,
 	Door = function(p) Sfx.at("DoorCreak", p, 2, 0.8, 220) end,
 	Locked = function(p) Sfx.at("Bang2", p, 0.6, 1.5, 70, 1.2) end,
+	Stairs = function(p) Sfx.at("DoorCreak", p, 1, 1.1, 90, 3) end,
 	Locker = function(p) Sfx.at("Locker", p, 1, 1, 70) end,
 	Spark = function(p) Sfx.at("Spark", p, 1.5, 1, 160) end,
 	Valve = function(p) Sfx.at("Steam", p, 1.5, 0.9, 220) end,
@@ -165,6 +166,68 @@ local function updateLamps(now)
 	end
 end
 
+-- СТАРА БУДІВЛЯ ЖИВЕ: десь за стіною чи поверхом вище щось рипить, капає, хтось іде
+local houseAt = 0
+local HOUSE = {
+	function(p) -- кроки над головою
+		for i = 0, 4 do
+			task.delay(i * 0.75, Sfx.at, "Step", p + Vector3.new(i * 4 - 8, 15, 0), 0.7, 0.55, 70, 2)
+		end
+	end,
+	function(p) Sfx.at("DoorCreak", p + Vector3.new(math.random(-50, 50), 4, 35), 0.8, 0.55, 90, 6) end,
+	function(p) -- хтось стукає по трубах
+		for i = 0, 2 do
+			task.delay(i * 0.9, Sfx.at, "Knock", p + Vector3.new(30, 8, math.random(-30, 30)), 0.45, 0.6, 80, 3)
+		end
+	end,
+	function(p) Sfx.at("Whisper1", p + Vector3.new(math.random(-18, 18), 5, math.random(-18, 18)), 0.5, 0.75, 50, 5) end,
+	function(p) Sfx.at("LampBuzz", p + Vector3.new(0, 9, 12), 0.6, 0.8, 50, 4) end,
+	function(p) Sfx.at("Thud", p + Vector3.new(math.random(-40, 40), 14, 25), 0.9, 0.6, 100, 4) end,
+}
+local function house(now)
+	if not Controls.playing() or World.chasing or workspace:GetAttribute("Final") then
+		houseAt = math.max(houseAt, now + 12)
+	elseif now > houseAt then
+		houseAt = now + math.random(14, 30)
+		HOUSE[math.random(#HOUSE)](playerPos())
+	end
+end
+
+-- поїздка сходами чи ліфтом: темрява, звуки, інший поверх
+local function travel(kind, floor, seconds, stuck)
+	Fx.fade(0, 0.3)
+	if kind == "lift" then
+		Sfx.play("Gate", 0.5, 1.3, seconds)
+		if stuck then
+			task.wait(1.6)
+			Sfx.play("Spark", 0.8)
+			Sfx.play("Thud", 1, 0.6)
+			Fx.shake(0.6)
+			task.wait(1.2)
+			for _ = 1, 3 do
+				Sfx.play("Knock", 0.9, 0.7, 2)
+				task.wait(0.55)
+			end
+			Sfx.play("Breath", 0.9, 0.7, 4)
+			task.wait(seconds - 4.45)
+		else
+			task.wait(seconds)
+		end
+		Sfx.play("Click", 0.6, 0.7, 3)
+	else
+		for _ = 1, 3 do
+			Sfx.play("Step", 0.5, 0.9, 2)
+			task.wait(seconds / 3)
+		end
+	end
+	task.wait(0.15)
+	-- виходимо обличчям у коридор
+	local cam = workspace.CurrentCamera
+	cam.CFrame = CFrame.lookAt(cam.CFrame.Position, cam.CFrame.Position + Vector3.new(0, 0, -1))
+	Fx.fade(1, 0.7)
+	Hud.bigText(`{floor} поверх`, nil, 1.6)
+end
+
 local stepAcc, growlAt = 0, 0
 local function updateMonster(dt, now)
 	if not monsterRoot or not monsterRoot.Parent then
@@ -227,6 +290,7 @@ function World.init()
 	player:GetAttributeChangedSignal("InMatch"):Connect(applyMood)
 	applyMood()
 
+	Net.onClient("Travel", travel)
 	Net.onClient("Event", function(name, pos)
 		local fn = EVENTS[name]
 		if fn then
@@ -241,6 +305,7 @@ function World.init()
 	RunService.Heartbeat:Connect(function(dt)
 		local now = os.clock()
 		updateMonster(dt, now)
+		house(now)
 		lampAcc += dt
 		if lampAcc > 0.05 then
 			lampAcc = 0

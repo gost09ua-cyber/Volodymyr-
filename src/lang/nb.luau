@@ -145,6 +145,19 @@ Fyrrom
 Korridor {1}
 Kodesiffer {1}: {2}
 Lapp {1}. Siffer: {2}
+Lukk
+Trapp
+Heis
+Etasje {1}
+Heisen har ikke strøm. Start generatoren først
+Piller
+Piller: utholdenheten varer lenger ({1} s)
+Intensivavdeling
+Apotek
+Behandlingsrom
+Kantine
+Personalrom
+Legekontor
 Brikker
 Gass
 ]==]

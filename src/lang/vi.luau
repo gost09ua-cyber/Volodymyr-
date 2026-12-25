@@ -145,6 +145,19 @@ Phòng nồi hơi
 Hành lang {1}
 Số mã thứ {1}: {2}
 Giấy ghi số {1}. Chữ số: {2}
+Đóng
+Cầu thang
+Thang máy
+Tầng {1}
+Thang máy mất điện. Hãy bật máy phát trước
+Thuốc viên
+Thuốc viên: sức bền kéo dài hơn ({1} giây)
+Hồi sức cấp cứu
+Nhà thuốc
+Phòng điều trị
+Nhà ăn
+Phòng nhân viên
+Phòng bác sĩ
 Thẻ
 Khí ga
 PHẦN 1: CA ĐÊM

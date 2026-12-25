@@ -145,6 +145,19 @@ Katilinė
 Koridorius {1}
 Kodo skaičius {1}: {2}
 Raštelis {1}. Skaičius: {2}
+Uždaryti
+Laiptai
+Liftas
+{1} aukštas
+Liftas be elektros. Pirma įjunk generatorių
+Tabletės
+Tabletės: jėgų užtenka ilgiau ({1} s)
+Reanimacija
+Vaistinė
+Procedūrų kabinetas
+Valgykla
+Personalo kambarys
+Gydytojo kabinetas
 Kortelės
 Dujos
 ]==]

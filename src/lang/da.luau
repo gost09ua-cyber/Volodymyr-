@@ -145,6 +145,19 @@ Fyrrum
 Gang {1}
 Kodetal {1}: {2}
 Seddel {1}. Tal: {2}
+Luk
+Trappe
+Elevator
+Etage {1}
+Elevatoren har ingen strøm. Start generatoren først
+Piller
+Piller: din udholdenhed holder længere ({1} s)
+Intensivafdeling
+Apotek
+Behandlingsrum
+Kantine
+Personalerum
+Lægekontor
 Skilte
 Gas
 ]==]

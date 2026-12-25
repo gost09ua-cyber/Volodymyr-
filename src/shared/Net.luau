@@ -8,7 +8,7 @@ local NAMES = {
 	-- клієнт -> сервер
 	"ToggleLight", "SetMode", "TryCode", "StartNow", "SetDifficulty",
 	-- сервер -> клієнт
-	"Msg", "State", "Caught", "Ending", "OpenSafe", "Event", "MatchBegin", "Page", "Radio",
+	"Msg", "State", "Caught", "Ending", "OpenSafe", "Event", "MatchBegin", "Page", "Radio", "Travel",
 }
 
 local Net = {}

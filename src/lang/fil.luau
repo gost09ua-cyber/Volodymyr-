@@ -145,6 +145,19 @@ Silid ng boiler
 Pasilyo {1}
 Numero {1} ng kode: {2}
 Papel {1}. Numero: {2}
+Isara
+Hagdan
+Elevator
+Palapag {1}
+Walang kuryente ang elevator. Buksan muna ang generator
+Mga tableta
+Mga tableta: mas tatagal ang lakas mo ({1} s)
+Intensive Care
+Parmasya
+Silid-gamutan
+Kantina
+Silid ng staff
+Opisina ng doktor
 Mga tag
 Gas
 ]==]

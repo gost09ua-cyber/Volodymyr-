@@ -145,6 +145,19 @@ Kotlovnica
 Hodnik {1}
 Številka kode {1}: {2}
 Listek {1}. Številka: {2}
+Zapri
+Stopnice
+Dvigalo
+{1}. nadstropje
+Dvigalo nima elektrike. Najprej zaženi generator
+Tablete
+Tablete: moč traja dlje ({1} s)
+Intenzivna nega
+Lekarna
+Soba za posege
+Jedilnica
+Soba za osebje
+Zdravnikova ordinacija
 Ploščice
 Plin
 ]==]

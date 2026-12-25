@@ -145,6 +145,19 @@ Kotlovnica
 Hodnik {1}
 Cifra koda {1}: {2}
 Papirić {1}. Cifra: {2}
+Zatvori
+Stepenice
+Lift
+{1}. sprat
+Lift nema struje. Prvo pokreni generator
+Tablete
+Tablete: snaga traje duže ({1} s)
+Intenzivna njega
+Apoteka
+Soba za previjanje
+Trpezarija
+Soba za osoblje
+Ljekarska ordinacija
 Pločice
 Plin
 ]==]

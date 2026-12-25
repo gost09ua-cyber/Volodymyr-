@@ -145,6 +145,19 @@ Katlu telpa
 Gaitenis {1}
 Koda cipars {1}: {2}
 Zīmīte {1}. Cipars: {2}
+Aizvērt
+Kāpnes
+Lifts
+{1}. stāvs
+Liftam nav strāvas. Vispirms iedarbini ģeneratoru
+Tabletes
+Tabletes: spēka pietiek ilgāk ({1} s)
+Intensīvā terapija
+Aptieka
+Procedūru kabinets
+Ēdnīca
+Personāla istaba
+Ārsta kabinets
 Birkas
 Gāze
 ]==]
