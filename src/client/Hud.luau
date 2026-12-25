@@ -20,6 +20,9 @@ local FONT, BOLD = Enum.Font.Oswald, Enum.Font.Oswald
 
 local gui, objectives, message, lives, batteryFill, staminaFill, center, matchFrame, lobbyFrame, startButton, safeFrame, ending, spectate, touchFrame
 local msgToken = 0
+-- телефон: дрібний екран, тому кнопки й текст більші
+local PHONE = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+Hud.phone = PHONE
 
 local function text(props, parent)
 	local base = { BackgroundTransparency = 1, Font = FONT, TextColor3 = PAPER, TextScaled = true, TextStrokeTransparency = 0.5, BorderSizePixel = 0 }
@@ -58,7 +61,7 @@ end
 
 local function buildMatch()
 	matchFrame = make("Frame", { Name = "Match", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, gui)
-	objectives = make("Frame", { Name = "Objectives", Size = UDim2.fromScale(0.3, 0.3), Position = UDim2.fromScale(0.02, 0.09), BackgroundTransparency = 1 }, matchFrame)
+	objectives = make("Frame", { Name = "Objectives", Size = if PHONE then UDim2.fromScale(0.34, 0.42) else UDim2.fromScale(0.3, 0.3), Position = UDim2.fromScale(0.02, 0.09), BackgroundTransparency = 1 }, matchFrame)
 	make("UISizeConstraint", { MaxSize = Vector2.new(440, 260) }, objectives)
 	make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0.02, 0) }, objectives)
 
@@ -305,7 +308,7 @@ function Hud.init()
 	text({ Name = "Title", Size = UDim2.fromScale(0.8, 0.2), Position = UDim2.fromScale(0.1, 0.27) }, ending)
 	text({ Name = "Info", Size = UDim2.fromScale(0.6, 0.13), Position = UDim2.fromScale(0.2, 0.5) }, ending)
 
-	soundButton = button({ Name = "Fear", Text = "СТРАХ: МАКС", Size = UDim2.fromScale(0.11, 0.045), AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(0.985, 0.09) }, gui, function()
+	soundButton = button({ Name = "Fear", Text = "СТРАХ: МАКС", Size = UDim2.fromScale(0.11, if PHONE then 0.1 else 0.045), AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(0.985, 0.09) }, gui, function()
 		Sfx.soft = not Sfx.soft
 		soundButton.Text = if Sfx.soft then "СТРАХ: М'ЯКИЙ" else "СТРАХ: МАКС"
 	end)

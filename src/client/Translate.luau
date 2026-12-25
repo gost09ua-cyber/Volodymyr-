@@ -62,7 +62,7 @@ local function picker()
 	local parent = Hud.lobbyFrame()
 	local make = Fx.make
 	local grid
-	local button = Hud.button({ Name = "Language", Text = "", Size = UDim2.fromScale(0.11, 0.05), Position = UDim2.fromScale(0.875, 0.15) }, parent, function()
+	local button = Hud.button({ Name = "Language", Text = "", Size = UDim2.fromScale(0.11, if Hud.phone then 0.1 else 0.05), Position = UDim2.fromScale(0.875, if Hud.phone then 0.21 else 0.15) }, parent, function()
 		grid.Visible = not grid.Visible
 	end)
 	local function label()
