@@ -113,7 +113,7 @@ function Creature:pose(root, dt, moved, mood)
 	local hips = root * CFrame.new(0, 4.3 + bob, 0)
 	local torso = hips * A(lean + math.sin(t * 1.4) * 0.03, swing * 0.12 * amp, math.sin(t * 0.9) * 0.04)
 	J.torso = torso
-	local head = torso * CFrame.new(0, 3.4, -0.15) * A(-lean + twitch * 0.35, math.sin(t * 0.7) * 0.2 + twitch, 0.22 + twitch * 0.8)
+	local head = torso * CFrame.new(0, 3.4, -0.15) * A(-lean + twitch * 0.35, math.sin(t * 0.7) * 0.2 + twitch, 0.22 + twitch * 0.8) * A(self.headPitch or 0, 0, 0)
 	J.head = head
 	J.jaw = head * CFrame.new(0, -0.05 - self.jaw * 0.3, 0) * A(-self.jaw * 0.5, 0, 0)
 	J.hair = head * A(math.sin(t * 1.7) * 0.05, 0, math.sin(t * 1.1) * 0.05)

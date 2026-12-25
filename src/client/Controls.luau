@@ -9,7 +9,7 @@ local Sfx = require(script.Parent.Sfx)
 local Hud = require(script.Parent.Hud)
 local Fx = require(script.Parent.CameraFx)
 
-local Controls = { flicker = 0 } -- flicker: 0..1, ліхтарик блимає поруч із нею
+local Controls = { flicker = 0, deadUntil = 0 } -- flicker: 0..1, ліхтарик блимає поруч із нею
 local player = Players.LocalPlayer
 local crouched, sprinting = false, false
 local beamPart, beam, fill
@@ -172,6 +172,9 @@ function Controls.init()
 		local on = playing() and player:GetAttribute("Light") == true and cam.CameraType ~= Enum.CameraType.Scriptable
 		if on and Controls.flicker > 0 and math.noise(os.clock() * 14, 5) < Controls.flicker * 0.9 - 0.45 then
 			on = false
+		end
+		if os.clock() < Controls.deadUntil then
+			on = false -- скрімер «вбив» ліхтарик на кілька секунд
 		end
 		beam.Enabled, fill.Enabled = on, on
 		if on then

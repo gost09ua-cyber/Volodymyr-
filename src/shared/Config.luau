@@ -49,10 +49,12 @@ local Config = {
 	ExitOpenTime = 20,
 
 	-- Скрімери (секунди між ними)
-	ScareMin = 20,
-	ScareMax = 42,
-	StrongScareCooldown = 55,
-	RoomScareChance = 0.2,
+	ScareMin = 11,
+	ScareMax = 24,
+	StrongScareCooldown = 28, -- найменша пауза між сильними скрімерами за таймером
+	RoomScareChance = 0.4, -- шанс, що в новій кімнаті щось чекає
+	TrapScareCooldown = 14, -- пауза для скрімерів-пасток (після ключа, записки, дверей)
+	ClosetPeekChance = 0.55, -- як часто вона зазирає в шафу
 }
 
 return Config

@@ -20,6 +20,7 @@ local World = {
 	monsterDist = math.huge,
 	chasing = false,
 	blackoutUntil = 0,
+	onEvent = nil :: any, -- сюди скрімери підписуються на події світу
 }
 local player = Players.LocalPlayer
 local C = Color3.fromRGB
@@ -207,6 +208,9 @@ function World.init()
 		local fn = EVENTS[name]
 		if fn then
 			fn(pos)
+		end
+		if World.onEvent then
+			World.onEvent(name, pos)
 		end
 	end)
 

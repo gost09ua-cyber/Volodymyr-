@@ -14,7 +14,7 @@ local Creature = require(script.Parent.Creature)
 local Controls = require(script.Parent.Controls)
 local World = require(script.Parent.World)
 
-local Scares = { strong = {}, soft = {}, last = "" }
+local Scares = { strong = {}, soft = {}, recent = {} }
 local player = Players.LocalPlayer
 local running = false -- один скрімер за раз
 local caughtNow = false
@@ -76,6 +76,33 @@ local function lunge(style, duration, from)
 	end
 	Hud.hide(false)
 	c:destroy()
+end
+
+-- веде істоту від from до to; shape перетворює точку на підлозі в позу
+local function approach(c, from, to, duration, shape, lamp)
+	local t = 0
+	local speed = (to - from).Magnitude / duration
+	while t < duration and ok() do
+		local dt = RunService.RenderStepped:Wait()
+		t += dt
+		local pos = from:Lerp(to, math.min(1, t / duration))
+		local at = facing(pos)
+		c:pose(shape(at), dt, speed * dt, "chase")
+		if lamp then
+			lamp.CFrame = at * CFrame.new(0, 4.5, -4)
+		end
+	end
+end
+
+-- фінал сильного скрімера: крик і обличчя в камеру
+local function finish(from)
+	if ok() then
+		Sfx.scream(if math.random() < 0.5 then "Scream1" else "Scream2", 1.7, 1.05 + math.random() * 0.2, 3)
+		Sfx.scream("ScareHit", 1.2)
+		Fx.shake(1)
+		lunge("nurse", 0.75, from)
+	end
+	return true
 end
 
 -- ===== СИЛЬНІ =====
@@ -188,6 +215,148 @@ function Scares.strong.hanging()
 	return true
 end
 
+-- йде на тебе по СТЕЛІ, догори ногами
+function Scares.strong.ceiling()
+	local far = ahead(34) or ahead(26)
+	if not far then
+		return false
+	end
+	local c = Creature.new("nurse", workspace)
+	c.jaw = 0.9
+	local lamp = faceLight(c)
+	local start = floorPos(eye().Position)
+	Sfx.at("Growl2", far + Vector3.new(0, 8, 0), 1.8, 0.7, 120, 6)
+	approach(c, far, start:Lerp(far, 0.2), 2.3, function(at)
+		return at * CFrame.new(0, 13, 0) * CFrame.Angles(0, 0, math.pi)
+	end, lamp)
+	c:destroy()
+	return finish(5)
+end
+
+-- повзе підлогою, швидко, як павук
+function Scares.strong.crawler()
+	local far = ahead(36) or ahead(27)
+	if not far then
+		return false
+	end
+	local c = Creature.new("nurse", workspace)
+	c.jaw, c.headPitch = 1, 1.15
+	local lamp = faceLight(c)
+	local start = floorPos(eye().Position)
+	Sfx.at("Growl1", far, 2, 1.1, 120, 4)
+	task.spawn(function()
+		for i = 1, 7 do
+			Sfx.at("Step", far:Lerp(start, i / 8), 1.8, 1.5, 100, 2)
+			task.wait(0.17)
+		end
+	end)
+	approach(c, far, start:Lerp(far, 0.16), 1.35, function(at)
+		return at * CFrame.new(0, 0.3, 3.5) * CFrame.Angles(-1.25, 0, 0)
+	end, lamp)
+	c:destroy()
+	return finish(5)
+end
+
+-- ліхтарик гасне... вмикається — а вона вже стоїть перед тобою
+function Scares.strong.reveal()
+	local spot = ahead(6)
+	if not spot then
+		return false
+	end
+	Controls.deadUntil = os.clock() + 2.4
+	World.blackout(2.4)
+	Sfx.play("Click", 0.8, 0.8, 3)
+	task.wait(0.7)
+	Sfx.play("Breath", 1.1, 0.85, 6)
+	task.wait(1.7)
+	spot = ahead(6)
+	if not ok() or not spot then
+		return true
+	end
+	local c = Creature.new("nurse", workspace)
+	local lamp = faceLight(c)
+	Sfx.play("Click", 0.8, 1, 3)
+	Sfx.scream("FearHit", 1.3, 1.2, 4)
+	local t = 0
+	-- просто стоїть і дивиться. Це найгірше
+	while t < 1.1 and ok() do
+		local dt = RunService.RenderStepped:Wait()
+		t += dt
+		c:pose(facing(spot), dt, 0, "idle")
+		lamp.CFrame = CFrame.new(spot:Lerp(floorPos(eye().Position), 0.35) + Vector3.new(0, 5, 0))
+	end
+	c:destroy()
+	return finish(4)
+end
+
+-- світло блимає — і навколо стоять вони всі
+function Scares.strong.crowd()
+	local e = eye()
+	local center, look = floorPos(e.Position), flat(e.LookVector)
+	local spots = {}
+	for i = -3, 3 do
+		for _, d in { 15, 11, 8 } do
+			local p = center + CFrame.Angles(0, i * 0.3, 0):VectorToWorldSpace(look) * d
+			if World.nav:clear(center, p, 1.2) then
+				table.insert(spots, p)
+				break
+			end
+		end
+	end
+	if #spots < 3 then
+		return false
+	end
+	World.blackout(0.5)
+	Fx.setBlack(0)
+	Sfx.play("Spark", 0.8, 0.8, 2)
+	task.wait(0.35)
+	local all = {}
+	for _, p in spots do
+		local c = Creature.new("shadow", workspace)
+		table.insert(all, { c = c, p = p })
+	end
+	Fx.setBlack(1)
+	Sfx.play("Whisper1", 1.4, 1.2, 5)
+	Sfx.scream("FearHit", 1, 1, 4)
+	local t = 0
+	while t < 1.8 and ok() do
+		local dt = RunService.RenderStepped:Wait()
+		t += dt
+		for _, it in all do
+			it.c:pose(facing(it.p), dt, 0, if t > 1.1 then "reach" else "idle")
+		end
+	end
+	Fx.setBlack(0)
+	for _, it in all do
+		it.c:destroy()
+	end
+	task.wait(0.25)
+	Fx.setBlack(1)
+	return finish(4)
+end
+
+-- тінь біжить просто крізь тебе
+function Scares.strong.charge()
+	local far = ahead(44) or ahead(32)
+	if not far then
+		return false
+	end
+	local c = Creature.new("shadow", workspace)
+	c.jaw = 1.2
+	Sfx.scream("Scream3", 1.3, 1.15, 3)
+	local start = floorPos(eye().Position)
+	approach(c, far, start:Lerp(far, 0.05), 0.95, function(at)
+		return at
+	end)
+	c:destroy()
+	if ok() then
+		Sfx.scream("ScareHit", 1.4)
+		Fx.shake(1)
+		World.blackout(0.8)
+	end
+	return true
+end
+
 -- ===== ТИХІ =====
 function Scares.soft.runner()
 	local e = eye()
@@ -255,6 +424,48 @@ function Scares.soft.blackout()
 	return true
 end
 
+-- обличчя на одну мить. Чи здалося?
+function Scares.soft.flash()
+	Sfx.scream("ScareHit", 0.9, 1.3, 2)
+	Fx.shake(0.4)
+	lunge("nurse", 0.2, 3)
+	return true
+end
+
+-- стоїть удалині й дивиться. Підійдеш — зникне
+function Scares.soft.watcher()
+	local spot = ahead(38) or ahead(30) or ahead(24)
+	if not spot then
+		return false
+	end
+	local c = Creature.new("shadow", workspace)
+	Sfx.at("Whisper2", spot + Vector3.new(0, 6, 0), 1.6, 0.8, 90, 6)
+	local t = 0
+	while t < 5 and ok() and (spot - floorPos(eye().Position)).Magnitude > 17 do
+		local dt = RunService.RenderStepped:Wait()
+		t += dt
+		c:pose(facing(spot), dt, 0, "idle")
+	end
+	World.blackout(0.4)
+	c:destroy()
+	return true
+end
+
+-- кроки за спиною, дедалі швидші... і тиша
+function Scares.soft.follower()
+	for i = 1, 8 do
+		if not ok() then
+			return true
+		end
+		local e = eye()
+		Sfx.at("Step", floorPos(e.Position) - flat(e.LookVector) * (20 - i * 2.1), 1.3 + i * 0.12, 0.8 + i * 0.04, 80, 2)
+		task.wait(0.52 - i * 0.045)
+	end
+	task.wait(0.9)
+	Sfx.play("Gasp", 1.2, 0.6, 3)
+	return true
+end
+
 -- у шафі: вона зазирає крізь щілини
 function Scares.peek()
 	local e = eye()
@@ -318,6 +529,8 @@ local function runScare(fn)
 	local success, result = pcall(fn)
 	running = false
 	if not success then
+		Hud.hide(false)
+		Fx.setBlack(1)
 		warn("[Скрімер]", result)
 	end
 	return success and result
@@ -328,10 +541,14 @@ local function pickFrom(pool)
 	for name in pool do
 		table.insert(names, name)
 	end
-	for _ = 1, 4 do
+	-- не повторюємо чотири останні, щоб ніколи не можна було вгадати
+	for _ = 1, 9 do
 		local name = names[math.random(#names)]
-		if name ~= Scares.last and runScare(pool[name]) then
-			Scares.last = name
+		if not table.find(Scares.recent, name) and runScare(pool[name]) then
+			table.insert(Scares.recent, name)
+			if #Scares.recent > 4 then
+				table.remove(Scares.recent, 1)
+			end
 			return true
 		end
 	end
@@ -357,7 +574,17 @@ function Scares.init()
 		Fx.fade(1, 3)
 	end)
 
-	local calmUntil, strongAt = 0, 0
+	local calmUntil, strongAt, trapAt, trapReady = 0, 0, nil, 0
+	-- пастки: лякаємо саме тоді, коли людина зраділа знахідці
+	local TRAPS = { Keys = 0.8, Paper = 0.6, Valve = 0.5, WrongCode = 0.8, Door = 0.6, Pickup = 0.3 }
+	World.onEvent = function(name, pos)
+		local chance = TRAPS[name]
+		local now = os.clock()
+		if chance and now > trapReady and ok() and (pos - eye().Position).Magnitude < 20 and math.random() < chance then
+			trapReady = now + Config.TrapScareCooldown
+			trapAt = now + 0.7 + math.random() * 1.6
+		end
+	end
 	local visited = {}
 	local wasPlaying, wasHidden = false, false
 	task.spawn(function()
@@ -366,8 +593,9 @@ function Scares.init()
 			local now = os.clock()
 			local playing = ok()
 			if playing and not wasPlaying then
-				calmUntil = now + 24 -- спершу дай людині видихнути
-				strongAt = now + 45
+				calmUntil = now + 14 -- спершу дай людині видихнути
+				strongAt = now + 26
+				trapAt, trapReady = nil, now + 8
 				if player:GetAttribute("Lives") == Config.Lives then
 					table.clear(visited)
 				end
@@ -375,7 +603,7 @@ function Scares.init()
 			wasPlaying = playing
 			if playing then
 				local hidden = player:GetAttribute("Hidden") == true
-				if hidden and not wasHidden and math.random() < 0.35 then
+				if hidden and not wasHidden and math.random() < Config.ClosetPeekChance then
 					wasHidden = true
 					task.wait(1.6)
 					if player:GetAttribute("Hidden") then
@@ -394,9 +622,15 @@ function Scares.init()
 							calmUntil = now + math.random(1, 3) -- скоро буде страшно
 						end
 					end
-					if now > calmUntil then
+					if trapAt and now > trapAt then
+						trapAt = nil
+						if pickFrom(Scares.strong) then
+							strongAt = os.clock() + Config.StrongScareCooldown * 0.6
+							calmUntil = math.max(calmUntil, os.clock() + 8)
+						end
+					elseif now > calmUntil then
 						local power = workspace:GetAttribute("Power") == true
-						if now > strongAt and math.random() < (if power then 0.6 else 0.45) and pickFrom(Scares.strong) then
+						if now > strongAt and math.random() < (if power then 0.75 else 0.6) and pickFrom(Scares.strong) then
 							strongAt = os.clock() + Config.StrongScareCooldown
 						else
 							pickFrom(Scares.soft)
