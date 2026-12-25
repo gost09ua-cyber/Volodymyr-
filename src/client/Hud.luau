@@ -94,12 +94,11 @@ function Hud.touchButtons(actions)
 	round("ТИХО", 0.83, 0.43, actions.crouchToggle)
 end
 
-local soundButton, lobbyTitle, lobbyHint, diffFrame, diffInfo
+local soundButton, lobbyHint, diffFrame, diffInfo
 local diffButtons = {}
 local function buildLobby()
 	lobbyFrame = make("Frame", { Name = "Lobby", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, gui)
-	lobbyTitle = text({ Text = Config.Title, Size = UDim2.fromScale(0.4, 0.11), Position = UDim2.fromScale(0.3, 0.07), TextColor3 = RED }, lobbyFrame)
-	lobbyHint = text({ Text = "Стань на червоний майданчик біля лікарні. Команда: 1–6 гравців · " .. Story.Part, Size = UDim2.fromScale(0.5, 0.036), Position = UDim2.fromScale(0.25, 0.18) }, lobbyFrame)
+	lobbyHint = text({ Text = "Стань на червоний майданчик біля лікарні. Команда: 1–6 гравців · " .. Story.Part, Size = UDim2.fromScale(0.5, 0.042), Position = UDim2.fromScale(0.25, 0.1) }, lobbyFrame)
 	local help = make("Frame", { Size = UDim2.fromScale(0.27, 0.36), Position = UDim2.fromScale(0.02, 0.32), BackgroundColor3 = C(12, 10, 10), BackgroundTransparency = 0.35, BorderSizePixel = 0 }, lobbyFrame)
 	make("UICorner", { CornerRadius = UDim.new(0.04, 0) }, help)
 	make("UISizeConstraint", { MaxSize = Vector2.new(420, 330) }, help)
@@ -289,7 +288,7 @@ local function refreshPlayer()
 		b.BackgroundColor3 = if i == level then C(226, 214, 186) else C(26, 22, 22)
 		b.TextColor3 = if i == level then C(110, 10, 8) else PAPER
 	end
-	lobbyTitle.Visible, lobbyHint.Visible = not onPad, not onPad -- не закриваємо табло над воротами
+	lobbyHint.Visible = not onPad -- не закриваємо табло над воротами
 	if touchFrame then
 		touchFrame.Visible = UserInputService.TouchEnabled and player:GetAttribute("Alive") == true
 	end
