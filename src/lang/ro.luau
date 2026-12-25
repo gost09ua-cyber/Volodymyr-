@@ -19,7 +19,7 @@ Atenție: sunete puternice, flash-uri și sperieturi
 Lanternă aurie (opțional)
 LUMINĂ
 ALEARGĂ
-ÎNCET
+GHEMUIEȘTE-TE
 Cod: {1}
 Celelalte cifre sunt pe bilete
 Urmărești: {1}
@@ -29,8 +29,8 @@ Supraviețuitori: {1}
 Timp: {1}
 Încercați din nou...
 MORT
-GROAZĂ: MAX
-GROAZĂ: UȘOARĂ
+ȚIPETE: TARI
+ȚIPETE: ÎNCETE
 TE-AI TREZIT. VIEȚI: {1}
 RĂMÂI AICI PENTRU TOTDEAUNA
 găsește ieșirea

@@ -19,7 +19,7 @@ ALOITA NYT
 Kultainen taskulamppu (valinnainen)
 VALO
 JUOKSE
-HILJAA
+KYYKKY
 Koodi: {1}
 Muut numerot ovat lapuissa
 Katsot: {1}
@@ -29,8 +29,8 @@ Selvinneet: {1}
 Aika: {1}
 Yrittäkää uudelleen...
 KUOLLUT
-KAUHU: MAKSIMI
-KAUHU: LIEVÄ
+HUUDOT: KOVAT
+HUUDOT: HILJAISET
 HERÄSIT. ELÄMÄT: {1}
 JÄIT TÄNNE IKUISIKSI AJOIKSI
 etsi uloskäynti

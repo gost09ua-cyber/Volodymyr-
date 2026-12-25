@@ -19,7 +19,7 @@ ZAČNI ZDAJ
 Zlata svetilka (neobvezno)
 LUČ
 TECI
-TIHO
+POČEPNI
 Koda: {1}
 Druge številke so na listkih
 Gledaš: {1}
@@ -29,8 +29,8 @@ Preživeli: {1}
 Čas: {1}
 Poskusite znova...
 MRTEV
-GROZA: NAJVEČ
-GROZA: BLAGA
+KRIKI: GLASNI
+KRIKI: TIHI
 ZBUDIL SI SE. ŽIVLJENJA: {1}
 TU OSTANEŠ ZA VEDNO
 najdi izhod

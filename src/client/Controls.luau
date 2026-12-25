@@ -9,7 +9,7 @@ local Sfx = require(script.Parent.Sfx)
 local Hud = require(script.Parent.Hud)
 local Fx = require(script.Parent.CameraFx)
 
-local Controls = { flicker = 0, deadUntil = 0, onMap = nil :: any } -- flicker: 0..1, ліхтарик блимає поруч із нею
+local Controls = { flicker = 0, deadUntil = 0 } -- flicker: 0..1, ліхтарик блимає поруч із нею
 local player = Players.LocalPlayer
 local crouched, sprinting = false, false
 local beamPart, beam, fill
@@ -143,11 +143,6 @@ function Controls.init()
 			setSprint(not sprinting)
 		end,
 		crouchToggle = toggleCrouch,
-		map = function()
-			if Controls.onMap then
-				Controls.onMap()
-			end
-		end,
 	})
 
 	for _, name in { "InMatch", "Alive" } do

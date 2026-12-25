@@ -12,7 +12,6 @@ local Net = require(Shared.Net)
 local Fx = require(script.Parent.CameraFx)
 local Hud = require(script.Parent.Hud)
 local World = require(script.Parent.World)
-local Controls = require(script.Parent.Controls)
 
 local Map = { goals = {}, steps = 0 }
 local player = Players.LocalPlayer
@@ -65,9 +64,8 @@ local function layout()
 		place.Size = UDim2.fromScale(1, 0.06)
 	else
 		frame.AnchorPoint = Vector2.new(1, 0)
-		-- на телефоні праворуч живуть кнопки, тому мапа трохи лівіше
-		frame.Position = if Hud.phone then UDim2.fromScale(0.86, 0.02) else UDim2.fromScale(0.985, 0.15)
-		frame.Size = UDim2.fromScale(0.36, 0.21)
+		frame.Position = if Hud.phone then UDim2.fromScale(0.985, 0.06) else UDim2.fromScale(0.985, 0.15)
+		frame.Size = if Hud.phone then UDim2.fromScale(0.36, 0.28) else UDim2.fromScale(0.36, 0.21)
 		ratio.AspectRatio = W / H
 		place.Size = UDim2.fromScale(1, 0.12)
 	end
@@ -199,7 +197,6 @@ function Map.init()
 	danger = dot(0.07, C(255, 20, 16), 7)
 	danger.Visible = false
 	-- стрілка «ти»: показує, куди дивишся
-	Controls.onMap = Map.toggle
 	you = make("Frame", { Name = "You", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromScale(0.06, 0.06), SizeConstraint = Enum.SizeConstraint.RelativeYY, BackgroundColor3 = C(255, 255, 255), BorderSizePixel = 0, ZIndex = 9 }, canvas[1])
 	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, you)
 	make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromScale(0.32, 1), BackgroundColor3 = C(255, 255, 255), BorderSizePixel = 0, ZIndex = 9 }, you)

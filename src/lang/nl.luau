@@ -19,7 +19,7 @@ NU STARTEN
 Gouden zaklamp (optioneel)
 LICHT
 RENNEN
-STIL
+HURKEN
 Code: {1}
 De andere cijfers staan op de briefjes
 Je kijkt naar: {1}
@@ -29,8 +29,8 @@ Overlevenden: {1}
 Tijd: {1}
 Probeer het opnieuw...
 DOOD
-ANGST: MAX
-ANGST: ZACHT
+GESCHREEUW: HARD
+GESCHREEUW: ZACHT
 JE WERD WAKKER. LEVENS: {1}
 JE BLIJFT HIER VOOR ALTIJD
 vind de uitgang

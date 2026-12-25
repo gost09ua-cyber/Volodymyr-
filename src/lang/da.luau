@@ -19,7 +19,7 @@ START NU
 Gylden lygte (valgfrit)
 LYS
 LØB
-STILLE
+DUK DIG
 Kode: {1}
 Resten af tallene står på sedlerne
 Du ser: {1}
@@ -29,8 +29,8 @@ Overlevende: {1}
 Tid: {1}
 Prøv igen...
 DØD
-GYS: MAKS
-GYS: MILD
+SKRIG: HØJE
+SKRIG: LAVE
 DU VÅGNEDE. LIV: {1}
 DU BLIVER HER FOR EVIGT
 find udgangen

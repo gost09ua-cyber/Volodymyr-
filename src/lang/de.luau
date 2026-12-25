@@ -19,7 +19,7 @@ JETZT STARTEN
 Goldene Lampe (freiwillig)
 LICHT
 RENNEN
-LEISE
+DUCKEN
 Code: {1}
 Die übrigen Ziffern stehen auf den Zetteln
 Du siehst zu: {1}
@@ -29,8 +29,8 @@ SIE HAT ALLE GEHOLT
 Zeit: {1}
 Versucht es noch einmal...
 TOT
-ANGST: MAX
-ANGST: SANFT
+SCHREIE: LAUT
+SCHREIE: LEISE
 DU BIST AUFGEWACHT. LEBEN: {1}
 DU BLEIBST FÜR IMMER HIER
 finde den Ausgang

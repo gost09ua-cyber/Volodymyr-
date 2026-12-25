@@ -19,7 +19,7 @@ BẮT ĐẦU NGAY
 Đèn pin vàng (tùy chọn)
 ĐÈN
 CHẠY
-KHẼ
+CÚI XUỐNG
 Mã: {1}
 Các số còn lại ở trong giấy ghi
 Đang xem: {1}
@@ -29,8 +29,8 @@ Sống sót: {1}
 Thời gian: {1}
 Hãy thử lại...
 ĐÃ CHẾT
-SỢ: TỐI ĐA
-SỢ: NHẸ
+TIẾNG HÉT: TO
+TIẾNG HÉT: NHỎ
 BẠN ĐÃ TỈNH DẬY. MẠNG: {1}
 BẠN Ở LẠI ĐÂY MÃI MÃI
 tìm lối ra

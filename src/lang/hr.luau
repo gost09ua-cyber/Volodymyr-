@@ -19,7 +19,7 @@ POČNI ODMAH
 Zlatna svjetiljka (po želji)
 SVJETLO
 TRČI
-TIHO
+ČUČNI
 Kod: {1}
 Ostale znamenke su na papirićima
 Gledaš: {1}
@@ -29,8 +29,8 @@ Preživjeli: {1}
 Vrijeme: {1}
 Pokušajte ponovno...
 MRTAV
-STRAH: MAKS
-STRAH: BLAGI
+VRISKOVI: GLASNI
+VRISKOVI: TIHI
 PROBUDIO SI SE. ŽIVOTI: {1}
 OSTAJEŠ OVDJE ZAUVIJEK
 nađi izlaz

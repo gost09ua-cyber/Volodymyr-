@@ -19,7 +19,7 @@ SĀKT TAGAD
 Zelta lukturis (pēc izvēles)
 GAISMA
 SKRIEN
-KLUSU
+PIETUPIES
 Kods: {1}
 Pārējie cipari ir zīmītēs
 Tu vēro: {1}
@@ -29,8 +29,8 @@ Izdzīvoja: {1}
 Laiks: {1}
 Mēģiniet vēlreiz...
 MIRIS
-BAILES: MAKS
-BAILES: VIEGLAS
+KLIEDZIENI: SKAĻI
+KLIEDZIENI: KLUSI
 TU PAMODIES. DZĪVĪBAS: {1}
 TU PALIKI ŠEIT UZ VISIEM LAIKIEM
 atrodi izeju

@@ -19,7 +19,7 @@ ZAČÍT HNED
 Zlatá baterka (volitelné)
 SVĚTLO
 BĚH
-POTICHU
+PŘIKRČIT SE
 Kód: {1}
 Zbylé číslice jsou na lístcích
 Sleduješ: {1}
@@ -29,8 +29,8 @@ Přeživší: {1}
 Čas: {1}
 Zkuste to znovu...
 MRTVÝ
-STRACH: MAX
-STRACH: MÍRNÝ
+KŘIK: HLASITÝ
+KŘIK: TICHÝ
 PROBUDIL SES. ŽIVOTY: {1}
 ZŮSTÁVÁŠ TU NAVŽDY
 najdi východ

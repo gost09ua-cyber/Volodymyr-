@@ -19,7 +19,7 @@ FILLO TANI
 Elektrik i artë (sipas dëshirës)
 DRITA
 VRAPO
-NGADALË
+ULU
 Kodi: {1}
 Shifrat e tjera janë në letra
 Po shikon: {1}
@@ -29,8 +29,8 @@ Mbijetuan: {1}
 Koha: {1}
 Provojeni përsëri...
 VDEKUR
-TMERRI: MAKS
-TMERRI: I LEHTË
+BRITMAT: TË LARTA
+BRITMAT: TË ULËTA
 U ZGJOVE. JETË: {1}
 MBETE KËTU PËRGJITHMONË
 gjej daljen

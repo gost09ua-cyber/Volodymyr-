@@ -19,7 +19,7 @@ EMPEZAR YA
 Linterna dorada (opcional)
 LUZ
 CORRER
-SIGILO
+AGACHARSE
 Código: {1}
 Los demás dígitos están en las notas
 Observando a: {1}
@@ -29,8 +29,8 @@ Supervivientes: {1}
 Tiempo: {1}
 Inténtalo otra vez...
 MUERTO
-MIEDO: MÁX.
-MIEDO: SUAVE
+GRITOS: FUERTES
+GRITOS: SUAVES
 HAS DESPERTADO. VIDAS: {1}
 TE QUEDASTE AQUÍ PARA SIEMPRE
 encuentra la salida

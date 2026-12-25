@@ -114,26 +114,28 @@ function Lang.t(text)
 	return text
 end
 
+-- код Roblox (uk-ua, pt-br, zh-cn) -> наша мова
+function Lang.find(locale)
+	locale = string.lower((string.gsub(locale or "", "_", "-")))
+	if string.sub(locale, 1, 2) == "zh" then
+		return if string.find(locale, "tw") or string.find(locale, "hk") or string.find(locale, "hant") then "zh-hant" else "zh-hans"
+	end
+	local code = string.match(locale, "^%a+")
+	if code == "no" or code == "nn" then
+		code = "nb"
+	elseif code == "tl" then
+		code = "fil"
+	end
+	return if code and known[code] then code else nil
+end
+
 -- мова гравця: спершу мова Roblox, а якщо там стандартна англійська — мова комп'ютера чи телефона
 function Lang.detect()
-	local function find(locale)
-		locale = string.lower((string.gsub(locale or "", "_", "-")))
-		if string.sub(locale, 1, 2) == "zh" then
-			return if string.find(locale, "tw") or string.find(locale, "hk") or string.find(locale, "hant") then "zh-hant" else "zh-hans"
-		end
-		local code = string.match(locale, "^%a+")
-		if code == "no" or code == "nn" then
-			code = "nb"
-		elseif code == "tl" then
-			code = "fil"
-		end
-		return if code and known[code] then code else nil
-	end
-	local roblox = find(LocalizationService.RobloxLocaleId)
+	local roblox = Lang.find(LocalizationService.RobloxLocaleId)
 	if roblox and roblox ~= "en" then
 		return roblox
 	end
-	return find(LocalizationService.SystemLocaleId) or roblox or "en"
+	return Lang.find(LocalizationService.SystemLocaleId) or roblox or "en"
 end
 
 return Lang

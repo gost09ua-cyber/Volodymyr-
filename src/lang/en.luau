@@ -19,7 +19,7 @@ START NOW
 Golden flashlight (optional)
 LIGHT
 RUN
-QUIET
+CROUCH
 Code: {1}
 The other digits are in the notes
 Spectating: {1}
@@ -29,8 +29,8 @@ Survivors: {1}
 Time: {1}
 Try again...
 DEAD
-FEAR: MAX
-FEAR: SOFT
+SCREAMS: LOUD
+SCREAMS: QUIET
 YOU WOKE UP. LIVES: {1}
 YOU STAYED HERE FOREVER
 find the exit

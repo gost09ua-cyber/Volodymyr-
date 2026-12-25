@@ -19,7 +19,7 @@ INDÍTÁS MOST
 Arany zseblámpa (választható)
 FÉNY
 FUTÁS
-HALKAN
+GUGGOLÁS
 Kód: {1}
 A többi szám a cédulákon van
 Őt nézed: {1}
@@ -29,8 +29,8 @@ Túlélők: {1}
 Idő: {1}
 Próbáljátok újra...
 HALOTT
-FÉLELEM: MAX
-FÉLELEM: ENYHE
+SIKOLYOK: HANGOS
+SIKOLYOK: HALK
 FELÉBREDTÉL. ÉLETEK: {1}
 ÖRÖKRE ITT MARADTÁL
 találd meg a kijáratot

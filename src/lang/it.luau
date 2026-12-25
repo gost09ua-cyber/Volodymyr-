@@ -19,7 +19,7 @@ INIZIA ORA
 Torcia dorata (facoltativa)
 LUCE
 CORRI
-PIANO
+ACCOVACCIATI
 Codice: {1}
 Le altre cifre sono nei biglietti
 Stai guardando: {1}
@@ -29,8 +29,8 @@ Sopravvissuti: {1}
 Tempo: {1}
 Riprovate...
 MORTO
-PAURA: MAX
-PAURA: LIEVE
+URLA: FORTI
+URLA: BASSE
 TI SEI SVEGLIATO. VITE: {1}
 SEI RIMASTO QUI PER SEMPRE
 trova l'uscita

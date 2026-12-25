@@ -19,7 +19,7 @@ STARTA NU
 Gyllene ficklampa (valfritt)
 LJUS
 SPRING
-TYST
+HUKA DIG
 Kod: {1}
 Resten av siffrorna finns på lapparna
 Du tittar på: {1}
@@ -29,8 +29,8 @@ HON TOG ALLA
 Tid: {1}
 Försök igen...
 DÖD
-SKRÄCK: MAX
-SKRÄCK: MILD
+SKRIK: HÖGA
+SKRIK: LÅGA
 DU VAKNADE. LIV: {1}
 DU STANNAR HÄR FÖR ALLTID
 hitta utgången

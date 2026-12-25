@@ -19,7 +19,7 @@ MULA SEKARANG
 Lampu suluh emas (pilihan)
 LAMPU
 LARI
-SENYAP
+BONGKOK
 Kod: {1}
 Nombor lain ada dalam nota
 Menonton: {1}
@@ -29,8 +29,8 @@ Terselamat: {1}
 Masa: {1}
 Cuba lagi...
 MATI
-SERAM: MAKS
-SERAM: RINGAN
+JERITAN: KUAT
+JERITAN: PERLAHAN
 ANDA TERJAGA. NYAWA: {1}
 ANDA TINGGAL DI SINI SELAMANYA
 cari jalan keluar

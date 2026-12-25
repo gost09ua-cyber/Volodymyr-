@@ -19,7 +19,7 @@ COMMENCER
 Lampe dorée (facultatif)
 LUMIÈRE
 COURIR
-DISCRET
+S'ACCROUPIR
 Code : {1}
 Les autres chiffres sont dans les notes
 Tu regardes : {1}
@@ -29,8 +29,8 @@ Survivants : {1}
 Temps : {1}
 Réessayez...
 MORT
-PEUR : MAX
-PEUR : DOUCE
+CRIS : FORTS
+CRIS : DOUX
 TU T'ES RÉVEILLÉ. VIES : {1}
 TU ES RESTÉ ICI POUR TOUJOURS
 trouve la sortie

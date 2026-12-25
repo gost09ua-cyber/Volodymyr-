@@ -19,7 +19,7 @@ MULAI SEKARANG
 Senter emas (opsional)
 LAMPU
 LARI
-PELAN
+JONGKOK
 Kode: {1}
 Angka lainnya ada di catatan
 Menonton: {1}
@@ -29,8 +29,8 @@ Selamat: {1}
 Waktu: {1}
 Coba lagi...
 MATI
-SERAM: MAKS
-SERAM: RINGAN
+JERITAN: KERAS
+JERITAN: PELAN
 KAMU TERBANGUN. NYAWA: {1}
 KAMU TINGGAL DI SINI SELAMANYA
 temukan jalan keluar

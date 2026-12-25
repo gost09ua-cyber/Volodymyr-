@@ -19,7 +19,7 @@ COMEÇAR AGORA
 Lanterna dourada (opcional)
 LUZ
 CORRER
-SILÊNCIO
+AGACHAR
 Código: {1}
 Os outros dígitos estão nos bilhetes
 Assistindo: {1}
@@ -29,8 +29,8 @@ Sobreviventes: {1}
 Tempo: {1}
 Tente de novo...
 MORTO
-MEDO: MÁX.
-MEDO: LEVE
+GRITOS: ALTOS
+GRITOS: BAIXOS
 VOCÊ ACORDOU. VIDAS: {1}
 VOCÊ FICOU AQUI PARA SEMPRE
 ache a saída

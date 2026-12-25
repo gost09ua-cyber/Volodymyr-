@@ -19,7 +19,7 @@ START NÅ
 Gyllen lommelykt (valgfritt)
 LYS
 LØP
-STILLE
+HUK DEG
 Kode: {1}
 Resten av sifrene står på lappene
 Du ser på: {1}
@@ -29,8 +29,8 @@ Overlevende: {1}
 Tid: {1}
 Prøv igjen...
 DØD
-SKREKK: MAKS
-SKREKK: MILD
+SKRIK: HØYE
+SKRIK: LAVE
 DU VÅKNET. LIV: {1}
 DU BLIR HER FOR ALLTID
 finn utgangen

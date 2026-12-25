@@ -19,7 +19,7 @@ ZAČAŤ HNEĎ
 Zlatá baterka (voliteľné)
 SVETLO
 BEH
-POTICHU
+PRIKRČIŤ SA
 Kód: {1}
 Zvyšné číslice sú na lístkoch
 Sleduješ: {1}
@@ -29,8 +29,8 @@ Preživší: {1}
 Čas: {1}
 Skúste to znova...
 MŔTVY
-STRACH: MAX
-STRACH: MIERNY
+KRIK: HLASNÝ
+KRIK: TICHÝ
 ZOBUDIL SI SA. ŽIVOTY: {1}
 ZOSTÁVAŠ TU NAVŽDY
 nájdi východ

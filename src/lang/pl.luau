@@ -19,7 +19,7 @@ ZACZNIJ TERAZ
 Złota latarka (opcjonalnie)
 ŚWIATŁO
 BIEG
-CICHO
+KUCNIJ
 Kod: {1}
 Reszta cyfr jest na kartkach
 Oglądasz: {1}
@@ -29,8 +29,8 @@ Przeżyli: {1}
 Czas: {1}
 Spróbujcie jeszcze raz...
 NIE ŻYJESZ
-STRACH: MAKS
-STRACH: ŁAGODNY
+KRZYKI: GŁOŚNE
+KRZYKI: CICHE
 BUDZISZ SIĘ. ŻYCIA: {1}
 ZOSTAJESZ TU NA ZAWSZE
 znajdź wyjście

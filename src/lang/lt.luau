@@ -19,7 +19,7 @@ PRADĖTI DABAR
 Auksinis žibintuvėlis (pasirinktinai)
 ŠVIESA
 BĖK
-TYLIAI
+PRITŪPK
 Kodas: {1}
 Kiti skaičiai yra rašteliuose
 Stebi: {1}
@@ -29,8 +29,8 @@ Išgyveno: {1}
 Laikas: {1}
 Bandykite dar kartą...
 ŽUVAI
-BAIMĖ: MAKS
-BAIMĖ: ŠVELNI
+KLYKSMAI: GARSŪS
+KLYKSMAI: TYLŪS
 TU PABUDAI. GYVYBĖS: {1}
 LIKAI ČIA AMŽINAI
 rask išėjimą

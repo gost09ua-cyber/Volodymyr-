@@ -19,7 +19,7 @@ SIMULAN NA
 Gintong flashlight (opsyonal)
 ILAW
 TAKBO
-TAHIMIK
+YUKO
 Kode: {1}
 Nasa mga papel ang ibang numero
 Pinapanood: {1}
@@ -29,8 +29,8 @@ Nakaligtas: {1}
 Oras: {1}
 Subukan muli...
 PATAY
-TAKOT: SAGAD
-TAKOT: BANAYAD
+SIGAW: MALAKAS
+SIGAW: MAHINA
 NAGISING KA. BUHAY: {1}
 DITO KA NA HABAMBUHAY
 hanapin ang labasan

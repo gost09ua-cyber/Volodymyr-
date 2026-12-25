@@ -19,7 +19,7 @@ Dikkat: yüksek ses, parlama ve korkutma anları
 Altın fener (isteğe bağlı)
 IŞIK
 KOŞ
-SESSİZ
+ÇÖMEL
 Kod: {1}
 Diğer rakamlar notlarda
 İzlediğin: {1}
@@ -29,8 +29,8 @@ Kurtulanlar: {1}
 Süre: {1}
 Tekrar deneyin...
 ÖLDÜN
-KORKU: EN YÜKSEK
-KORKU: HAFİF
+ÇIĞLIKLAR: YÜKSEK
+ÇIĞLIKLAR: KISIK
 UYANDIN. CAN: {1}
 SONSUZA DEK BURADA KALDIN
 çıkışı bul

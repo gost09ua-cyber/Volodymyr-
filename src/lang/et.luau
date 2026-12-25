@@ -19,7 +19,7 @@ ALUSTA KOHE
 Kuldne taskulamp (valikuline)
 VALGUS
 JOOKSE
-VAIKSELT
+KÜKITA
 Kood: {1}
 Ülejäänud numbrid on sedelitel
 Vaatad: {1}
@@ -29,8 +29,8 @@ Ellujäänud: {1}
 Aeg: {1}
 Proovige uuesti...
 SURNUD
-HIRM: MAKS
-HIRM: LEEBE
+KARJED: VALJUD
+KARJED: VAIKSED
 SA ÄRKASID. ELUD: {1}
 SA JÄID SIIA IGAVESEKS
 leia väljapääs

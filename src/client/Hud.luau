@@ -1,6 +1,7 @@
 --!nonstrict
 -- Інтерфейс: завдання, життя, батарейка, повідомлення, сейф, кнопки для телефона, лобі, фінал.
 local Players = game:GetService("Players")
+local TeleportService = game:GetService("TeleportService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -77,10 +78,6 @@ local function buildMatch()
 	spectate = text({ Name = "Spectate", Size = UDim2.fromScale(0.5, 0.05), Position = UDim2.fromScale(0.25, 0.8), Visible = false }, matchFrame)
 end
 
-function Hud.lobbyFrame()
-	return lobbyFrame
-end
-Hud.button = button
 function Hud.matchFrame()
 	return matchFrame
 end
@@ -88,18 +85,23 @@ end
 -- actions: { light, sprint(on), crouch }
 function Hud.touchButtons(actions)
 	touchFrame = make("Frame", { Name = "Touch", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = PHONE }, matchFrame)
-	local function round(label, x, y, fn)
-		local b = button({ Text = label, Size = UDim2.fromScale(0.15, 0.15), SizeConstraint = Enum.SizeConstraint.RelativeYY, Position = UDim2.fromScale(x, y), AnchorPoint = Vector2.new(0.5, 0.5) }, touchFrame, fn)
-		return b
+	-- великий палець лівої руки: рух, біг і присідання; права рука: погляд і ліхтарик
+	local function round(name, label, x, y, w, fn)
+		return button({ Name = name, Text = label, Size = UDim2.fromScale(w, 0.15), SizeConstraint = Enum.SizeConstraint.RelativeYY, Position = UDim2.fromScale(x, y), AnchorPoint = Vector2.new(0.5, 0.5) }, touchFrame, fn)
 	end
-	round("СВІТЛО", 0.93, 0.34, actions.light)
-	round("БІГ", 0.93, 0.53, actions.sprintToggle)
-	round("ТИХО", 0.83, 0.43, actions.crouchToggle)
-	local map = round("Мапа", 0.83, 0.62, actions.map)
-	map.Visible = false
-	workspace:GetAttributeChangedSignal("MapFound"):Connect(function()
-		map.Visible = workspace:GetAttribute("MapFound") == true
-	end)
+	local run = round("Run", "БІГ", 0.08, 0.6, 0.2, actions.sprintToggle)
+	local crouch = round("Crouch", "ПРИСІСТИ", 0.22, 0.6, 0.24, actions.crouchToggle)
+	round("Light", "СВІТЛО", 0.92, 0.6, 0.18, actions.light)
+	-- увімкнена кнопка світла, щоб було видно, що ти біжиш чи присів
+	local function show()
+		local mode = player:GetAttribute("Mode")
+		for b, on in { [run] = mode == "sprint", [crouch] = mode == "crouch" } do
+			b.BackgroundColor3 = if on then C(226, 214, 186) else C(26, 22, 22)
+			b.TextColor3 = if on then C(110, 10, 8) else PAPER
+		end
+	end
+	player:GetAttributeChangedSignal("Mode"):Connect(show)
+	show()
 end
 
 local soundButton, lobbyHint, diffFrame, diffInfo
@@ -315,10 +317,21 @@ function Hud.init()
 	text({ Name = "Title", Size = UDim2.fromScale(0.8, 0.2), Position = UDim2.fromScale(0.1, 0.27) }, ending)
 	text({ Name = "Info", Size = UDim2.fromScale(0.6, 0.13), Position = UDim2.fromScale(0.2, 0.5) }, ending)
 
-	soundButton = button({ Name = "Fear", Text = "СТРАХ: МАКС", Size = UDim2.fromScale(0.11, if PHONE then 0.1 else 0.045), AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(0.985, 0.09) }, gui, function()
-		Sfx.soft = not Sfx.soft
-		soundButton.Text = if Sfx.soft then "СТРАХ: М'ЯКИЙ" else "СТРАХ: МАКС"
+	-- гучність криків: вибираєш у лобі, вибір переїжджає разом із тобою на сервер матчу
+	pcall(function()
+		Sfx.soft = TeleportService:GetTeleportSetting("QuietScreams") == true
 	end)
+	local function label()
+		soundButton.Text = if Sfx.soft then "КРИКИ: ТИХІ" else "КРИКИ: ГУЧНІ"
+	end
+	soundButton = button({ Name = "Screams", Size = UDim2.fromScale(0.13, if PHONE then 0.1 else 0.045), AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(0.985, 0.09) }, lobbyFrame, function()
+		Sfx.soft = not Sfx.soft
+		label()
+		pcall(function()
+			TeleportService:SetTeleportSetting("QuietScreams", Sfx.soft)
+		end)
+	end)
+	label()
 	player.AttributeChanged:Connect(refreshPlayer)
 	refreshPlayer()
 
