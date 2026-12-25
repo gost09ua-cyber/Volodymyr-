@@ -53,8 +53,8 @@ VSTUPUJEME...
 ŠTART: {1}
 {1} tu už nie je...
 Vziať
-Prehľadať
-Prázdne
+Otvoriť
+Posteľ
 Poistka
 Lístok
 Štítok pacienta

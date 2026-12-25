@@ -53,8 +53,8 @@ BELÉPÜNK...
 RAJT: {1}
 {1} már nincs többé...
 Felvesz
-Átkutat
-Üres
+Kinyit
+Ágy
 Biztosíték
 Cédula
 Betegtábla

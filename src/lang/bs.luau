@@ -53,8 +53,8 @@ ULAZIMO...
 START: {1}
 {1} više nije tu...
 Uzmi
-Pretraži
-Prazno
+Otvori
+Krevet
 Osigurač
 Papirić
 Pločica pacijenta

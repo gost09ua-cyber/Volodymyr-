@@ -53,8 +53,8 @@ WE GAAN NAAR BINNEN...
 START: {1}
 {1} is er niet meer...
 Pakken
-Doorzoeken
-Leeg
+Openen
+Bed
 Zekering
 Briefje
 Patiëntenlabel

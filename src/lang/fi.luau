@@ -53,8 +53,8 @@ MENNÄÄN SISÄÄN...
 ALKU: {1}
 {1} on poissa...
 Ota
-Tutki
-Tyhjä
+Avaa
+Sänky
 Sulake
 Lappu
 Potilaslaatta

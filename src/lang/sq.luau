@@ -53,8 +53,8 @@ PO HYJMË...
 NISJA: {1}
 {1} nuk është më...
 Merr
-Kërko
-Bosh
+Hap
+Shtrat
 Siguresë
 Letër
 Etiketë pacienti

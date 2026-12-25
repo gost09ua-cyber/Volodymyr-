@@ -53,8 +53,8 @@ VI GÅR INN...
 START: {1}
 {1} er borte...
 Ta
-Let
-Tomt
+Åpne
+Seng
 Sikring
 Lapp
 Pasientbrikke

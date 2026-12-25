@@ -53,8 +53,8 @@ VI GÅR IND...
 START: {1}
 {1} er her ikke mere...
 Tag
-Gennemsøg
-Tomt
+Åbn
+Seng
 Sikring
 Seddel
 Patientskilt

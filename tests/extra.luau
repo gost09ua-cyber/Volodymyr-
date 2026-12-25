@@ -103,6 +103,12 @@ elseif what == "closet" then
 		local rec = m.records[p]
 		m:spawnMonster()
 		local c = m.map.closets[1]
+		if process.args[2] == "bed" then
+			for _, x in m.map.closets do
+				c = if x.low then x else c
+			end
+			assert(c.low, "немає ліжка, під яке можна залізти")
+		end
 		local out = Mock.CFrame.new(c.outside.Position).Position
 		p.Character.HumanoidRootPart.CFrame = c.outside
 		local lives = rec.lives

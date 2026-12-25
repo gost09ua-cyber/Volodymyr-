@@ -53,8 +53,8 @@ WIR GEHEN REIN...
 START: {1}
 {1} ist nicht mehr da...
 Nehmen
-Durchsuchen
-Leer
+Öffnen
+Bett
 Sicherung
 Zettel
 Patientenmarke

@@ -53,8 +53,8 @@ WCHODZIMY...
 START: {1}
 {1} już nie ma...
 Weź
-Przeszukaj
-Pusto
+Otwórz
+Łóżko
 Bezpiecznik
 Kartka
 Plakietka pacjenta

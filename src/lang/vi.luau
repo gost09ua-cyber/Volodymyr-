@@ -53,8 +53,8 @@ CHẠY ĐI
 BẮT ĐẦU: {1}
 {1} không còn nữa...
 Lấy
-Lục soát
-Trống
+Mở
+Giường
 Cầu chì
 Giấy ghi
 Thẻ bệnh nhân

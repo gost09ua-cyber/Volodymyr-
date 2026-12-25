@@ -53,8 +53,8 @@ VSTUPUJEME...
 START: {1}
 {1} už tu není...
 Vzít
-Prohledat
-Prázdné
+Otevřít
+Postel
 Pojistka
 Lístek
 Štítek pacienta

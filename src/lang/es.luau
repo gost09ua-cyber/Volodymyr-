@@ -53,8 +53,8 @@ ENTRANDO...
 INICIO: {1}
 {1} ya no está...
 Coger
-Registrar
-Vacío
+Abrir
+Cama
 Fusible
 Nota
 Placa de paciente

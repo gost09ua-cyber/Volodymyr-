@@ -98,7 +98,9 @@ local DEFAULTS = {
 	Part = { Size = rbx.Vector3.new(4, 1, 2), CFrame = rbx.CFrame.new(), Anchored = false, Transparency = 0, AssemblyLinearVelocity = rbx.Vector3.zero },
 	Humanoid = { WalkSpeed = 16, CameraOffset = rbx.Vector3.zero, Health = 100 },
 	Camera = { CFrame = rbx.CFrame.new(), CameraType = rbx.Enum.CameraType.Custom },
-	ProximityPrompt = { Enabled = true },
+	ProximityPrompt = { Enabled = true, ActionText = "Interact", ObjectText = "" },
+	TextLabel = { Text = "Label" },
+	TextButton = { Text = "Button" },
 	Sound = { Volume = 0.5, PlaybackSpeed = 1 },
 }
 local SUBCLASS = { Part = { BasePart = true, PVInstance = true }, Model = { PVInstance = true }, SpawnLocation = { Part = true, BasePart = true } }
@@ -169,6 +171,17 @@ meta.__newindex = function(self, key, value)
 		p.Parent = value
 		if value then
 			table.insert(value._kids, self)
+			local up = value
+			while up do
+				local sig = rawget(up, "_sig").DescendantAdded
+				if sig then
+					sig:Fire(self)
+					for _, d in self:GetDescendants() do
+						sig:Fire(d)
+					end
+				end
+				up = up.Parent
+			end
 		end
 		return
 	end
@@ -179,7 +192,12 @@ meta.__newindex = function(self, key, value)
 		local v = value.Position
 		assert(v.X == v.X and v.Y == v.Y and v.Z == v.Z, "NaN у CFrame " .. p.Name)
 	end
+	local changed = p[key] ~= value
 	p[key] = value
+	local sig = rawget(self, "_sig")["prop:" .. key]
+	if sig and changed then
+		sig:Fire()
+	end
 end
 meta.__tostring = function(self)
 	return self._p.Name
@@ -214,6 +232,9 @@ function methods:WaitForChild(name)
 		c = self:FindFirstChild(name)
 	end
 	return c
+end
+function methods:GetPropertyChangedSignal(prop)
+	return kidsSignal(self, "prop:" .. prop)
 end
 function methods:IsA(class)
 	local c = self._p.ClassName
@@ -308,6 +329,11 @@ end)
 rawset(service("CollectionService"), "AddTag", function(_, inst, tag)
 	tags[tag] = tags[tag] or {}
 	tags[tag][inst] = true
+end)
+rawset(service("CollectionService"), "RemoveTag", function(_, inst, tag)
+	if tags[tag] then
+		tags[tag][inst] = nil
+	end
 end)
 rawset(service("CollectionService"), "GetTagged", function(_, tag)
 	local out = {}

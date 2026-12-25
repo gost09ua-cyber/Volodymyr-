@@ -53,8 +53,8 @@ SI ENTRA...
 INIZIO: {1}
 {1} non c'è più...
 Prendi
-Fruga
-Vuoto
+Apri
+Letto
 Fusibile
 Biglietto
 Targhetta del paziente

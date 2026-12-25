@@ -79,42 +79,138 @@ local function model(parent, name)
 	return m
 end
 
--- ===== МЕБЛІ. Кожна функція повертає список місць, куди можна покласти предмет =====
+-- ===== МЕБЛІ =====
+-- Кожна функція повертає список місць:
+--   { top = cf }                  — стільниця: тут лежить те, що видно одразу
+--   { cf = cf, open = true }      — відкрита полиця: річ видно без пошуку
+--   { cf = cf, front = p, move } — шухляда або дверцята: спершу треба відчинити
+local TweenService = game:GetService("TweenService")
+local SLIDE = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
+local function slide(parts, target)
+	return function()
+		for _, p in parts do
+			TweenService:Create(p, SLIDE, { CFrame = target(p.CFrame) }):Play()
+		end
+	end
+end
+
+-- шухляда: y — середина, front — де її передня стінка; виїжджає на ext
+local function drawer(m, b, x, y, front, w, h, depth, ext, color, material)
+	local soft = { CanCollide = false }
+	local face = part(m, "Drawer", Vector3.new(w, h, 0.12), at(b, x, y, front), color, material, soft)
+	local floor = y - h / 2 + 0.08
+	local parts = {
+		face,
+		part(m, "DrawerFloor", Vector3.new(w - 0.14, 0.06, depth), at(b, x, floor, front - depth / 2), DARK, M.Wood, soft),
+		part(m, "DrawerSide", Vector3.new(0.06, h * 0.6, depth), at(b, x - w / 2 + 0.08, floor + h * 0.3, front - depth / 2), color, material, soft),
+		part(m, "DrawerSide", Vector3.new(0.06, h * 0.6, depth), at(b, x + w / 2 - 0.08, floor + h * 0.3, front - depth / 2), color, material, soft),
+		part(m, "Handle", Vector3.new(w * 0.35, 0.1, 0.16), at(b, x, y + 0.1, front + 0.12), C(150, 138, 104), M.Metal, soft),
+	}
+	local shift = b.LookVector * ext
+	return {
+		cf = at(b, x, floor + 0.04, front + ext - 0.62),
+		front = face,
+		move = slide(parts, function(cf)
+			return cf + shift
+		end),
+	}
+end
+
+-- дверцята на завісах: side = -1 ліва завіса, 1 права
+local function door(m, b, x, y, front, w, h, side, item, color, material)
+	local soft = { CanCollide = false }
+	local face = part(m, "CabinetDoor", Vector3.new(w - 0.06, h, 0.12), at(b, x, y, front), color, material, soft)
+	local knob = part(m, "Handle", Vector3.new(0.12, 0.5, 0.16), at(b, x - side * (w / 2 - 0.22), y, front + 0.12), C(150, 138, 104), M.Metal, soft)
+	local hinge = at(b, x + side * w / 2, y, front)
+	local turn = hinge * CFrame.Angles(0, side * math.rad(-112), 0) * hinge:Inverse()
+	return {
+		cf = item,
+		front = face,
+		move = slide({ face, knob }, function(cf)
+			return turn * cf
+		end),
+	}
+end
 local F = {}
 Props.Furniture = F
 
-function F.bed(parent, b, rng)
+function F.bed(parent, b)
 	local m = model(parent, "Bed")
 	for _, x in { -1.6, 1.6 } do
 		for _, z in { 0.4, 5 } do
 			part(m, "Leg", Vector3.new(0.25, 2, 0.25), at(b, x, 1, z), RUST, M.CorrodedMetal)
 		end
 	end
-	part(m, "Frame", Vector3.new(3.5, 0.3, 5.2), at(b, 0, 1.9, 2.8), RUST, M.CorrodedMetal)
+	local frame = part(m, "Frame", Vector3.new(3.5, 0.3, 5.2), at(b, 0, 1.9, 2.8), RUST, M.CorrodedMetal)
 	part(m, "Mattress", Vector3.new(3.2, 0.5, 5), at(b, 0, 2.3, 2.8), SHEET, M.Fabric)
 	part(m, "Stain", Vector3.new(1.6, 0.04, 1.9), at(b, 0.3, 2.56, 3), C(60, 34, 26), M.Fabric)
 	part(m, "Pillow", Vector3.new(2, 0.4, 1), at(b, 0, 2.7, 0.9) * CFrame.Angles(0, 0.2, 0), C(165, 160, 145), M.Fabric)
 	part(m, "Head", Vector3.new(3.5, 2, 0.2), at(b, 0, 2.8, 0.25), RUST, M.CorrodedMetal)
-	return { at(b, -0.9, 2.6, 4) }
+	-- рване простирадло звисає: з-під ліжка видно лише підлогу й чиїсь ноги
+	for k = -2, 2 do
+		local long = 0.5 + (k * k % 3) * 0.2
+		part(m, "Rag", Vector3.new(0.56, long, 0.05), at(b, k * 0.62, 2.05 - long / 2, 5.45), SHEET, M.Fabric, { CanCollide = false })
+	end
+	return { { top = at(b, -0.9, 2.6, 4) } }, {
+		model = m,
+		handle = frame,
+		label = "Ліжко",
+		low = true,
+		inside = at(b, 0, 0.75, 2.7) * CFrame.Angles(-math.pi / 2, 0, 0), -- лежимо долілиць, головою до кімнати
+		view = at(b, 0, -1.3, 4.7), -- очі біля самої підлоги
+		outside = at(b, 0, 3, 7.4),
+	}
 end
 
 function F.desk(parent, b)
 	local m = model(parent, "Desk")
 	part(m, "Top", Vector3.new(4.6, 0.25, 2.4), at(b, 0, 3, 1.4), WOOD, M.WoodPlanks)
 	part(m, "SideL", Vector3.new(0.2, 2.9, 2.2), at(b, -2.1, 1.45, 1.4), WOOD, M.Wood)
-	part(m, "SideR", Vector3.new(1.3, 2.9, 2.2), at(b, 1.6, 1.45, 1.4), WOOD, M.Wood)
+	part(m, "SideR", Vector3.new(0.12, 2.9, 2.2), at(b, 2.2, 1.45, 1.4), WOOD, M.Wood)
+	part(m, "SideM", Vector3.new(0.12, 2.9, 2.2), at(b, 0.62, 1.45, 1.4), WOOD, M.Wood)
+	part(m, "Back", Vector3.new(4.3, 2.4, 0.1), at(b, 0, 1.6, 0.35), WOOD, M.Wood)
 	part(m, "Paper", Vector3.new(0.9, 0.03, 1.2), at(b, -1.2, 3.14, 1.4) * CFrame.Angles(0, 0.4, 0), C(170, 162, 140), M.SmoothPlastic)
-	return { at(b, 0.4, 3.13, 1.5) }
+	local out = { { top = at(b, 0.4, 3.13, 1.5) } }
+	-- три шухляди праворуч: кожна відчиняється окремо
+	for i = 0, 2 do
+		table.insert(out, drawer(m, b, 1.41, 0.52 + i * 0.93, 2.52, 1.42, 0.86, 1.9, ({ 1.5, 1.3, 1.1 })[i + 1], C(92, 66, 44), M.Wood))
+	end
+	return out
 end
 
 function F.cabinet(parent, b)
 	local m = model(parent, "Cabinet")
-	part(m, "Body", Vector3.new(2.6, 3.4, 1.8), at(b, 0, 1.7, 1), METAL, M.DiamondPlate)
-	for i = 0, 2 do
-		part(m, "Drawer", Vector3.new(2.3, 0.95, 0.1), at(b, 0, 0.6 + i * 1.08, 1.95), C(80, 86, 88), M.Metal)
-		part(m, "Handle", Vector3.new(0.7, 0.1, 0.15), at(b, 0, 0.75 + i * 1.08, 2.05), DARK, M.Metal)
+	for _, x in { -1.24, 1.24 } do
+		part(m, "Side", Vector3.new(0.12, 3.4, 1.8), at(b, x, 1.7, 1), METAL, M.Metal)
 	end
-	return { at(b, 0, 3.4, 1) }
+	part(m, "Back", Vector3.new(2.5, 3.4, 0.1), at(b, 0, 1.7, 0.15), METAL, M.Metal)
+	part(m, "Top", Vector3.new(2.7, 0.12, 1.95), at(b, 0, 3.4, 1.02), METAL, M.DiamondPlate)
+	local out = { { top = at(b, 0, 3.46, 1) } }
+	for i = 0, 2 do
+		table.insert(out, drawer(m, b, 0, 0.58 + i * 1.1, 1.92, 2.34, 1, 1.6, ({ 1.4, 1.2, 1 })[i + 1], C(80, 86, 88), M.Metal))
+	end
+	return out
+end
+
+-- шафка з двома дверцятами: за кожними своя полиця
+function F.cupboard(parent, b)
+	local m = model(parent, "Cupboard")
+	local paint = C(86, 98, 88)
+	for _, x in { -1.8, 0, 1.8 } do
+		part(m, "Side", Vector3.new(0.12, 5, 1.6), at(b, x, 2.5, 0.9), paint, M.Wood)
+	end
+	part(m, "Back", Vector3.new(3.6, 5, 0.1), at(b, 0, 2.5, 0.1), DARK, M.Wood)
+	part(m, "Top", Vector3.new(3.8, 0.14, 1.8), at(b, 0, 5.05, 0.95), paint, M.Wood)
+	for _, y in { 0.1, 1.5, 3 } do
+		part(m, "Board", Vector3.new(3.6, 0.12, 1.5), at(b, 0, y, 0.9), paint, M.Wood)
+	end
+	local out = {}
+	for _, side in { -1, 1 } do
+		Props.junk(m, at(b, side * 0.9, 1.57, 1))
+		table.insert(out, door(m, b, side * 0.9, 2.5, 1.76, 1.8, 4.9, side, at(b, side * 0.9, 3.07, 1), paint, M.Wood))
+	end
+	return out
 end
 
 function F.shelf(parent, b)
@@ -122,14 +218,18 @@ function F.shelf(parent, b)
 	for _, x in { -2.4, 2.4 } do
 		part(m, "Side", Vector3.new(0.2, 8, 1.7), at(b, x, 4, 1), METAL, M.CorrodedMetal)
 	end
-	for i, y in { 0.6, 3, 5.4, 7.6 } do
+	for i, y in { 0.6, 2.4, 4.2, 6.2, 7.8 } do
 		part(m, "Board", Vector3.new(4.8, 0.2, 1.7), at(b, 0, y, 1), METAL, M.CorrodedMetal)
-		if i ~= 2 then
+		if i == 1 or i == 4 then
 			part(m, "Box", Vector3.new(1.4, 1, 1.2), at(b, -1.3 + (i % 3) * 0.9, y + 0.6, 1) * CFrame.Angles(0, i * 0.3, 0), C(94, 74, 50), M.Cardboard)
 		end
 	end
-	part(m, "Jar", Vector3.new(0.6, 0.9, 0.6), at(b, -1.6, 3.55, 1), C(90, 110, 80), M.Glass, { Transparency = 0.35 })
-	return { at(b, 0.8, 3.1, 1.1) }
+	part(m, "Jar", Vector3.new(0.6, 0.9, 0.6), at(b, -1.9, 2.95, 0.7), C(90, 110, 80), M.Glass, { Transparency = 0.35 })
+	-- відкриті полиці: усе видно одразу
+	return {
+		{ cf = at(b, 1.1, 2.5, 1.2), open = true },
+		{ cf = at(b, -0.9, 4.3, 1.2), open = true },
+	}
 end
 
 function F.gurney(parent, b)
@@ -142,16 +242,21 @@ function F.gurney(parent, b)
 	-- під простирадлом щось є
 	part(m, "Sheet", Vector3.new(4.4, 0.5, 1.9), at(b, -0.3, 3.4, 1.5), SHEET, M.Fabric)
 	part(m, "SheetHead", Vector3.new(1.1, 0.9, 1.1), at(b, -2, 3.6, 1.5), SHEET, M.Fabric)
-	return { at(b, 2.3, 3.15, 1.5) }
+	return { { top = at(b, 2.3, 3.15, 1.5) } }
 end
 
 function F.sink(parent, b)
 	local m = model(parent, "Sink")
 	part(m, "Bowl", Vector3.new(2.6, 0.9, 1.9), at(b, 0, 3, 1), C(128, 130, 122), M.Marble)
-	part(m, "Leg", Vector3.new(0.7, 2.6, 0.7), at(b, 0, 1.3, 0.8), C(120, 122, 115), M.Marble)
+	part(m, "Leg", Vector3.new(0.4, 2.2, 0.4), at(b, 0, 1.5, 0.3), C(120, 122, 115), M.Marble)
 	part(m, "Mirror", Vector3.new(2.6, 3, 0.1), at(b, 0, 6, 0.1), C(70, 80, 84), M.Glass, { Reflectance = 0.25 })
 	part(m, "Tap", Vector3.new(0.2, 0.7, 0.6), at(b, 0, 3.7, 0.5), METAL, M.Metal)
-	return { at(b, 0.8, 3.45, 1.2) }
+	-- під раковиною дверцята
+	for _, x in { -1.1, 1.1 } do
+		part(m, "Side", Vector3.new(0.1, 2.5, 1.5), at(b, x, 1.25, 0.9), C(96, 100, 92), M.Wood)
+	end
+	part(m, "Floor", Vector3.new(2.2, 0.1, 1.5), at(b, 0, 0.4, 0.9), C(96, 100, 92), M.Wood)
+	return { door(m, b, 0, 1.3, 1.7, 2.2, 2.3, 1, at(b, 0, 0.46, 1.2), C(110, 114, 104), M.Wood) }
 end
 
 function F.bathtub(parent, b)
@@ -181,7 +286,7 @@ function F.crib(parent, b)
 	for _, x in { -0.13, 0.13 } do
 		part(m, "Eye", Vector3.new(0.13, 0.13, 0.08), at(b, 0.6 + x, 2.95, 1.58), DARK, M.SmoothPlastic)
 	end
-	return { at(b, -1, 1.75, 1.5) }
+	return { { cf = at(b, -1, 1.75, 1.5), open = true } }
 end
 
 function F.pew(parent, b)
@@ -191,7 +296,7 @@ function F.pew(parent, b)
 	for _, x in { -2.2, 2.2 } do
 		part(m, "Leg", Vector3.new(0.3, 1.7, 1.5), at(b, x, 0.85, 1.4), WOOD, M.Wood)
 	end
-	return { at(b, 1, 1.85, 1.5) }
+	return { { top = at(b, 1, 1.85, 1.5) } }
 end
 
 function F.altar(parent, b)
@@ -202,7 +307,7 @@ function F.altar(parent, b)
 	end
 	local flame = part(m, "Flame", Vector3.new(0.16, 0.3, 0.16), at(b, 1.8, 3.95, 1), C(255, 150, 60), M.Neon)
 	Props.light(flame, C(255, 130, 50), 11, 0.7)
-	return { at(b, 0, 3, 1.4) }
+	return { { top = at(b, 0, 3, 1.4) } }
 end
 
 function F.wheelchair(parent, b)
@@ -233,9 +338,57 @@ end
 
 function F.crate(parent, b)
 	local m = model(parent, "Crate")
-	part(m, "Big", Vector3.new(2.8, 2.8, 2.6), at(b, -0.6, 1.4, 1.6), WOOD, M.WoodPlanks)
-	part(m, "Small", Vector3.new(1.6, 1.6, 1.6), at(b, 1.8, 0.8, 1.3) * CFrame.Angles(0, 0.4, 0), WOOD, M.WoodPlanks)
-	return { at(b, -0.6, 2.8, 1.7) }
+	for _, x in { -1.95, 0.75 } do
+		part(m, "Wall", Vector3.new(0.14, 2.6, 2.6), at(b, x, 1.3, 1.6), WOOD, M.WoodPlanks)
+	end
+	for _, z in { 0.35, 2.85 } do
+		part(m, "Wall", Vector3.new(2.8, 2.6, 0.14), at(b, -0.6, 1.3, z), WOOD, M.WoodPlanks)
+	end
+	part(m, "Straw", Vector3.new(2.6, 0.2, 2.4), at(b, -0.6, 1.7, 1.6), C(120, 98, 56), M.Grass)
+	part(m, "Small", Vector3.new(1.5, 1.6, 1.5), at(b, 1.8, 0.8, 1.3) * CFrame.Angles(0, 0.4, 0), WOOD, M.WoodPlanks)
+	-- кришка відкидається до стіни
+	local lid = part(m, "Lid", Vector3.new(2.9, 0.16, 2.7), at(b, -0.6, 2.7, 1.6), C(88, 62, 42), M.WoodPlanks, { CanCollide = false })
+	local hinge = at(b, -0.6, 2.7, 0.3)
+	local turn = hinge * CFrame.Angles(math.rad(82), 0, 0) * hinge:Inverse()
+	return { { cf = at(b, -0.6, 1.82, 1.8), front = lid, move = slide({ lid }, function(cf)
+		return turn * cf
+	end) } }
+end
+
+-- дрібниці, які трапляються в шухлядах замість потрібного
+function Props.junk(parent, cf)
+	local m = model(parent, "Junk")
+	local soft = { CanCollide = false }
+	local kind = math.random(7)
+	local spin = cf * CFrame.Angles(0, math.random(-8, 8) / 10, 0)
+	if kind == 1 then -- пігулки
+		part(m, "Pills", Vector3.new(0.5, 0.32, 0.32), spin * CFrame.new(0, 0.2, 0) * CFrame.Angles(0, 0, 0), C(176, 96, 34), M.SmoothPlastic, { CanCollide = false, Shape = Enum.PartType.Cylinder })
+		part(m, "Cap", Vector3.new(0.14, 0.36, 0.36), spin * CFrame.new(0.3, 0.2, 0), C(190, 186, 176), M.SmoothPlastic, { CanCollide = false, Shape = Enum.PartType.Cylinder })
+	elseif kind == 2 then -- стара світлина з видряпаним обличчям
+		part(m, "Photo", Vector3.new(0.8, 0.03, 0.6), spin * CFrame.new(0, 0.05, 0), C(150, 138, 112), M.SmoothPlastic, soft)
+		part(m, "Figure", Vector3.new(0.2, 0.02, 0.4), spin * CFrame.new(0, 0.07, 0.04), C(40, 36, 34), M.SmoothPlastic, soft)
+		part(m, "Scratch", Vector3.new(0.3, 0.02, 0.04), spin * CFrame.new(0, 0.075, -0.1) * CFrame.Angles(0, 0.7, 0), C(130, 16, 12), M.SmoothPlastic, soft)
+	elseif kind == 3 then -- голова ляльки без одного ока
+		part(m, "Doll", Vector3.new(0.62, 0.62, 0.62), spin * CFrame.new(0, 0.33, 0), C(196, 178, 160), M.SmoothPlastic, { CanCollide = false, Shape = Enum.PartType.Ball })
+		part(m, "EyeL", Vector3.new(0.13, 0.15, 0.06), spin * CFrame.new(-0.13, 0.4, -0.28), DARK, M.SmoothPlastic, soft)
+		part(m, "EyeR", Vector3.new(0.16, 0.18, 0.06), spin * CFrame.new(0.14, 0.4, -0.27), C(110, 12, 10), M.SmoothPlastic, soft)
+	elseif kind == 4 then -- закривавлений бинт
+		part(m, "Roll", Vector3.new(0.5, 0.42, 0.42), spin * CFrame.new(0, 0.22, 0), C(186, 176, 156), M.Fabric, { CanCollide = false, Shape = Enum.PartType.Cylinder })
+		part(m, "Tail", Vector3.new(0.4, 0.03, 0.7), spin * CFrame.new(0, 0.04, -0.35), C(110, 34, 26), M.Fabric, soft)
+	elseif kind == 5 then -- шприц
+		part(m, "Tube", Vector3.new(0.7, 0.16, 0.16), spin * CFrame.new(0, 0.1, 0), C(180, 200, 200), M.Glass, { CanCollide = false, Transparency = 0.3, Shape = Enum.PartType.Cylinder })
+		part(m, "Needle", Vector3.new(0.4, 0.03, 0.03), spin * CFrame.new(0.52, 0.1, 0), METAL, M.Metal, soft)
+	elseif kind == 6 then -- ножиці
+		for _, s in { -1, 1 } do
+			part(m, "Blade", Vector3.new(0.9, 0.04, 0.09), spin * CFrame.new(0, 0.05 + s * 0.02, 0) * CFrame.Angles(0, s * 0.22, 0), METAL, M.Metal, soft)
+			part(m, "Ring", Vector3.new(0.05, 0.3, 0.3), spin * CFrame.new(-0.5, 0.06, s * 0.16) * CFrame.Angles(0, 0, math.pi / 2), RUST, M.Metal, { CanCollide = false, Shape = Enum.PartType.Cylinder })
+		end
+	else -- пожовклі папери
+		for k = 1, 3 do
+			part(m, "Sheet", Vector3.new(0.8, 0.02, 1), spin * CFrame.new(0, 0.02 + k * 0.025, 0) * CFrame.Angles(0, k * 0.35, 0), C(176 - k * 8, 164 - k * 8, 132), M.SmoothPlastic, soft)
+		end
+	end
+	return m
 end
 
 -- Манекен. Якщо alive — один корінь, до якого все приварено (сервер рухає лише корінь).

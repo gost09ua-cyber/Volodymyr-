@@ -53,8 +53,8 @@ ON ENTRE...
 DÉPART : {1}
 {1} n'est plus...
 Prendre
-Fouiller
-Vide
+Ouvrir
+Lit
 Fusible
 Note
 Plaque de patient

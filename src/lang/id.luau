@@ -53,8 +53,8 @@ MASUK...
 MULAI: {1}
 {1} telah tiada...
 Ambil
-Geledah
-Kosong
+Buka
+Ranjang
 Sekring
 Catatan
 Label pasien

@@ -53,8 +53,8 @@ PUMAPASOK...
 SIMULA: {1}
 Wala na si {1}...
 Kunin
-Halughugin
-Walang laman
+Buksan
+Kama
 Piyus
 Papel
 Tag ng pasyente

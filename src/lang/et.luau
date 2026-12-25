@@ -53,8 +53,8 @@ SISENEME...
 ALGUS: {1}
 {1} on kadunud...
 Võta
-Otsi läbi
-Tühi
+Ava
+Voodi
 Kaitse
 Sedel
 Patsiendi silt

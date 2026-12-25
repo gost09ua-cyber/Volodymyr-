@@ -53,8 +53,8 @@ SEDANG MASUK...
 MULA: {1}
 {1} sudah tiada...
 Ambil
-Geledah
-Kosong
+Buka
+Katil
 Fius
 Nota
 Tag pesakit

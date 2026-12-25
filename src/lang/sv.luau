@@ -53,8 +53,8 @@ VI GÅR IN...
 START: {1}
 {1} finns inte längre...
 Ta
-Sök igenom
-Tomt
+Öppna
+Säng
 Säkring
 Lapp
 Patientbricka

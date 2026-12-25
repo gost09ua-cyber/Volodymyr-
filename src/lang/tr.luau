@@ -53,8 +53,8 @@ GİRİYORUZ...
 BAŞLANGIÇ: {1}
 {1} artık yok...
 Al
-Ara
-Boş
+Aç
+Yatak
 Sigorta
 Not
 Hasta künyesi

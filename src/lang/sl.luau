@@ -53,8 +53,8 @@ VSTOPAMO...
 ZAČETEK: {1}
 {1} ni več tu...
 Vzemi
-Preišči
-Prazno
+Odpri
+Postelja
 Varovalka
 Listek
 Pacientova ploščica

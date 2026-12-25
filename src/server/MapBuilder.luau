@@ -13,20 +13,20 @@ local CELL, WH = MapData.CELL, MapData.WALL_H
 local MapBuilder = {}
 
 local KINDS = {
-	reception = { "desk", "pew", "wheelchair", "cabinet", "pew" },
-	laundry = { "shelf", "crate", "cabinet", "sink", "crate" },
+	reception = { "desk", "pew", "cabinet", "cupboard", "wheelchair" },
+	laundry = { "shelf", "crate", "cupboard", "sink", "cabinet" },
 	chapel = { "altar", "pew", "pew", "pew", "cabinet" },
-	ward = { "bed", "bed", "cabinet", "wheelchair", "desk" },
-	kitchen = { "sink", "shelf", "desk", "cabinet" },
-	generator = { "crate", "cabinet", "shelf" },
+	ward = { "bed", "cabinet", "bed", "desk", "wheelchair" },
+	kitchen = { "sink", "shelf", "cupboard", "desk" },
+	generator = { "crate", "cabinet", "shelf", "cupboard" },
 	storage = { "shelf", "shelf", "crate", "cabinet", "desk" },
-	nursery = { "crib", "crib", "cabinet", "shelf", "desk" },
-	surgery = { "gurney", "cabinet", "sink", "shelf" },
+	nursery = { "crib", "crib", "cabinet", "cupboard", "desk" },
+	surgery = { "gurney", "cabinet", "cupboard", "shelf" },
 	lab = { "shelf", "desk", "cabinet", "gurney", "sink" },
 	bath = { "bathtub", "sink", "bathtub", "sink", "cabinet" },
 	morgue = { "gurney", "gurney", "cabinet", "gurney" },
 	dolls = { "mannequin", "mannequin", "crate", "mannequin", "shelf" },
-	office = { "desk", "shelf", "cabinet", "shelf" },
+	office = { "desk", "shelf", "cabinet", "cupboard" },
 	boiler = { "tank", "crate", "tank", "shelf", "cabinet" },
 	corridor = { "wheelchair", "gurney", "cabinet" },
 }
@@ -235,7 +235,8 @@ function MapBuilder.build(parent, valveCount, fuseCount)
 		doors = {},
 		closets = {},
 		lamps = {},
-		spots = { {}, {}, {} }, -- місця предметів за зонами
+		spots = { {}, {}, {} }, -- шухляди, шафки й полиці за зонами
+		tops = { {}, {}, {} }, -- стільниці, де речі лежать на видноті
 		valves = {},
 	}
 	for _, d in MapData.Doors do
@@ -311,13 +312,33 @@ function MapBuilder.build(parent, valveCount, fuseCount)
 			table.insert(out.closets, Props.closet(furniture, closetSlot.base))
 		end
 		local kinds = KINDS[r.kind]
+		local beds = out.closets
 		local count = math.min(#slots, math.max(4, math.floor(#slots * 0.62)))
 		local start = math.random(#kinds)
 		for i = 1, count do
 			local slot = pop()
+			if not slot then
+				break
+			end
 			local kind = kinds[(start + i) % #kinds + 1]
-			for _, cf in Props.Furniture[kind](furniture, slot.base) do
-				table.insert(out.spots[r.zone], { cf = cf, room = r.id })
+			local places, hideout = Props.Furniture[kind](furniture, slot.base)
+			for _, place in places do
+				place.room = r.id
+				table.insert(if place.top then out.tops[r.zone] else out.spots[r.zone], place)
+			end
+			if hideout then
+				-- під ліжко можна залізти, лише якщо перед ним вільно, щоб було куди вилізти
+				local p = hideout.outside.Position
+				local cell = Nav.index(Nav.toCell(p))
+				if not nav:isSolid(Nav.toCell(p)) and not nav.soft[cell] then
+					for k, other in slots do
+						if other.cell == cell then
+							table.remove(slots, k)
+							break
+						end
+					end
+					table.insert(beds, hideout)
+				end
 			end
 		end
 		-- напис на вільній стіні
@@ -361,8 +382,9 @@ function MapBuilder.build(parent, valveCount, fuseCount)
 	Props.light(moon, C(160, 190, 235), 40, 1.5)
 
 	shuffle(out.valves)
-	for _, z in out.spots do
-		shuffle(z)
+	for z = 1, 3 do
+		shuffle(out.spots[z])
+		shuffle(out.tops[z])
 	end
 	folder.Parent = parent
 	return out

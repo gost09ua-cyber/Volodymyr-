@@ -53,8 +53,8 @@ IEEJAM...
 SĀKUMS: {1}
 {1} vairs nav...
 Ņemt
-Pārmeklēt
-Tukšs
+Atvērt
+Gulta
 Drošinātājs
 Zīmīte
 Pacienta birka

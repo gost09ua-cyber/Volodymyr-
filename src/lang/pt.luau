@@ -53,8 +53,8 @@ ENTRANDO...
 INÍCIO: {1}
 {1} se foi...
 Pegar
-Procurar
-Vazio
+Abrir
+Cama
 Fusível
 Bilhete
 Plaqueta de paciente

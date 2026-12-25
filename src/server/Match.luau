@@ -277,6 +277,7 @@ end
 -- ===== предмети =====
 function Match:pickup(m, handle, name, hint, fn)
 	local prompt = Props.prompt(handle, "Взяти", name, 0)
+	CollectionService:AddTag(handle, "Aim")
 	self:onPrompt(prompt, function(player, rec)
 		if m.Parent == nil or fn(player, rec) == false then
 			return
@@ -292,42 +293,63 @@ end
 
 -- меблі, які можна обшукати
 function Match:searchable(spot)
+	if spot.open then
+		-- полиця без дверцят: річ видно одразу
+		self:reveal(spot)
+		return
+	end
 	if spot.prompt then
 		return
 	end
-	spot.handle = Props.part(self.items, "SearchSpot", Vector3.new(0.4, 0.4, 0.4), spot.cf, Color3.new(), nil, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false })
-	spot.prompt = Props.prompt(spot.handle, "Обшукати", "", Config.SearchTime)
+	spot.handle = spot.front
+	spot.prompt = Props.prompt(spot.front, "Відкрити", "", Config.SearchTime)
 	spot.prompt.MaxActivationDistance = 7
+	CollectionService:AddTag(spot.front, "Aim")
 	self:onPrompt(spot.prompt, function(player, rec)
 		if not spot.prompt then
 			return
 		end
-		spot.handle:Destroy()
-		spot.prompt, spot.handle, spot.searched = nil, nil, true
-		local entry = spot.entry
-		if entry then
-			spot.entry = nil
-			entry.model, entry.handle, entry.prompt = entry.make(spot.cf, entry)
-			self:broadcast("Event", "Found", spot.cf.Position)
-		else
-			Net.send(player, "Event", "Empty", spot.cf.Position)
-			if rec.battery < 80 and math.random() < 0.15 then
-				rec.battery = math.min(100, rec.battery + 25)
-				Net.send(player, "Msg", "+25%", "good")
-			else
-				Net.send(player, "Msg", "Порожньо", "info")
+		spot.prompt:Destroy()
+		spot.prompt = nil
+		CollectionService:RemoveTag(spot.front, "Aim")
+		spot.open = true
+		spot.move()
+		self:broadcast("Event", if spot.entry then "Found" else "Empty", spot.cf.Position)
+		task.delay(0.3, function()
+			if self.running and self.items.Parent then
+				self:reveal(spot)
 			end
+		end)
+		if not spot.entry and rec.battery < 80 and math.random() < 0.12 then
+			rec.battery = math.min(100, rec.battery + 25)
+			Net.send(player, "Msg", "+25%", "good")
 		end
 	end)
+end
+
+-- показує, що лежить у відкритому місці: потрібна річ або якийсь мотлох
+function Match:reveal(spot)
+	local entry = spot.entry
+	if entry then
+		spot.entry = nil
+		if spot.junk then
+			spot.junk:Destroy()
+			spot.junk = nil
+		end
+		entry.model, entry.handle, entry.prompt = entry.make(spot.cf, entry)
+		spot.item = entry.model
+	elseif not spot.junk and not spot.item then
+		spot.junk = Props.junk(self.items, spot.cf)
+	end
 end
 
 -- ховає важливий предмет у меблях зони. make(cf, entry) -> модель, ручка, prompt
 function Match:hide(kind, zone, make)
 	local best, bestScore = nil, math.huge
 	for _, s in self.map.spots[zone] do
-		if not s.entry then
+		if not s.entry and not (s.item and s.item.Parent) then
 			-- краще: ще не обшукане місце в кімнаті, де нічого важливого немає
-			local score = (self.usedRooms[s.room] or 0) * 2 + (if s.searched then 5 else 0) + math.random()
+			local score = (self.usedRooms[s.room] or 0) * 2 + (if s.open and s.front then 5 else 0) + math.random()
 			if score < bestScore then
 				best, bestScore = s, score
 			end
@@ -406,17 +428,16 @@ function Match:placeItems()
 	self.usedRooms = {}
 
 	local function take(zone)
-		local list = self.map.spots[zone]
-		local spot = if #list > 9 then table.remove(list) else nil
-		return spot and spot.cf
+		local spot = table.remove(self.map.tops[zone])
+		return spot and spot.top
 	end
 
 	-- МАПА: на початку її ні в кого немає. Лежить на видноті в одній з кімнат старого крила
-	local old = self.map.spots[1]
+	local old = self.map.tops[1]
 	for i, spot in old do
 		if spot.room ~= "Приймальня" then
 			table.remove(old, i)
-			local m, h = Props.map(items, spot.cf)
+			local m, h = Props.map(items, spot.top)
 			self.mapRoom = spot.room
 			self:pickup(m, h, "Мапа", true, function()
 				self.mapFound = true
@@ -954,7 +975,11 @@ end
 -- ===== схованки =====
 function Match:wireClosets()
 	for _, c in self.map.closets do
-		local prompt = Props.prompt(c.handle, "Сховатися", "Шафа", 0)
+		local prompt = Props.prompt(c.handle, "Сховатися", c.label or "Шафа", 0)
+		if c.low then
+			c.handle:SetAttribute("Hideout", true)
+			CollectionService:AddTag(c.handle, "Aim")
+		end
 		c.prompt = prompt
 		self:onPrompt(prompt, function(player, rec, root)
 			if rec.closet == c then
@@ -971,12 +996,13 @@ function Match:wireClosets()
 			c.occupant = player
 			rec.closet = c
 			self:setLight(rec, false)
-			player:SetAttribute("ClosetView", c.inside) -- куди дивитися: крізь щілини на вихід
+			player:SetAttribute("UnderBed", c.low == true)
+			player:SetAttribute("ClosetView", c.view or c.inside) -- куди дивитися: крізь щілини на вихід
 			player:SetAttribute("Hidden", true)
 			prompt.ActionText = "Вийти"
 			root.Anchored = true
 			player.Character:PivotTo(c.inside)
-			self:broadcast("Event", "Locker", c.handle.Position)
+			self:broadcast("Event", if c.low then "Empty" else "Locker", c.handle.Position)
 		end, true)
 	end
 end
@@ -995,7 +1021,7 @@ function Match:leaveCloset(rec)
 		rec.player.Character:PivotTo(c.outside)
 		root.Anchored = false
 	end
-	self:broadcast("Event", "Locker", c.handle.Position)
+	self:broadcast("Event", if c.low then "Empty" else "Locker", c.handle.Position)
 end
 
 -- ===== ліхтарик і рух =====

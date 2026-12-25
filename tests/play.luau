@@ -261,7 +261,7 @@ assert(match.mapFound or not match.running, "мапу не знайдено")
 for _, spot in match.map.spots[1] do
 	if not spot.entry and spot.prompt then
 		use(spot.handle, spot.prompt, function()
-			return spot.searched
+			return spot.open
 		end)
 		break
 	end

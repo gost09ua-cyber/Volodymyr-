@@ -53,8 +53,8 @@ INTRĂM...
 START: {1}
 {1} nu mai este...
 Ia
-Caută
-Gol
+Deschide
+Pat
 Siguranță
 Bilet
 Ecuson de pacient

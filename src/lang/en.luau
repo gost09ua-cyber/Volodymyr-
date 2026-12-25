@@ -53,8 +53,8 @@ ENTERING...
 START: {1}
 {1} is gone...
 Take
-Search
-Empty
+Open
+Bed
 Fuse
 Note
 Patient tag

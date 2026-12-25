@@ -53,8 +53,8 @@ BĖK
 PRADŽIA: {1}
 {1} nebėra...
 Paimti
-Apieškoti
-Tuščia
+Atidaryti
+Lova
 Saugiklis
 Raštelis
 Paciento kortelė

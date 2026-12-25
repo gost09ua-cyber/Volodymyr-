@@ -475,7 +475,9 @@ end
 -- у шафі: вона зазирає крізь щілини
 function Scares.peek()
 	local e = eye()
-	local pos = floorPos(e.Position) + flat(e.LookVector) * 5.2
+	local low = player:GetAttribute("UnderBed") == true
+	local pos = floorPos(e.Position) + flat(e.LookVector) * (if low then 4 else 5.2)
+	local side = flat(e.RightVector) * (if math.random() < 0.5 then -1 else 1)
 	local c = Creature.new("nurse", workspace)
 	local lamp = faceLight(c, Color3.fromRGB(150, 160, 170))
 	Sfx.play("Breath", 1.1, 0.85)
@@ -485,8 +487,15 @@ function Scares.peek()
 		t += dt
 		local now = eye()
 		local rise = math.clamp(t / 0.7, 0, 1) - math.clamp((t - 2) / 0.6, 0, 1)
-		local target = Vector3.new(pos.X, now.Position.Y - 4 + rise * 4, pos.Z)
-		c:faceAt(CFrame.lookAt(target, Vector3.new(now.Position.X, target.Y, now.Position.Z)), dt, "idle")
+		local target, roll
+		if low then
+			-- під ліжком: лягає щокою на підлогу й зазирає збоку
+			target = Vector3.new(pos.X, now.Position.Y + 0.05, pos.Z) + side * (1 - rise) * 5
+			roll = CFrame.Angles(0, 0, math.rad(82) * (if side:Dot(now.RightVector) > 0 then 1 else -1))
+		else
+			target, roll = Vector3.new(pos.X, now.Position.Y - 4 + rise * 4, pos.Z), CFrame.new()
+		end
+		c:faceAt(CFrame.lookAt(target, Vector3.new(now.Position.X, target.Y, now.Position.Z)) * roll, dt, "idle")
 		lamp.CFrame = CFrame.new(target:Lerp(now.Position, 0.4))
 	end
 	c:destroy()
