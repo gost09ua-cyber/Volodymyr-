@@ -58,7 +58,8 @@ function Aim.init()
 			return
 		end
 		local target = pick()
-		glow.Adornee = target
+		-- у ліжка кнопка невидима, тому світиться все ліжко
+		glow.Adornee = if target and target.Transparency == 1 then target.Parent else target
 		glow.Enabled = target ~= nil
 	end)
 end

@@ -8,7 +8,7 @@ local C, M = Color3.fromRGB, Enum.Material
 local A = CFrame.Angles
 
 local PALETTES = {
-	nurse = { skin = C(104, 98, 86), cloth = C(74, 70, 62), hair = C(9, 7, 7), stain = C(78, 8, 6), eye = C(196, 188, 160), tooth = C(150, 134, 92), dark = C(1, 0, 0), bruise = C(44, 26, 28) },
+	nurse = { skin = C(104, 98, 86), cloth = C(112, 106, 92), hair = C(5, 4, 4), stain = C(78, 8, 6), eye = C(196, 188, 160), tooth = C(150, 134, 92), dark = C(1, 0, 0), bruise = C(44, 26, 28) },
 	shadow = { skin = C(0, 0, 0), cloth = C(0, 0, 0), hair = C(0, 0, 0), stain = C(40, 0, 0), eye = C(255, 40, 30), tooth = C(70, 6, 4), dark = C(0, 0, 0), bruise = C(0, 0, 0) },
 }
 
@@ -30,7 +30,7 @@ function Creature.new(style, parent)
 		-- чорний неон не відбиває світла: тінь лишається чорною навіть під ліхтариком
 		-- порожнечі очей і рота теж: у них нічого не видно
 		p.Material = if style == "shadow" or color == pal.dark then M.Neon
-			else material or (if color == pal.skin then M.Leather elseif color == pal.hair then M.Fabric else M.SmoothPlastic)
+			else material or (if color == pal.skin then M.Leather elseif color == pal.hair then M.Neon elseif color == pal.cloth then M.Sand else M.SmoothPlastic)
 		p.TopSurface = Enum.SurfaceType.Smooth
 		p.BottomSurface = Enum.SurfaceType.Smooth
 		if mesh then
@@ -64,15 +64,15 @@ function Creature.new(style, parent)
 		add("torso", V(0.24, 0.3, 0.3), CFrame.new(0, 0.7 + i * 0.4, 0.42 + math.sin(i * 0.5) * 0.12), pal.skin, nil, S)
 	end
 	-- залишки халата: один бік зірвано, усе в крові
-	add("torso", V(1.75, 0.42, 0.9), CFrame.new(0, 2.95, 0), pal.cloth, M.Fabric)
-	add("torso", V(0.62, 2.3, 0.08), CFrame.new(-0.5, 1.9, -0.52) * A(0.04, 0.1, 0.05), pal.cloth, M.Fabric)
-	add("torso", V(0.4, 1.7, 0.05), CFrame.new(-0.42, 1.7, -0.58) * A(0.04, 0.1, 0.05), pal.stain)
-	add("torso", V(1.5, 1.5, 0.08), CFrame.new(0.05, 1.5, 0.62) * A(-0.05, 0, 0.04), pal.cloth, M.Fabric)
+	add("torso", V(1.75, 0.42, 0.9), CFrame.new(0, 2.95, 0), pal.cloth)
+	add("torso", V(0.62, 2.3, 0.08), CFrame.new(-0.5, 1.9, -0.52) * A(0.04, 0.1, 0.05), pal.cloth)
+	add("torso", V(0.26, 1.3, 0.05), CFrame.new(-0.42, 1.7, -0.58) * A(0.04, 0.1, 0.05), pal.stain)
+	add("torso", V(1.5, 1.5, 0.08), CFrame.new(0.05, 1.5, 0.62) * A(-0.05, 0, 0.04), pal.cloth)
 	for i = 0, 9 do
 		local a = i / 10 * math.pi * 2
 		local len = 1.5 + (i * 7 % 5) * 0.32
 		local x, z = math.sin(a) * 0.62, math.cos(a) * 0.46
-		add("torso", V(0.42, len, 0.07), CFrame.new(x, -len / 2 + 0.15, z) * A(0, a, 0) * A(-0.1, 0, (i % 3 - 1) * 0.07), if i % 4 == 1 then pal.stain else pal.cloth, M.Fabric)
+		add("torso", V(0.42, len, 0.07), CFrame.new(x, -len / 2 + 0.15, z) * A(0, a, 0) * A(-0.1, 0, (i % 3 - 1) * 0.07), if i % 4 == 1 then pal.stain else pal.cloth)
 	end
 	-- довга зламана шия
 	for i = 0, 2 do
@@ -104,10 +104,10 @@ function Creature.new(style, parent)
 	add("head", V(0.76, 1.05, 0.5), CFrame.new(0, 0.08, -0.44), pal.dark, nil, S)
 	add("jaw", V(0.92, 0.52, 0.95), CFrame.new(0, -0.32, -0.2), pal.skin, nil, S)
 	add("jaw", V(0.6, 0.3, 0.3), CFrame.new(0, -0.2, -0.5), pal.stain, nil, S)
-	add("jaw", V(0.34, 0.9, 0.06), CFrame.new(0.06, -0.72, -0.55) * A(0.1, 0, 0.05), pal.stain)
+	add("jaw", V(0.17, 0.95, 0.06), CFrame.new(0.08, -0.74, -0.55) * A(0.1, 0, 0.05), pal.stain)
 	for i = -4, 4 do
 		local long = 0.2 + (i * i * 5 % 7) * 0.045
-		local z = -0.66 + math.abs(i) * 0.045
+		local z = -0.73 + math.abs(i) * 0.05
 		add("head", V(0.055, long, 0.055), CFrame.new(i * 0.083, 0.46 - long / 2, z) * A(0.08, 0, (i % 3 - 1) * 0.14), pal.tooth)
 		if math.abs(i) < 4 then
 			add("jaw", V(0.055, long * 0.9, 0.055), CFrame.new(i * 0.083, -0.16 + long * 0.45, z + 0.02) * A(-0.08, 0, (i % 2) * 0.22 - 0.1), pal.tooth)
@@ -115,8 +115,8 @@ function Creature.new(style, parent)
 	end
 	-- тріщина на лобі та зім'ята шапочка медсестри
 	add("head", V(0.05, 0.5, 0.08), CFrame.new(0.14, 1.45, -0.52) * A(0.45, 0, 0.35), pal.stain, nil, S)
-	add("head", V(1.02, 0.42, 0.46), CFrame.new(0.12, 1.86, -0.1) * A(0.2, 0.1, -0.2), pal.cloth, M.Fabric)
-	add("head", V(0.3, 0.3, 0.05), CFrame.new(0.15, 1.88, -0.35) * A(0.2, 0.1, -0.2), pal.stain)
+	add("head", V(0.92, 0.3, 0.12), CFrame.new(0.12, 1.8, -0.32) * A(0.3, 0.1, -0.2), pal.cloth)
+	add("head", V(0.24, 0.24, 0.05), CFrame.new(0.15, 1.81, -0.38) * A(0.3, 0.1, -0.2), pal.stain)
 	-- мокре волосся: довге ззаду, рідкі пасма поверх обличчя
 	add("head", V(1.36, 1.2, 1.4), CFrame.new(0, 1.24, 0.14), pal.hair, nil, S)
 	for i = 0, 14 do

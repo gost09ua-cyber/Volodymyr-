@@ -142,7 +142,7 @@ function F.bed(parent, b)
 			part(m, "Leg", Vector3.new(0.25, 2, 0.25), at(b, x, 1, z), RUST, M.CorrodedMetal)
 		end
 	end
-	local frame = part(m, "Frame", Vector3.new(3.5, 0.3, 5.2), at(b, 0, 1.9, 2.8), RUST, M.CorrodedMetal)
+	part(m, "Frame", Vector3.new(3.5, 0.3, 5.2), at(b, 0, 1.9, 2.8), RUST, M.CorrodedMetal)
 	part(m, "Mattress", Vector3.new(3.2, 0.5, 5), at(b, 0, 2.3, 2.8), SHEET, M.Fabric)
 	part(m, "Stain", Vector3.new(1.6, 0.04, 1.9), at(b, 0.3, 2.56, 3), C(60, 34, 26), M.Fabric)
 	part(m, "Pillow", Vector3.new(2, 0.4, 1), at(b, 0, 2.7, 0.9) * CFrame.Angles(0, 0.2, 0), C(165, 160, 145), M.Fabric)
@@ -152,9 +152,11 @@ function F.bed(parent, b)
 		local long = 0.5 + (k * k % 3) * 0.2
 		part(m, "Rag", Vector3.new(0.56, long, 0.05), at(b, k * 0.62, 2.05 - long / 2, 5.45), SHEET, M.Fabric, { CanCollide = false })
 	end
+	-- кнопка висить перед ліжком, щоб її було видно і стоячи, і з-під ліжка
+	local handle = part(m, "HideSpot", Vector3.new(0.3, 0.3, 0.3), at(b, 0, 1.1, 6.6), DARK, nil, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false })
 	return { { top = at(b, -0.9, 2.6, 4) } }, {
 		model = m,
-		handle = frame,
+		handle = handle,
 		label = "Ліжко",
 		low = true,
 		inside = at(b, 0, 0.75, 2.7) * CFrame.Angles(-math.pi / 2, 0, 0), -- лежимо долілиць, головою до кімнати
