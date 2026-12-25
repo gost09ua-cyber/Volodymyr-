@@ -14,6 +14,7 @@ local player = Players.LocalPlayer
 local crouched, sprinting = false, false
 local beamPart, beam, fill
 local spectateIndex = 1
+local wasFirstPerson = false
 
 local function playing()
 	return player:GetAttribute("InMatch") == true and player:GetAttribute("Alive") == true
@@ -75,6 +76,14 @@ local function updateCameraMode()
 	if not alive then
 		crouched, sprinting = false, false
 	end
+	if wasFirstPerson and not alive then
+		-- камера сама не від'їжджає після виду від першої особи: відсуваємо її
+		player.CameraMinZoomDistance = 11
+		task.delay(0.5, function()
+			player.CameraMinZoomDistance = 0.5
+		end)
+	end
+	wasFirstPerson = alive
 end
 
 local function updateSpectate()
@@ -96,7 +105,7 @@ end
 
 function Controls.init()
 	beamPart = Fx.make("Part", { Name = "Flashlight", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(0.2, 0.2, 0.2) }, workspace)
-	beam = Fx.make("SpotLight", { Angle = 52, Range = 60, Brightness = 3.2, Shadows = true, Face = Enum.NormalId.Front, Enabled = false }, beamPart)
+	beam = Fx.make("SpotLight", { Angle = 60, Range = 60, Brightness = 4.2, Shadows = true, Face = Enum.NormalId.Front, Enabled = false }, beamPart)
 	fill = Fx.make("SpotLight", { Angle = 100, Range = 22, Brightness = 0.5, Shadows = false, Face = Enum.NormalId.Front, Enabled = false }, beamPart)
 
 	UserInputService.InputBegan:Connect(function(input, processed)
@@ -168,7 +177,7 @@ function Controls.init()
 		if on then
 			local color = if player:GetAttribute("GoldLight") then Color3.fromRGB(255, 190, 60) else Color3.fromRGB(236, 238, 222)
 			beam.Color, fill.Color = color, color
-			beam.Brightness = if (player:GetAttribute("Battery") or 100) < 15 then 1.4 else 3.2
+			beam.Brightness = if (player:GetAttribute("Battery") or 100) < 15 then 1.8 else 4.2
 			local goal = cam.CFrame * CFrame.new(0.5, -0.4, -0.4)
 			-- промінь трохи відстає від погляду, наче його тримає рука
 			local alpha = 1 - math.exp(-14 * dt)

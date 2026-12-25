@@ -85,11 +85,11 @@ function Hud.touchButtons(actions)
 	round("ТИХО", 0.83, 0.43, actions.crouchToggle)
 end
 
-local soundButton
+local soundButton, lobbyTitle, lobbyHint
 local function buildLobby()
 	lobbyFrame = make("Frame", { Name = "Lobby", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, gui)
-	text({ Text = Config.Title, Size = UDim2.fromScale(0.4, 0.11), Position = UDim2.fromScale(0.3, 0.07), TextColor3 = RED }, lobbyFrame)
-	text({ Text = "Стань на червоне коло біля лікарні. Команда: 1–6 гравців", Size = UDim2.fromScale(0.5, 0.036), Position = UDim2.fromScale(0.25, 0.18) }, lobbyFrame)
+	lobbyTitle = text({ Text = Config.Title, Size = UDim2.fromScale(0.4, 0.11), Position = UDim2.fromScale(0.3, 0.07), TextColor3 = RED }, lobbyFrame)
+	lobbyHint = text({ Text = "Стань на червоний майданчик біля лікарні. Команда: 1–6 гравців", Size = UDim2.fromScale(0.5, 0.036), Position = UDim2.fromScale(0.25, 0.18) }, lobbyFrame)
 	local help = make("Frame", { Size = UDim2.fromScale(0.27, 0.36), Position = UDim2.fromScale(0.02, 0.32), BackgroundColor3 = C(12, 10, 10), BackgroundTransparency = 0.35, BorderSizePixel = 0 }, lobbyFrame)
 	make("UICorner", { CornerRadius = UDim.new(0.04, 0) }, help)
 	make("UISizeConstraint", { MaxSize = Vector2.new(420, 330) }, help)
@@ -183,6 +183,13 @@ local function buildSafe()
 	Hud.closeSafe = close
 end
 
+-- сховати весь інтерфейс на час скрімера
+function Hud.hide(hidden)
+	if gui then
+		gui.Enabled = not hidden
+	end
+end
+
 local COLORS = { good = C(150, 220, 150), bad = C(235, 60, 48), info = PAPER, note = C(236, 200, 120) }
 function Hud.msg(str, kind, duration)
 	msgToken += 1
@@ -253,7 +260,9 @@ local function refreshPlayer()
 	lives.Text = if n > 0 then string.rep("♥ ", n) else "ЗАГИНУВ"
 	batteryFill.Size = UDim2.fromScale(math.clamp((player:GetAttribute("Battery") or 0) / 100, 0, 1), 1)
 	staminaFill.Size = UDim2.fromScale(math.clamp((player:GetAttribute("Stamina") or 0) / 100, 0, 1), 1)
-	startButton.Visible = player:GetAttribute("Pad") ~= nil
+	local onPad = player:GetAttribute("Pad") ~= nil
+	startButton.Visible = onPad
+	lobbyTitle.Visible, lobbyHint.Visible = not onPad, not onPad -- не закриваємо табло над воротами
 	if touchFrame then
 		touchFrame.Visible = UserInputService.TouchEnabled and player:GetAttribute("Alive") == true
 	end

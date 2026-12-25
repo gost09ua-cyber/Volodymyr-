@@ -52,7 +52,7 @@ end
 
 local function faceLight(creature, color)
 	local p = Fx.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, Transparency = 1, Size = Vector3.new(0.2, 0.2, 0.2) }, creature.model)
-	Fx.make("PointLight", { Color = color or Color3.fromRGB(255, 220, 200), Range = 9, Brightness = 2.2 }, p)
+	Fx.make("PointLight", { Color = color or Color3.fromRGB(255, 170, 130), Range = 9, Brightness = 0.9 }, p)
 	return p
 end
 
@@ -61,6 +61,7 @@ local function lunge(style, duration, from)
 	local c = Creature.new(style, workspace)
 	c.jaw = 0.4
 	local lamp = faceLight(c, if style == "shadow" then Color3.fromRGB(255, 60, 40) else nil)
+	Hud.hide(true) -- на мить лишається тільки обличчя
 	local t = 0
 	while t < duration do
 		local dt = RunService.RenderStepped:Wait()
@@ -71,8 +72,9 @@ local function lunge(style, duration, from)
 		local shiver = CFrame.new(math.noise(t * 40, 1) * 0.35, math.noise(t * 40, 2) * 0.3, 0)
 		local e = eye()
 		c:faceAt(e * CFrame.new(0, -0.15, -dist) * shiver * CFrame.Angles(0, math.pi, math.noise(t * 30, 3) * 0.5), dt)
-		lamp.CFrame = e * CFrame.new(0, 0.4, -0.6)
+		lamp.CFrame = e * CFrame.new(0, -0.9, -0.5) -- світло знизу: тіні страшніші
 	end
+	Hud.hide(false)
 	c:destroy()
 end
 

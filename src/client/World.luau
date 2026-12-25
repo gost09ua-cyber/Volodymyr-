@@ -42,16 +42,17 @@ end
 local function applyMood()
 	local inMatch = player:GetAttribute("InMatch") == true
 	Lighting.Brightness = 0
+	Lighting.ExposureCompensation = 1.3 -- загальна яскравість: більше = світліше
 	Lighting.ClockTime = 0
 	Lighting.FogStart = 0
 	if inMatch then
-		Lighting.Ambient = C(10, 10, 14)
-		Lighting.OutdoorAmbient = C(10, 10, 14)
+		Lighting.Ambient = C(74, 80, 98)
+		Lighting.OutdoorAmbient = C(74, 80, 98)
 		Lighting.FogColor = C(4, 5, 6)
 		Lighting.FogEnd = 150
 	else
-		Lighting.Ambient = C(44, 48, 62)
-		Lighting.OutdoorAmbient = C(44, 48, 62)
+		Lighting.Ambient = C(120, 128, 156)
+		Lighting.OutdoorAmbient = C(120, 128, 156)
 		Lighting.FogColor = C(12, 14, 20)
 		Lighting.FogEnd = 260
 	end
@@ -192,7 +193,7 @@ local function updateMonster(dt, now)
 end
 
 function World.init()
-	Fx.make("ColorCorrectionEffect", { Name = "Mood", Saturation = -0.3, Contrast = 0.14, TintColor = C(236, 244, 236) }, Lighting)
+	Fx.make("ColorCorrectionEffect", { Name = "Mood", Saturation = -0.3, Contrast = 0.05, TintColor = C(236, 244, 236) }, Lighting)
 	Fx.make("BloomEffect", { Name = "Glow", Intensity = 0.5, Size = 20, Threshold = 1.2 }, Lighting)
 	loops.LobbyMusic = Sfx.loop("LobbyMusic", 0, 0.72)
 	loops.Ambience = Sfx.loop("Ambience", 0)

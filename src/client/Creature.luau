@@ -7,7 +7,7 @@ local C, M = Color3.fromRGB, Enum.Material
 local A = CFrame.Angles
 
 local PALETTES = {
-	nurse = { skin = C(122, 116, 106), cloth = C(92, 88, 78), hair = C(12, 10, 10), stain = C(74, 18, 14), eye = C(255, 236, 200) },
+	nurse = { skin = C(66, 60, 52), cloth = C(92, 88, 78), hair = C(12, 10, 10), stain = C(74, 18, 14), eye = C(255, 236, 200) },
 	shadow = { skin = C(6, 6, 8), cloth = C(4, 4, 6), hair = C(2, 2, 3), stain = C(3, 3, 3), eye = C(255, 40, 30) },
 }
 
@@ -57,22 +57,27 @@ function Creature.new(style, parent)
 	add("jaw", Vector3.new(1, 0.95, 1.05), CFrame.new(0, 0, -0.18), pal.skin, nil, S)
 	self.mouthIndex = #self.parts + 1
 	add("head", Vector3.new(0.72, 1, 0.45), CFrame.new(0, 0.16, -0.6), C(4, 0, 0), nil, S)
-	for i = -2, 2 do
-		add("head", Vector3.new(0.09, 0.2, 0.08), CFrame.new(i * 0.12, 0.5, -0.72), C(150, 136, 96))
-		add("jaw", Vector3.new(0.09, 0.2, 0.08), CFrame.new(i * 0.12, 0.12, -0.64), C(150, 136, 96))
+	-- криві гнилі зуби різної довжини
+	for i = -3, 3 do
+		local long = 0.13 + (i * i * 5 % 7) * 0.025
+		add("head", Vector3.new(0.055, long, 0.06), CFrame.new(i * 0.085, 0.56 - long / 2, -0.74 + math.abs(i) * 0.03) * A(0, 0, (i % 3 - 1) * 0.16), C(84, 72, 44))
+		add("jaw", Vector3.new(0.055, long, 0.06), CFrame.new(i * 0.085, 0.06 + long / 2, -0.66 + math.abs(i) * 0.03) * A(0, 0, (i % 2) * 0.2 - 0.1), C(76, 64, 40))
 	end
 	for _, x in { -0.3, 0.3 } do
 		add("head", Vector3.new(0.46, 0.5, 0.3), CFrame.new(x, 1, -0.56), C(2, 0, 0), nil, S)
-		add("head", Vector3.new(0.11, 0.11, 0.1), CFrame.new(x, 1, -0.7), pal.eye, M.Neon, S)
+		add("head", Vector3.new(0.075, 0.075, 0.08), CFrame.new(x, 1, -0.7), pal.eye, M.Neon, S)
+		-- кров тече з очей
+		add("head", Vector3.new(0.13, 0.95, 0.16), CFrame.new(x * 1.05, 0.5, -0.58) * A(-0.22, 0, x * 0.3), pal.stain, nil, S)
+		add("head", Vector3.new(0.07, 0.7, 0.12), CFrame.new(x * 0.6, 0.6, -0.65) * A(-0.12, 0, 0), pal.stain, nil, S)
 	end
 	-- волосся
 	add("head", Vector3.new(1.5, 1.2, 1.5), CFrame.new(0, 1.2, 0.18), pal.hair, nil, S)
 	for i = 0, 8 do
 		local a = math.pi * (i / 8) -- від вуха до вуха через потилицю
 		local len = 2 + (i % 3) * 0.6
-		add("hair", Vector3.new(0.34, len, 0.12), CFrame.new(math.cos(a) * 0.72, 1 - len / 2, math.sin(a) * 0.62 - 0.05), pal.hair, M.Fabric)
+		add("hair", Vector3.new(0.34, len, 0.12), CFrame.new(math.cos(a) * 0.72, 1 - len / 2, math.sin(a) * 0.62 - 0.05), pal.hair)
 	end
-	add("hair", Vector3.new(0.16, 1.6, 0.08), CFrame.new(-0.34, 0.6, -0.76), pal.hair, M.Fabric)
+	add("hair", Vector3.new(0.16, 1.6, 0.08), CFrame.new(-0.34, 0.6, -0.76), pal.hair)
 	-- руки
 	for _, s in { "L", "R" } do
 		add("upper" .. s, Vector3.new(0.4, 2.3, 0.4), CFrame.new(0, -1.1, 0), pal.skin)
