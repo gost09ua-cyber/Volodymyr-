@@ -1091,10 +1091,15 @@ function Match:places()
 		table.insert(out, { kind = kind, name = name, x = pos.X, z = pos.Z, done = done and true or false })
 	end
 	put("power", "Генератор", map.generator.panel.Position, self.power)
-	for _, v in map.valves do
-		put("valve", "Газ", v.wheel.Position, v.done)
+	-- те, що за зачиненими дверима, не показуємо: туди ще рано
+	if self.doors.Red then
+		for _, v in map.valves do
+			put("valve", "Газ", v.wheel.Position, v.done)
+		end
 	end
-	put("board", "Бирки", map.board.wood.Position, self.team.hung >= self.plan.Tags)
+	if self.doors.Blue then
+		put("board", "Бирки", map.board.wood.Position, self.team.hung >= self.plan.Tags)
+	end
 	put("safe", "Сейф", map.safe.pad.Position, self.team.exit)
 	return out
 end

@@ -65,7 +65,7 @@ function Guide.init()
 		end
 		local far = (Vector3.new(goal.X, pos.Y, goal.Z) - pos).Magnitude
 		local helps = g.main or os.clock() - Map.since > STUCK
-		marker.Visible = helps and not player:GetAttribute("Hidden") and player:GetAttribute("Alive") == true and far > (if g.main or other then 6 else 16)
+		marker.Visible = helps and not player:GetAttribute("Hidden") and player:GetAttribute("Alive") == true and far > (if g.main or other then 12 else 16)
 		if not marker.Visible then
 			return
 		end
