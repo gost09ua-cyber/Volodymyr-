@@ -387,6 +387,14 @@ function Mock.spawnCharacter(player)
 	char.Parent = ws
 	player.Character = char
 	player.CharacterAdded:Fire(char)
+	if Mock.lateSpawn then
+		-- як на справжньому сервері: Roblox сам ставить персонажа на спавн уже ПІСЛЯ CharacterAdded
+		task.delay(0.5, function()
+			if player.Character == char then
+				char.HumanoidRootPart.CFrame = rbx.CFrame.new(130, 3, -368)
+			end
+		end)
+	end
 end
 function Mock.addPlayer(name)
 	local p = new("Player")

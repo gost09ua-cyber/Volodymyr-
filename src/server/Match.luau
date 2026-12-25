@@ -20,6 +20,7 @@ Match.current = nil
 
 local SPEED = { walk = Config.WalkSpeed, sprint = Config.SprintSpeed, crouch = Config.CrouchSpeed }
 local START = MapBuilder.center(MapData.Start, 3)
+local LOBBY_EDGE = -200 -- лобі стоїть далеко позаду лікарні (z ≈ -400), лікарня починається з z = 0
 local RED_HALL = MapBuilder.center({ x = 25, y = 8, w = 2, h = 2 }, 3)
 local BLUE_HALL = MapBuilder.center({ x = 34, y = 18, w = 2, h = 2 }, 3)
 
@@ -1267,6 +1268,14 @@ function Match:step(dt)
 	end
 	for player, rec in self.records do
 		local root = rootOf(player)
+		-- Roblox ставить нового персонажа на спавн у лобі із запізненням, уже після нас: повертаємо в лікарню
+		if root and root.Position.Z < LOBBY_EDGE then
+			if rec.alive and not rec.escaped then
+				self:toStart(rec)
+			else
+				self:toLimbo(rec)
+			end
+		end
 		if rec.alive and not rec.escaped and root then
 			-- витривалість
 			local v = root.AssemblyLinearVelocity

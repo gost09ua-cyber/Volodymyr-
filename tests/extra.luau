@@ -7,6 +7,7 @@ math.randomseed(7)
 Mock.studio = what ~= "teleport" and what ~= "reserved"
 if what == "reserved" then
 	Mock.privateId = "abc"
+	Mock.lateSpawn = true
 	Mock.teleportData = { party = 3 }
 end
 Mock.setup()
@@ -62,6 +63,13 @@ elseif what == "reserved" then
 	local late = Mock.addPlayer("C")
 	run(1)
 	assert(late:GetAttribute("InMatch"), "запізнілого не пустило")
+	run(2)
+	for _, p in { a, b, late } do
+		assert(p.Character.HumanoidRootPart.Position.Z > 100, "гравець лишився в лобі замість лікарні")
+	end
+	Mock.spawnCharacter(b) -- Reset посеред гри
+	run(2)
+	assert(b.Character.HumanoidRootPart.Position.Z > 100, "після Reset лишився в лобі")
 	for _, p in { a, b, late } do
 		Match.current.records[p].lives = 1
 		Match.current:caught(Match.current.records[p], "monster")
