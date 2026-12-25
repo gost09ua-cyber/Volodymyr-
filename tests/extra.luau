@@ -1,5 +1,5 @@
 --!nocheck
--- Окремі сценарії: tests/extra scares | teleport | reserved | leave
+-- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet
 local process = require("@lune/process")
 local Mock = require("./mock")
 local what = process.args[1]
@@ -92,6 +92,39 @@ elseif what == "leave" then
 	Mock.removePlayer(b)
 	run(2)
 	assert(Match.current == nil, "порожній матч не закрився")
+elseif what == "closet" then
+	-- залізли в шафу просто в неї на очах: на «СТРАШНО» не витягує й іде геть, на «КОШМАР» витягує
+	local p = Mock.addPlayer("A")
+	for level = 2, 3 do
+		p:SetAttribute("InMatch", nil)
+		local m = Match.new(function() end, level)
+		m:add(p)
+		run(6)
+		local rec = m.records[p]
+		m:spawnMonster()
+		local c = m.map.closets[1]
+		local out = Mock.CFrame.new(c.outside.Position).Position
+		p.Character.HumanoidRootPart.CFrame = c.outside
+		local lives = rec.lives
+		m.monster.pos = m.nav:randomNear(out, 1, 2) or out
+		m.monster.state, m.monster.target, m.monster.alert = "chase", p, 1
+		m.monster.lastSeen, m.monster.lastPos = m.monster.now, out
+		c.prompt.Triggered:Fire(p)
+		assert(rec.closet, "не заліз у шафу")
+		run(16)
+		if level == 2 then
+			assert(rec.lives == lives and rec.closet, "витягла з шафи на «СТРАШНО»")
+			run(12)
+			local far = (m.monster.pos - out).Magnitude
+			print("відійшла на", math.floor(far), m.monster.state)
+			assert(rec.lives == lives and far > 25, "стовбичить біля шафи")
+		else
+			assert(rec.lives == lives - 1, "на «КОШМАР» мала витягти")
+		end
+		m:remove(p)
+		run(1)
+		assert(Match.current == nil)
+	end
 elseif what == "scares" then
 	local p = Mock.addPlayer("A")
 	Mock.localPlayer = p
@@ -103,7 +136,7 @@ elseif what == "scares" then
 	end)
 	table.insert(contexts, client)
 	onPad(p, 0)
-	run(24)
+	run(60) -- і вступ історії
 	local m = Match.current
 	assert(m)
 	m.records[p].safeUntil = math.huge -- монстр не заважає

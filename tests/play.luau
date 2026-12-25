@@ -314,7 +314,7 @@ assert(ending, "немає фіналу")
 if ending.won then
 	assert(#ending.names >= 1)
 end
-run(16)
+run(33)
 assert(MatchMod.current == nil, "матч не прибрано")
 assert(not bots[1]:GetAttribute("InMatch"), "гравець застряг у матчі")
 assert(ws:FindFirstChild("Match") == nil, "карта лишилась")

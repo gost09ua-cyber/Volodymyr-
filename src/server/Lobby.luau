@@ -95,7 +95,7 @@ function Lobby.build()
 		end
 		local board = part(folder, "Board", Vector3.new(PAD + 1, 4.4, 0.6), CFrame.new(pos + Vector3.new(0, 12, -PAD / 2)), C(16, 16, 18), M.Metal)
 		local label = Props.text(board, Enum.NormalId.Back, "", C(230, 220, 200))
-		pads[i] = { pos = pos, label = label, members = {}, countdown = nil, floor = floor, busy = false }
+		pads[i] = { pos = pos, label = label, members = {}, countdown = nil, floor = floor, busy = false, diff = Config.DefaultDifficulty }
 	end
 	folder.Parent = workspace
 	return folder
@@ -105,8 +105,18 @@ local function inPad(pad, pos)
 	return math.abs(pos.X - pad.pos.X) < PAD / 2 and math.abs(pos.Z - pad.pos.Z) < PAD / 2 and pos.Y < pad.pos.Y + 12
 end
 
--- launch(players) -> success, message
+-- launch(players, difficulty) -> success, message
 function Lobby.start(launch)
+	Net.onServer("SetDifficulty", 3, 4, function(player, level)
+		if type(level) ~= "number" or not Config.Difficulty[level] then
+			return
+		end
+		for _, pad in pads do
+			if table.find(pad.members, player) and not pad.busy then
+				pad.diff = level
+			end
+		end
+	end)
 	Net.onServer("StartNow", 1, 2, function(player)
 		for _, pad in pads do
 			if table.find(pad.members, player) and pad.countdown and pad.countdown > Config.StartNowCountdown then
@@ -134,11 +144,13 @@ function Lobby.start(launch)
 						table.insert(members, player)
 						claimed[player] = true
 						player:SetAttribute("Pad", i)
+						player:SetAttribute("PadDiff", pad.diff)
 					end
 				end
 				pad.members = members
 				if #members == 0 then
 					pad.countdown = nil
+					pad.diff = Config.DefaultDifficulty
 				else
 					pad.countdown = (pad.countdown or Config.PadCountdown) - step
 					if #members >= Config.MaxParty then
@@ -150,7 +162,7 @@ function Lobby.start(launch)
 					pad.label.Text = "ВХОДИМО..."
 					local party = table.clone(members)
 					task.spawn(function()
-						local ok, err = launch(party)
+						local ok, err = launch(party, pad.diff)
 						if not ok then
 							for _, p in party do
 								Net.send(p, "Msg", err or "Не вдалося почати гру, спробуй ще раз", "bad")
@@ -163,7 +175,7 @@ function Lobby.start(launch)
 				else
 					local text = `{#members}/{Config.MaxParty} ГРАВЦІВ`
 					if pad.countdown then
-						text ..= `\nСТАРТ: {math.ceil(pad.countdown)}`
+						text ..= `\n{Config.Difficulty[pad.diff].Name} · СТАРТ: {math.ceil(pad.countdown)}`
 					end
 					if pad.label.Text ~= text then
 						pad.label.Text = text

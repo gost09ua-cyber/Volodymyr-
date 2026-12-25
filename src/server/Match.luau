@@ -8,6 +8,7 @@ local Config = require(Shared.Config)
 local MapData = require(Shared.MapData)
 local Nav = require(Shared.Nav)
 local Net = require(Shared.Net)
+local Story = require(Shared.Story)
 local MapBuilder = require(script.Parent.MapBuilder)
 local Props = require(script.Parent.Props)
 local Monster = require(script.Parent.Monster)
@@ -31,9 +32,15 @@ local function humanoidOf(player)
 	return char and char:FindFirstChildOfClass("Humanoid")
 end
 
-function Match.new(onDone)
+function Match.new(onDone, level)
+	if type(level) ~= "number" or not Config.Difficulty[level] then
+		level = Config.DefaultDifficulty
+	end
 	local self = setmetatable({
 		onDone = onDone,
+		diff = Config.Difficulty[level],
+		lost = {}, -- ще не знайдені важливі предмети: { kind, room }
+		tapes = 0,
 		records = {},
 		conns = {},
 		team = { fuses = 0, inserted = 0, valves = 0, red = false, blue = false, exit = false, digits = {} },
@@ -61,6 +68,7 @@ function Match.new(onDone)
 	self:wireClosets()
 	self:setLamps(0.16)
 
+	workspace:SetAttribute("Difficulty", level)
 	folder.Parent = workspace
 	Match.current = self
 
@@ -79,7 +87,7 @@ function Match:add(player)
 	end
 	local rec = {
 		player = player,
-		lives = Config.Lives,
+		lives = self.diff.Lives,
 		alive = true,
 		escaped = false,
 		stamina = 100,
@@ -95,6 +103,7 @@ function Match:add(player)
 	player:SetAttribute("InMatch", true)
 	player:SetAttribute("Alive", true)
 	player:SetAttribute("Lives", rec.lives)
+	player:SetAttribute("MaxLives", rec.lives)
 	player:SetAttribute("Battery", 100)
 	player:SetAttribute("Stamina", 100)
 	player:SetAttribute("Light", false)
@@ -261,10 +270,23 @@ function Match:placeItems()
 			if not important or not usedRooms[s.room] then
 				usedRooms[s.room] = usedRooms[s.room] or important
 				table.remove(list, i)
-				return s.cf
+				return s.cf, s.room
 			end
 		end
-		return assert(table.remove(list), "Немає місця для предмета").cf
+		local s = assert(table.remove(list), "Немає місця для предмета")
+		return s.cf, s.room
+	end
+	-- важливий предмет: запам'ятовуємо кімнату, щоб мапа могла підказати
+	local function hide(kind, zone)
+		local cf, room = take(zone, true)
+		local entry = { kind = kind, room = room, zone = zone }
+		table.insert(self.lost, entry)
+		return cf, function()
+			local i = table.find(self.lost, entry)
+			if i then
+				table.remove(self.lost, i)
+			end
+		end
 	end
 
 	local function pickup(m, handle, name, hint, fn)
@@ -285,28 +307,37 @@ function Match:placeItems()
 	end
 
 	for i = 1, Config.Fuses do
-		local m, h = Props.fuse(items, take(1, true))
+		local cf, found = hide("fuse", 1)
+		local m, h = Props.fuse(items, cf)
 		pickup(m, h, "Запобіжник", "знайдено запобіжник", function(player)
+			found()
 			self.team.fuses += 1
 			self:broadcast("Event", "Pickup", h.Position)
 		end)
 	end
-	local red, rh = Props.key(items, take(1, true), Color3.fromRGB(220, 40, 34))
+	local redCf, redFound = hide("red", 1)
+	local red, rh = Props.key(items, redCf, Color3.fromRGB(220, 40, 34))
 	pickup(red, rh, "Червоний ключ", "знайдено червоний ключ", function()
+		redFound()
 		self.team.red = true
 		self:broadcast("Event", "Keys", rh.Position)
 	end)
-	local blue, bh = Props.key(items, take(2, true), Color3.fromRGB(50, 100, 255))
+	local blueCf, blueFound = hide("blue", 2)
+	local blue, bh = Props.key(items, blueCf, Color3.fromRGB(50, 100, 255))
 	pickup(blue, bh, "Синій ключ", "знайдено синій ключ", function()
+		blueFound()
 		self.team.blue = true
 		self:broadcast("Event", "Keys", bh.Position)
 	end)
 
 	for order, zone in { 1, 2, 3, 3 } do
 		local digit = string.sub(self.code, order, order)
-		local m, h = Props.note(items, take(zone, true), digit, order)
+		local cf, found = hide("note", zone)
+		local m, h = Props.note(items, cf, digit, order)
 		pickup(m, h, "Записка", nil, function(player)
+			found()
 			self.team.digits[order] = digit
+			Net.send(player, "Page", Story.Notes[order].title, Story.Notes[order].text, `Цифра коду №{order}:  {digit}`)
 			self:broadcast("Event", "Paper", h.Position)
 			self:broadcast("Msg", `Записка №{order}: на ній кров'ю написано «{digit}»`, "note")
 		end)
@@ -327,11 +358,21 @@ function Match:placeItems()
 			end)
 		end
 	end
+	-- касети з історією: по одній на зону
+	for zone, tape in Story.Tapes do
+		local m, h = Props.tape(items, take(zone, false))
+		pickup(m, h, "Касета", nil, function(player)
+			self.tapes += 1
+			self:broadcast("Event", "Tape", h.Position)
+			-- запис чують усі
+			self:broadcast("Page", tape.title, tape.text, `Касети: {self.tapes}/{#Story.Tapes}`)
+		end)
+	end
 	-- аптечка: по одній на зону
 	for zone = 1, 3 do
 		local m, h = Props.medkit(items, take(zone, false))
 		pickup(m, h, "Аптечка", nil, function(player, rec)
-			if rec.lives >= Config.Lives then
+			if rec.lives >= self.diff.Lives then
 				Net.send(player, "Msg", "Ти цілий. Залиш її на потім або для друга", "info")
 				return false
 			end
@@ -359,7 +400,16 @@ function Match:openDoor(id, message)
 	if message then
 		self:broadcast("Msg", message, "good")
 	end
+	self:radio(id)
 	self:pushState()
+end
+
+-- голос з історії (Story.Radio)
+function Match:radio(key)
+	local line = Story.Radio[key]
+	if line then
+		self:broadcast("Radio", line[1], line[2])
+	end
 end
 
 function Match:progress()
@@ -401,6 +451,7 @@ function Match:wireObjectives()
 			self:setLamps(0.5)
 			self:broadcast("Event", "Power", gen.panel.Position)
 			self:broadcast("Msg", "Живлення увімкнено. Вона теж це почула...", "good")
+			self:radio("Power")
 		end
 		self:pushState()
 	end)
@@ -445,6 +496,9 @@ function Match:wireObjectives()
 			self:broadcast("Event", "Valve", v.wheel.Position)
 			self:broadcast("Msg", `Газ перекрито: {team.valves}/{Config.Valves}`, "good")
 			self:noise(v.wheel.Position, 100)
+			if team.valves >= Config.Valves then
+				self:radio("Valves")
+			end
 			self:pushState()
 		end)
 	end
@@ -489,6 +543,7 @@ function Match:wireObjectives()
 		self.monster.enraged = true
 		self:broadcast("Event", "Final", exit.lock.Position)
 		self:broadcast("Msg", `Ворота відчиняються {Config.ExitOpenTime} секунд. ТІКАЙТЕ ВІД НЕЇ!`, "bad")
+		self:radio("Final")
 		self:pushState()
 		task.delay(Config.ExitOpenTime, function()
 			if self.running then
@@ -521,6 +576,7 @@ function Match:tryCode(player, code)
 	safe.pad:Destroy()
 	self:broadcast("Event", "SafeOpen", safe.spot.Position)
 	self:broadcast("Msg", "Сейф відкрито! Головний ключ у вас. Біжіть до ВИХОДУ в приймальні", "good")
+	self:radio("Safe")
 	self:pushState()
 end
 
@@ -550,7 +606,48 @@ function Match:pushState()
 	if t.exit then
 		add(if self.exitOpen then "БІЖИ ДО ВИХОДУ!" elseif self.exitOpening then "ВИЖИВИ, доки відчиняються ворота" else "Відчини головний вихід", false)
 	end
-	self:broadcast("State", { objectives = list, final = self.exitOpening })
+	self:broadcast("State", { objectives = list, final = self.exitOpening, goals = if self.diff.Goals then self:goals() else {} })
+end
+
+-- куди йти: точки для мапи. Для предметів — лише кімната, шукати все одно треба самому
+local ROOMS = {}
+for _, r in MapData.Rooms do
+	ROOMS[r.id] = r
+end
+function Match:goals()
+	local t, map, out = self.team, self.map, {}
+	local function mark(kind, pos, where)
+		table.insert(out, { kind = kind, x = pos.X, z = pos.Z, where = where })
+	end
+	if t.exit then
+		mark("exit", map.doors.Exit.lock.Position, "до ВИХОДУ в приймальні")
+		return out
+	end
+	for _, item in self.lost do
+		if item.zone == 1 or (item.zone == 2 and self.doors.Red) or (item.zone == 3 and self.doors.Blue) then
+			mark(item.kind, MapBuilder.center(ROOMS[item.room]), `у кімнаті «{item.room}»`)
+		end
+	end
+	if not self.power and t.fuses > 0 then
+		mark("power", map.generator.panel.Position, "до генератора")
+	end
+	if t.red and not self.doors.Red then
+		mark("red", map.doors.Red.lock.Position, "до червоних дверей")
+	end
+	if self.doors.Red then
+		for _, v in map.valves do
+			if not v.done then
+				mark("valve", v.wheel.Position, "до вентиля")
+			end
+		end
+		if t.blue and not self.doors.Blue then
+			mark("blue", map.doors.Blue.lock.Position, "до синіх дверей")
+		end
+	end
+	if self.doors.Blue and self.power and t.digits[1] and t.digits[2] and t.digits[3] and t.digits[4] then
+		mark("safe", map.safe.pad.Position, "до сейфа в кабінеті директора")
+	end
+	return out
 end
 
 -- ===== світло =====
@@ -583,7 +680,7 @@ function Match:wireClosets()
 			rec.closet = c
 			self:setLight(rec, false)
 			player:SetAttribute("Hidden", true)
-			prompt.ActionText = "Вийти / зайнято"
+			prompt.ActionText = "Вийти"
 			root.Anchored = true
 			player.Character:PivotTo(c.inside)
 			self:broadcast("Event", "Locker", c.handle.Position)
@@ -685,7 +782,8 @@ function Match:spawnMonster()
 		event = function(name, pos)
 			self:broadcast("Event", name, pos)
 		end,
-	})
+	}, self.diff)
+	self:radio("Awake")
 	self:broadcast("Event", "Awake", root.Position)
 	self:broadcast("Msg", "Ти більше не один тут...", "bad")
 end
@@ -721,7 +819,7 @@ end
 -- ===== головний цикл =====
 function Match:step(dt)
 	self.clock += dt
-	if not self.monster and (self.clock > Config.MonsterDelay or self:progress() >= 1) then
+	if not self.monster and (self.clock > self.diff.Delay or self:progress() >= 1) then
 		self:spawnMonster()
 	end
 	for player, rec in self.records do
@@ -813,7 +911,7 @@ function Match:checkEnd()
 	end
 	self.running = false
 	self:broadcast("Ending", #escaped > 0, escaped, math.floor(self.clock))
-	task.delay(next(self.records) and 11 or 0, function()
+	task.delay(if not next(self.records) then 0 elseif #escaped > 0 then 30 else 13, function()
 		self:destroy()
 	end)
 end
@@ -831,7 +929,7 @@ function Match:destroy()
 	end
 	table.clear(self.records)
 	self.folder:Destroy()
-	for _, name in { "Power", "Final", "DoorRed", "DoorBlue", "DoorBolt", "DoorExit" } do
+	for _, name in { "Difficulty", "Power", "Final", "DoorRed", "DoorBlue", "DoorBolt", "DoorExit" } do
 		workspace:SetAttribute(name, nil)
 	end
 	Match.current = nil

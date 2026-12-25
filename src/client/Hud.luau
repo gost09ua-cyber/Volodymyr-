@@ -7,6 +7,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Story = require(ReplicatedStorage.Shared.Story)
 local Sfx = require(script.Parent.Sfx)
 local Fx = require(script.Parent.CameraFx)
 
@@ -68,9 +69,13 @@ local function buildMatch()
 	staminaFill = bar(status, 0.74, C(70, 110, 130), "СИЛИ")
 
 	if UserInputService.KeyboardEnabled then
-		text({ Name = "Keys", Text = "F — ліхтарик   SHIFT — біг   C — присісти   E — взаємодія", Size = UDim2.fromScale(0.3, 0.025), Position = UDim2.fromScale(0.69, 0.95), TextColor3 = DIM, TextXAlignment = Enum.TextXAlignment.Right }, matchFrame)
+		text({ Name = "Keys", Text = "F — ліхтарик   SHIFT — біг   C — присісти   E — взаємодія   M — мапа", Size = UDim2.fromScale(0.3, 0.025), Position = UDim2.fromScale(0.69, 0.95), TextColor3 = DIM, TextXAlignment = Enum.TextXAlignment.Right }, matchFrame)
 	end
 	spectate = text({ Name = "Spectate", Size = UDim2.fromScale(0.5, 0.05), Position = UDim2.fromScale(0.25, 0.8), Visible = false }, matchFrame)
+end
+
+function Hud.matchFrame()
+	return matchFrame
 end
 
 -- actions: { light, sprint(on), crouch }
@@ -85,21 +90,30 @@ function Hud.touchButtons(actions)
 	round("ТИХО", 0.83, 0.43, actions.crouchToggle)
 end
 
-local soundButton, lobbyTitle, lobbyHint
+local soundButton, lobbyTitle, lobbyHint, diffFrame, diffInfo
+local diffButtons = {}
 local function buildLobby()
 	lobbyFrame = make("Frame", { Name = "Lobby", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, gui)
 	lobbyTitle = text({ Text = Config.Title, Size = UDim2.fromScale(0.4, 0.11), Position = UDim2.fromScale(0.3, 0.07), TextColor3 = RED }, lobbyFrame)
-	lobbyHint = text({ Text = "Стань на червоний майданчик біля лікарні. Команда: 1–6 гравців", Size = UDim2.fromScale(0.5, 0.036), Position = UDim2.fromScale(0.25, 0.18) }, lobbyFrame)
+	lobbyHint = text({ Text = "Стань на червоний майданчик біля лікарні. Команда: 1–6 гравців   ·   " .. Story.Part, Size = UDim2.fromScale(0.5, 0.036), Position = UDim2.fromScale(0.25, 0.18) }, lobbyFrame)
 	local help = make("Frame", { Size = UDim2.fromScale(0.27, 0.36), Position = UDim2.fromScale(0.02, 0.32), BackgroundColor3 = C(12, 10, 10), BackgroundTransparency = 0.35, BorderSizePixel = 0 }, lobbyFrame)
 	make("UICorner", { CornerRadius = UDim.new(0.04, 0) }, help)
 	make("UISizeConstraint", { MaxSize = Vector2.new(420, 330) }, help)
 	text({
-		Text = "ЯК ВИЖИТИ\n• Шукай запобіжники, ключі та записки з кодом\n• Біг чутно. Ліхтарик видно здалеку\n• Ховайся в шафах, але не в неї на очах\n• Манекени рухаються, коли ти відвернувся\n• Увага: гучні звуки, спалахи та скрімери",
+		Text = "ЯК ВИЖИТИ\n• Шукай запобіжники, ключі та записки з кодом\n• Вона спершу придивляється: погаси світло і зникни\n• Біг чутно, а світло видно здалеку\n• Шафа рятує: зачекай, доки вона піде\n• Манекени рухаються, коли ти відвернувся\n• Увага: гучні звуки, спалахи та скрімери",
 		Size = UDim2.fromScale(0.9, 0.9), Position = UDim2.fromScale(0.05, 0.05), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
 	}, help)
 	startButton = button({ Text = "ПОЧАТИ ЗАРАЗ", Size = UDim2.fromScale(0.24, 0.09), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.9), BackgroundColor3 = C(120, 20, 16), Visible = false }, lobbyFrame, function()
 		Net.fire("StartNow")
 	end)
+	-- вибір складності для всієї команди на майданчику
+	diffFrame = make("Frame", { Name = "Difficulty", AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromScale(0.46, 0.075), Position = UDim2.fromScale(0.5, 0.79), BackgroundTransparency = 1, Visible = false }, lobbyFrame)
+	for i, d in Config.Difficulty do
+		diffButtons[i] = button({ Name = "Level" .. i, Text = d.Name, Size = UDim2.fromScale(0.32, 1), Position = UDim2.fromScale((i - 1) * 0.34, 0) }, diffFrame, function()
+			Net.fire("SetDifficulty", i)
+		end)
+	end
+	diffInfo = text({ Name = "Info", Size = UDim2.fromScale(1.3, 0.5), Position = UDim2.fromScale(-0.15, -0.62) }, diffFrame)
 	if Config.GoldLightPassId ~= 0 then
 		local gold = button({ Text = "Золотий ліхтарик (за бажанням)", Size = UDim2.fromScale(0.18, 0.05), Position = UDim2.fromScale(0.8, 0.9), TextColor3 = C(255, 196, 70) }, lobbyFrame, function()
 			MarketplaceService:PromptGamePassPurchase(player, Config.GoldLightPassId)
@@ -262,6 +276,12 @@ local function refreshPlayer()
 	staminaFill.Size = UDim2.fromScale(math.clamp((player:GetAttribute("Stamina") or 0) / 100, 0, 1), 1)
 	local onPad = player:GetAttribute("Pad") ~= nil
 	startButton.Visible = onPad
+	diffFrame.Visible = onPad
+	local level = player:GetAttribute("PadDiff") or Config.DefaultDifficulty
+	diffInfo.Text = Config.Difficulty[level].Info
+	for i, b in diffButtons do
+		b.BackgroundColor3 = if i == level then C(130, 24, 18) else C(26, 22, 22)
+	end
 	lobbyTitle.Visible, lobbyHint.Visible = not onPad, not onPad -- не закриваємо табло над воротами
 	if touchFrame then
 		touchFrame.Visible = UserInputService.TouchEnabled and player:GetAttribute("Alive") == true

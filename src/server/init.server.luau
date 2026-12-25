@@ -25,11 +25,11 @@ local function toLobby(players)
 	end
 end
 
-local function localMatch(players)
+local function localMatch(players, diff)
 	if Match.current then
 		return false, "Зараз уже хтось грає на цьому сервері. Зачекай трохи"
 	end
-	local match = Match.new(toLobby)
+	local match = Match.new(toLobby, diff)
 	for _, player in players do
 		if player.Parent then
 			match:add(player)
@@ -41,13 +41,13 @@ local function localMatch(players)
 	return true
 end
 
-local function launch(players)
+local function launch(players, diff)
 	if RunService:IsStudio() then
-		return localMatch(players) -- у Studio телепорт не працює
+		return localMatch(players, diff) -- у Studio телепорт не працює
 	end
 	local options = Instance.new("TeleportOptions")
 	options.ShouldReserveServer = true
-	options:SetTeleportData({ party = #players })
+	options:SetTeleportData({ party = #players, diff = diff })
 	for attempt = 1, 3 do
 		local present = {}
 		for _, p in players do
@@ -67,7 +67,7 @@ local function launch(players)
 		warn("[Лобі] телепорт не вдався:", err)
 		task.wait(attempt)
 	end
-	return localMatch(players) -- запасний варіант: граємо просто тут
+	return localMatch(players, diff) -- запасний варіант: граємо просто тут
 end
 
 -- запити клієнтів
@@ -150,7 +150,7 @@ if IS_MATCH_SERVER then
 			task.wait(8 * attempt)
 		end
 	end
-	local match = Match.new(backToLobby)
+	local match = Match.new(backToLobby, if type(data) == "table" then data.diff else nil)
 	for _, p in Players:GetPlayers() do
 		match:add(p)
 	end

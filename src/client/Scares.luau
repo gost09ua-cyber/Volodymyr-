@@ -13,6 +13,7 @@ local Hud = require(script.Parent.Hud)
 local Creature = require(script.Parent.Creature)
 local Controls = require(script.Parent.Controls)
 local World = require(script.Parent.World)
+local Story = require(script.Parent.Story)
 
 local Scares = { strong = {}, soft = {}, recent = {} }
 local player = Players.LocalPlayer
@@ -30,7 +31,7 @@ local function floorPos(p)
 	return Vector3.new(p.X, 0.1, p.Z)
 end
 local function ok()
-	return Controls.playing() and not caughtNow
+	return Controls.playing() and not caughtNow and not Story.telling
 end
 
 -- точка попереду гравця на підлозі, якщо туди є пряма видимість
@@ -566,9 +567,11 @@ function Scares.init()
 			Sfx.scream("Scream2", 1, 0.8)
 		end
 		Hud.showEnding(won, names, seconds)
+		Story.ending(won)
 	end)
 	Net.onClient("MatchBegin", function()
 		Fx.setBlack(0)
+		Story.intro()
 		Hud.bigText("ПАЛАТА 13\nзнайди вихід", Color3.fromRGB(220, 210, 190), 3)
 		task.wait(1)
 		Fx.fade(1, 3)
@@ -596,7 +599,7 @@ function Scares.init()
 				calmUntil = now + 14 -- спершу дай людині видихнути
 				strongAt = now + 26
 				trapAt, trapReady = nil, now + 8
-				if player:GetAttribute("Lives") == Config.Lives then
+				if player:GetAttribute("Lives") == player:GetAttribute("MaxLives") then
 					table.clear(visited)
 				end
 			end
@@ -636,7 +639,8 @@ function Scares.init()
 							pickFrom(Scares.soft)
 						end
 						local span = math.random(Config.ScareMin, Config.ScareMax)
-						calmUntil = os.clock() + span * (if power then 0.8 else 1)
+						local level = Config.Difficulty[workspace:GetAttribute("Difficulty") or Config.DefaultDifficulty]
+						calmUntil = os.clock() + span * level.Scares * (if power then 0.8 else 1)
 					end
 				end
 			end

@@ -19,6 +19,7 @@ local World = {
 	nav = Nav.new(), -- клієнтська копія карти, для скрімерів
 	monsterDist = math.huge,
 	chasing = false,
+	state = "none", -- стан істоти: patrol | alert | investigate | search | chase
 	blackoutUntil = 0,
 	onEvent = nil :: any, -- сюди скрімери підписуються на події світу
 }
@@ -38,6 +39,10 @@ end
 
 function World.blackout(seconds)
 	World.blackoutUntil = math.max(World.blackoutUntil, os.clock() + seconds)
+end
+
+function World.monsterAt()
+	return monsterPos
 end
 
 local function applyMood()
@@ -92,6 +97,17 @@ local EVENTS = {
 		Sfx.play("Growl2", 0.5, 0.6)
 		Sfx.play("Boom", 0.5, 0.7)
 		World.blackout(2.5)
+	end,
+	Tape = function(p)
+		Sfx.at("Click", p, 1, 0.7, 60)
+		Sfx.at("Breath", p, 0.9, 0.7, 60)
+	end,
+	-- вона щось помітила, але ще не впевнена
+	Alert = function(p)
+		if (p - playerPos()).Magnitude < 90 then
+			Sfx.at("Whisper2", p + Vector3.new(0, 6, 0), 1.6, 0.7, 100, 4)
+			Hud.msg("Вона щось помітила...", "bad", 2)
+		end
 	end,
 	Spotted = function(p)
 		if (p - playerPos()).Magnitude < 110 then
@@ -149,6 +165,7 @@ local function updateMonster(dt, now)
 	if not monsterRoot or not monsterRoot.Parent then
 		World.monsterDist, World.chasing = math.huge, false
 		monsterPos = nil
+		World.state = "none"
 		if monsterBody then
 			monsterBody:destroy()
 			monsterBody = nil
@@ -172,6 +189,7 @@ local function updateMonster(dt, now)
 	local moved = (monsterPos - before).Magnitude
 	local state = monsterRoot:GetAttribute("State")
 	local chase = state == "chase"
+	World.state = state
 	monsterBody.jaw += ((if chase then 1 else 0.25) - monsterBody.jaw) * math.min(1, dt * 4)
 	monsterBody:pose(CFrame.new(monsterPos) * monsterRot, dt, moved, if chase then "chase" else "walk")
 

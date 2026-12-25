@@ -292,6 +292,22 @@ function Props.closet(parent, b)
 		part(m, "Slat", Vector3.new(3.8, 0.24, 0.2), at(b, 0, 4.2 + i * 0.72, 3.5), col, M.Metal)
 	end
 	part(m, "DoorGap", Vector3.new(0.08, 8, 0.24), at(b, 0, 4, 3.5), DARK, M.Metal)
+	-- усередині: кров, подряпини й написи тих, хто ховався тут раніше
+	local BLOOD = C(84, 8, 6)
+	local function inner(name, size, x, y, z, str, color, side)
+		local p = part(m, name, size, at(b, x, y, z), BLOOD, M.SmoothPlastic, { Transparency = 1, CanCollide = false })
+		local label = Props.text(p, side, str, color, Enum.Font.Oswald)
+		label.Rotation = math.random(-8, 8)
+	end
+	inner("InnerText", Vector3.new(2.6, 0.7, 0.04), 0, 6.3, 3.37, ({ "ТИХО", "ВОНА ТУТ", "|||| |||| |||", "НЕ ДИХАЙ" })[math.random(4)], C(150, 16, 10), Enum.NormalId.Back)
+	inner("BackText", Vector3.new(3.4, 2.4, 0.04), 0, 5.4, 0.33, "НАС БУЛО 13", C(130, 12, 8), Enum.NormalId.Front)
+	for _ = 1, 5 do
+		-- патьоки на задній стінці й дверцятах
+		local long = math.random(6, 22) / 10
+		local x = math.random(-16, 16) / 10
+		part(m, "Blood", Vector3.new(0.12, long, 0.04), at(b, x, 5 - long / 2, 0.33), BLOOD, M.SmoothPlastic, { CanCollide = false })
+		part(m, "Blood", Vector3.new(0.09, long * 0.35, 0.04), at(b, x, 6.75 - long * 0.17, 3.37), BLOOD, M.SmoothPlastic, { CanCollide = false })
+	end
 	local handle = part(m, "Handle", Vector3.new(0.2, 0.9, 0.3), at(b, 0.5, 4.3, 3.7), C(130, 120, 90), M.Metal)
 	return {
 		model = m,
@@ -319,6 +335,17 @@ function Props.key(parent, cf, color)
 	part(m, "Bit", Vector3.new(0.14, 0.14, 0.4), cf * CFrame.new(0.7, 0.12, 0.2), color, M.Metal, { CanCollide = false })
 	Props.light(ring, color, 6, 0.9)
 	return m, ring
+end
+
+function Props.tape(parent, cf)
+	local m = model(parent, "Tape")
+	local body = part(m, "Body", Vector3.new(1.1, 0.2, 0.7), cf * CFrame.new(0, 0.12, 0), C(38, 36, 40), M.SmoothPlastic, { CanCollide = false })
+	part(m, "Label", Vector3.new(0.8, 0.02, 0.3), cf * CFrame.new(0, 0.23, 0.08), C(200, 180, 130), M.SmoothPlastic, { CanCollide = false })
+	for _, x in { -0.2, 0.2 } do
+		part(m, "Reel", Vector3.new(0.16, 0.03, 0.16), cf * CFrame.new(x, 0.24, -0.16), C(220, 220, 210), M.SmoothPlastic, { CanCollide = false })
+	end
+	Props.light(body, C(190, 120, 255), 6, 0.7)
+	return m, body
 end
 
 function Props.battery(parent, cf)

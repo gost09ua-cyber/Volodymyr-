@@ -165,6 +165,16 @@ function Controls.init()
 	end)
 	updateCameraMode()
 
+	-- У ШАФІ: камера не крутиться, а одразу дивиться крізь щілини на вихід
+	RunService:BindToRenderStep("ClosetView", Enum.RenderPriority.Camera.Value + 2, function()
+		local cam = workspace.CurrentCamera
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root and playing() and player:GetAttribute("Hidden") and cam.CameraType ~= Enum.CameraType.Scriptable then
+			local breath = math.sin(os.clock() * 1.6) * 0.025
+			cam.CFrame = root.CFrame * CFrame.new(0.35, 2.25 + breath, -0.1)
+		end
+	end)
+
 	local bob, slow = 0, 0
 	RunService:BindToRenderStep("Flashlight", Enum.RenderPriority.Camera.Value + 6, function(dt)
 		local cam = workspace.CurrentCamera

@@ -14,11 +14,13 @@ Monster.__index = Monster
 
 -- hooks.targets() -> { {id, pos, hidden, mode, light, closetOut} }
 -- hooks.catch(target), hooks.event(name, pos)
-function Monster.new(nav, root, hooks)
+function Monster.new(nav, root, hooks, diff)
 	return setmetatable({
 		nav = nav,
 		root = root,
 		hooks = hooks,
+		diff = diff,
+		alert = 0, -- 0..1: наскільки впевнена, що бачить гравця
 		pos = Nav.toWorld(MapData.MonsterStart.x, MapData.MonsterStart.y),
 		dir = Vector3.new(0, 0, 1),
 		state = "patrol",
@@ -57,7 +59,7 @@ function Monster:canSee(t)
 	local to = Vector3.new(t.pos.X - self.pos.X, 0, t.pos.Z - self.pos.Z)
 	local dist = to.Magnitude
 	local range = if t.light then Config.SightLight elseif t.mode == "crouch" then Config.SightCrouch else Config.SightDark
-	if dist > range then
+	if dist > range * self.diff.Sight then
 		return false
 	end
 	if dist > 9 and self.state ~= "chase" and to.Unit:Dot(self.dir) < 0.15 then
@@ -68,10 +70,10 @@ end
 
 -- шум: біг, вентилі, помилковий код...
 function Monster:hear(pos, radius)
-	if self.state == "chase" or self.now < self.restUntil then
+	if self.state == "chase" or self.state == "alert" or self.now < self.restUntil then
 		return
 	end
-	if (pos - self.pos).Magnitude <= radius then
+	if (pos - self.pos).Magnitude <= radius * self.diff.Sight then
 		self.goal = pos
 		self.path = nil
 		self:setState("investigate")
@@ -123,7 +125,7 @@ end
 
 function Monster:pickPatrol(targets)
 	-- частіше блукає десь неподалік від гравців, щоб було напружено
-	if #targets > 0 and self.now > self.calmUntil and math.random() < Config.PatrolNearPlayer then
+	if #targets > 0 and self.now > self.calmUntil and math.random() < self.diff.Near then
 		local t = targets[math.random(#targets)]
 		local p = self.nav:randomNear(t.pos, 6, 15)
 		if p and self.nav:path(self.pos, p) then
@@ -133,7 +135,13 @@ function Monster:pickPatrol(targets)
 	for _ = 1, 12 do
 		local r = MapData.Rooms[math.random(#MapData.Rooms)]
 		local p = Nav.toWorld(r.x + r.w // 2, r.y + r.h // 2)
-		if self.nav:path(self.pos, p) then
+		local close = false
+		for _, t in targets do
+			close = close or (t.pos - p).Magnitude < 48
+		end
+		-- дає людям спокійно пошукати: здебільшого обходить їхні кімнати
+		local avoid = if self.now < self.calmUntil then 1 else self.diff.Avoid -- загубила слід: іде геть
+		if not (close and math.random() < avoid) and self.nav:path(self.pos, p) then
 			return p
 		end
 	end
@@ -158,7 +166,8 @@ function Monster:retreat(targets)
 		self.pos = best
 	end
 	self.path, self.goal, self.target, self.pullFrom = nil, nil, nil, nil
-	self.restUntil = self.now + (if self.enraged then 3 else Config.RestAfterCatch)
+	self.restUntil = self.now + (if self.enraged then 3 else Config.RestAfterCatch * self.diff.Rest)
+	self.alert = 0
 	self:setState("patrol")
 end
 
@@ -175,7 +184,32 @@ function Monster:step(dt)
 				seen, seenD = t, d
 			end
 		end
-		if seen then
+		-- спершу придивляється: є час погасити світло, присісти або втекти
+		local sure = self.enraged or self.state == "chase"
+		if seen and not sure then
+			self.alert += dt / self.diff.Reaction * (if seenD < 9 then 4 elseif seenD < 18 then 1.6 else 1)
+			sure = self.alert >= 1
+			if not sure then
+				self.lastPos = seen.pos
+				local to = Vector3.new(seen.pos.X - self.pos.X, 0, seen.pos.Z - self.pos.Z)
+				if to.Magnitude > 0.5 then
+					self.dir = to.Unit
+				end
+				if self.state ~= "alert" then
+					self:setState("alert")
+					self.hooks.event("Alert", self.pos)
+				end
+			end
+		elseif not seen then
+			self.alert = math.max(0, self.alert - dt * 0.5)
+			if self.state == "alert" and self.alert <= 0 then
+				-- «здалося»: повільно йде перевірити те місце
+				self.goal, self.path = self.lastPos, nil
+				self:setState("investigate")
+			end
+		end
+		if seen and sure then
+			self.alert = 1
 			self.target = seen.id
 			self.lastSeen = self.now
 			self.lastPos = seen.pos
@@ -184,12 +218,21 @@ function Monster:step(dt)
 		elseif self.state == "chase" then
 			-- 2. Жертва щойно залізла в шафу на очах — вона знає
 			for _, t in targets do
-				if t.id == self.target and t.hidden and self.now - self.lastSeen < 0.9 and not self.pullFrom then
-					self.pullFrom = t.closetOut
+				if t.id == self.target and t.hidden and not self.pullFrom then
+					local near = (t.closetOut - self.pos).Magnitude < 16
 					self.lastPos = t.closetOut
+					if self.diff.PullOut and near and self.now - self.lastSeen < 0.9 then
+						self.pullFrom = t.closetOut
+					else
+						-- шафа рятує: підійде, постоїть, подихає крізь щілини — і піде
+						self.alert = 0
+						self.goal, self.path = t.closetOut, nil
+						self:setState("investigate")
+					end
+					break
 				end
 			end
-			if not self.pullFrom and self.now - self.lastSeen > Config.LoseSightTime then
+			if self.state == "chase" and not self.pullFrom and self.now - self.lastSeen > self.diff.Lose then
 				self.searchUntil = self.now + 11
 				self.goal = nil
 				self:setState("search")
@@ -197,7 +240,7 @@ function Monster:step(dt)
 		end
 
 		-- 3. Дія
-		local chaseSpeed = if self.enraged then Config.FinalSpeed else Config.ChaseSpeed + self.speedBonus
+		local chaseSpeed = (if self.enraged then Config.FinalSpeed else Config.ChaseSpeed + self.speedBonus) * self.diff.Speed
 		if self.state == "chase" then
 			local current
 			for _, t in targets do
@@ -227,6 +270,8 @@ function Monster:step(dt)
 				self.pullFrom = nil
 				self:setState("search")
 			end
+		elseif self.state == "alert" then
+			self.path = nil -- стоїть і дивиться
 		elseif self.state == "investigate" then
 			if self:moveTo(self.goal, Config.InvestigateSpeed, dt) then
 				self.lastPos = self.pos
@@ -244,7 +289,7 @@ function Monster:step(dt)
 			if self.now > self.searchUntil then
 				-- нікого не знайшла: на якийсь час лишає гравців у спокої
 				self.goal = nil
-				self.calmUntil = self.now + Config.RestAfterLost
+				self.calmUntil = self.now + Config.RestAfterLost * self.diff.Rest
 				self:setState("patrol")
 			end
 		else
