@@ -94,7 +94,7 @@ hlavní klíč ze sejfu
 Brána se otevře za {1} s. UTÍKEJTE PŘED NÍ!
 BRÁNA JE OTEVŘENÁ! BĚŽ!
 Špatný kód! Slyšela alarm...
-Sejf je otevřený! Máte hlavní klíč
+Vezmi hlavní klíč ze sejfu
 Najdi mapu: je v jedné z místností poblízku
 GENERÁTOR ZHASÍNÁ! Vraťte se k němu
 Držte se u generátoru: {1} s
@@ -158,6 +158,13 @@ Ošetřovna
 Jídelna
 Místnost personálu
 Ordinace lékaře
+HRÁT ZNOVU
+DO LOBBY
+ODEJÍT ZE HRY
+Díky za hru!
+Návrat do lobby: {1} s
+Brána se otevře za {1} s
+Hlavní klíč
 Štítky
 Plyn
 ]==]

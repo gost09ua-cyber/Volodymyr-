@@ -94,7 +94,7 @@ kasadaki ana anahtar
 Kapı {1} sn sonra açılacak. ONDAN KAÇIN!
 KAPI AÇIK! KOŞ!
 Yanlış kod! Alarmı duydu...
-Kasa açıldı! Ana anahtar sizde
+Kasadan ana anahtarı al
 Haritayı bul: yakındaki odalardan birinde
 JENERATÖR SÖNÜYOR! Yanına dönün
 Jeneratörün yanında kalın: {1} sn
@@ -158,6 +158,13 @@ Tedavi odası
 Yemekhane
 Personel odası
 Doktor odası
+TEKRAR OYNA
+LOBİYE
+OYUNDAN ÇIK
+Oynadığın için teşekkürler!
+Lobiye dönüş: {1} sn
+Kapı {1} sn sonra açılacak
+Ana anahtar
 Künyeler
 Gaz
 BÖLÜM 1: GECE NÖBETİ

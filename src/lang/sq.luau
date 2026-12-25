@@ -94,7 +94,7 @@ gazi i mbyllur
 Porta hapet për {1} s. IKNI PREJ SAJ!
 PORTA U HAP! VRAPO!
 Kod i gabuar! Ajo dëgjoi alarmin...
-Kasaforta u hap! Keni çelësin kryesor
+Merr çelësin kryesor nga kasaforta
 Gjej hartën: është në një dhomë afër
 GJENERATORI PO FIKET! Kthehuni tek ai
 Qëndroni te gjeneratori: {1} s
@@ -158,6 +158,13 @@ Dhoma e trajtimit
 Mensa
 Dhoma e stafit
 Zyra e mjekut
+LUAJ PËRSËRI
+NË LOBI
+DIL NGA LOJA
+Faleminderit që luajte!
+Kthimi në lobi: {1} s
+Porta hapet për {1} s
+Çelësi kryesor
 Etiketat
 Gazi
 ]==]

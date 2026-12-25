@@ -94,7 +94,7 @@ passe-partout della cassaforte
 Il cancello si apre tra {1} s. SCAPPATE DA LEI!
 IL CANCELLO È APERTO! CORRI!
 Codice errato! Ha sentito l'allarme...
-Cassaforte aperta! Avete il passe-partout
+Prendi il passe-partout dalla cassaforte
 Trova la mappa: è in una stanza vicina
 IL GENERATORE SI SPEGNE! Tornate lì
 Restate vicino al generatore: {1} s
@@ -158,6 +158,13 @@ Sala medicazioni
 Mensa
 Sala del personale
 Studio medico
+GIOCA ANCORA
+ALLA LOBBY
+ESCI DAL GIOCO
+Grazie per aver giocato!
+Ritorno alla lobby: {1} s
+Il cancello si apre tra {1} s
+Passe-partout
 Targhette
 Gas
 PARTE 1: TURNO DI NOTTE

@@ -94,7 +94,7 @@ kunci utama dari brankas
 Gerbang terbuka dalam {1} dtk. LARI DARINYA!
 GERBANG TERBUKA! LARI!
 Kode salah! Dia mendengar alarm...
-Brankas terbuka! Kunci utama ada pada kalian
+Ambil kunci utama dari brankas
 Temukan peta: ada di salah satu ruangan terdekat
 GENERATOR MATI! Kembali ke sana
 Tetap di dekat generator: {1} dtk
@@ -158,6 +158,13 @@ Ruang tindakan
 Kantin
 Ruang staf
 Ruang dokter
+MAIN LAGI
+KE LOBI
+KELUAR GAME
+Terima kasih sudah bermain!
+Kembali ke lobi: {1} dtk
+Gerbang terbuka dalam {1} dtk
+Kunci utama
 Label
 Gas
 BAGIAN 1: SIF MALAM

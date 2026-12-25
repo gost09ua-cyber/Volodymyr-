@@ -6,6 +6,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lang = require(ReplicatedStorage.Shared.Lang)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Story = require(ReplicatedStorage.Shared.Story)
@@ -267,7 +268,11 @@ function Hud.setSpectate(name)
 	end
 end
 
-function Hud.showEnding(won, names, seconds)
+local endFrame, endAgain, endTimer
+local endAt = 0
+function Hud.showEnding(won, names, seconds, limit)
+	endAt = os.clock() + (limit or 60)
+	endFrame.Visible = false
 	ending.Visible = true
 	ending.BackgroundTransparency = 1
 	TweenService:Create(ending, TweenInfo.new(1.5), { BackgroundTransparency = 0.12 }):Play()
@@ -277,6 +282,38 @@ function Hud.showEnding(won, names, seconds)
 	ending.Info.Text = if won then `Вижили: {table.concat(names, ", ")}\nЧас: {time}` else `Час: {time}\nСпробуйте ще раз...`
 end
 
+-- вибір після фіналу
+function Hud.endButtons()
+	endAgain.Text = "ГРАТИ ЩЕ РАЗ"
+	endFrame.Visible = true
+	task.spawn(function()
+		while endFrame.Visible and ending.Visible do
+			endTimer.Text = `Повернення в лобі: {math.max(0, math.ceil(endAt - os.clock()))} с`
+			task.wait(0.5)
+		end
+	end)
+end
+local function buildEndButtons()
+	endFrame = make("Frame", { Name = "Buttons", Size = UDim2.fromScale(0.76, 0.12), Position = UDim2.fromScale(0.12, 0.68), BackgroundTransparency = 1, Visible = false }, ending)
+	local function choice(i, name, str, color, fn)
+		-- Modal звільняє курсор у режимі від першої особи
+		return button({ Name = name, Text = str, Modal = true, BackgroundColor3 = color, Size = UDim2.fromScale(0.31, 1), Position = UDim2.fromScale((i - 1) * 0.345, 0) }, endFrame, fn)
+	end
+	endAgain = choice(1, "Again", "ГРАТИ ЩЕ РАЗ", C(120, 20, 16), function()
+		Net.fire("EndChoice", "again")
+	end)
+	choice(2, "Lobby", "У ЛОБІ", C(26, 22, 22), function()
+		Net.fire("EndChoice", "lobby")
+	end)
+	choice(3, "Leave", "ВИЙТИ З ГРИ", C(26, 22, 22), function()
+		player:Kick(Lang.t("Дякуємо за гру!"))
+	end)
+	endTimer = text({ Name = "Timer", Text = "", TextColor3 = DIM, Size = UDim2.fromScale(0.6, 0.35), Position = UDim2.fromScale(0.2, 1.2) }, endFrame)
+	Net.onClient("Votes", function(yes, all)
+		endAgain.Text = `ГРАТИ ЩЕ РАЗ   {yes}/{all}`
+	end)
+end
+
 local mapOpen = false
 local function refreshPlayer()
 	local inMatch = player:GetAttribute("InMatch") == true
@@ -284,6 +321,7 @@ local function refreshPlayer()
 	lobbyFrame.Visible = not inMatch
 	if not inMatch then
 		ending.Visible = false
+		endFrame.Visible = false
 		Hud.closeSafe()
 	end
 	local n = player:GetAttribute("Lives") or 0
@@ -324,6 +362,7 @@ function Hud.init()
 	make("Frame", { Name = "Back", Size = UDim2.fromScale(1.6, 1.6), Position = UDim2.fromScale(-0.3, -0.3), BackgroundColor3 = C(0, 0, 0), BorderSizePixel = 0, ZIndex = 0 }, ending)
 	text({ Name = "Title", Size = UDim2.fromScale(0.8, 0.2), Position = UDim2.fromScale(0.1, 0.27) }, ending)
 	text({ Name = "Info", Size = UDim2.fromScale(0.6, 0.13), Position = UDim2.fromScale(0.2, 0.5) }, ending)
+	buildEndButtons()
 
 	-- гучність криків: вибираєш у лобі, вибір переїжджає разом із тобою на сервер матчу
 	pcall(function()

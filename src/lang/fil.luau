@@ -94,7 +94,7 @@ pangunahing susi mula sa kaha
 Bubukas ang tarangkahan sa loob ng {1} s. TUMAKAS SA KANYA!
 BUKAS NA ANG TARANGKAHAN! TAKBO!
 Maling kode! Narinig niya ang alarma...
-Bukas na ang kaha! Nasa inyo ang pangunahing susi
+Kunin ang pangunahing susi sa kaha
 Hanapin ang mapa: nasa isang malapit na silid
 NAMAMATAY ANG GENERATOR! Bumalik doon
 Manatili sa generator: {1} s
@@ -158,6 +158,13 @@ Silid-gamutan
 Kantina
 Silid ng staff
 Opisina ng doktor
+MAGLARO ULIT
+SA LOBBY
+UMALIS SA LARO
+Salamat sa paglalaro!
+Babalik sa lobby: {1} s
+Bubukas ang tarangkahan sa loob ng {1} s
+Pangunahing susi
 Mga tag
 Gas
 ]==]

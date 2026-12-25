@@ -94,7 +94,7 @@ glavni ključ iz sefa
 Vrata se odprejo čez {1} s. BEŽITE PRED NJO!
 VRATA SO ODPRTA! TECI!
 Napačna koda! Slišala je alarm...
-Sef je odprt! Imate glavni ključ
+Vzemi glavni ključ iz sefa
 Najdi zemljevid: je v eni od bližnjih sob
 GENERATOR UGAŠA! Vrnite se k njemu
 Ostanite pri generatorju: {1} s
@@ -158,6 +158,13 @@ Soba za posege
 Jedilnica
 Soba za osebje
 Zdravnikova ordinacija
+IGRAJ ZNOVA
+V LOBI
+ZAPUSTI IGRO
+Hvala za igranje!
+Vrnitev v lobi: {1} s
+Vrata se odprejo čez {1} s
+Glavni ključ
 Ploščice
 Plin
 ]==]

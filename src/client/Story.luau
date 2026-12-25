@@ -88,6 +88,11 @@ function Story.ending(won)
 		end)
 	end
 	tell(lines, 2.2)
+	-- і повертаємось до підсумку: там кнопки «ще раз», «у лобі», «вийти»
+	black.Visible = false
+	if player:GetAttribute("InMatch") then
+		Hud.endButtons()
+	end
 end
 
 function Story.page(title, body, footer)
@@ -145,11 +150,6 @@ function Story.hint(str, once)
 	return true
 end
 
-local WHAT = {
-	map = "Мапа", fuse = "Запобіжник", power = "Генератор", red = "Червоний ключ", blue = "Синій ключ", note = "Записка",
-	tag = "Бирка пацієнта", board = "Повісити бирки", valve = "Вентиль", safe = "Сейф", exit = "Вихід",
-}
-
 local function watchHints()
 	local keyboard = not Hud.phone
 	local since, count, nextAt = os.clock(), -1, 0
@@ -194,7 +194,7 @@ local function watchHints()
 				count, since = Map.steps, now
 			elseif not said and now - since > 70 and Map.goals[1] then
 				local g = Map.goals[1]
-				said = Story.hint(`{WHAT[g.kind] or "Вихід"} → {g.where}`)
+				said = Story.hint(Map.describe(g))
 				since = now - 15
 			end
 			if said then

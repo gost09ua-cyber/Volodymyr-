@@ -94,7 +94,7 @@ llave maestra de la caja fuerte
 La puerta se abre en {1} s. ¡HUID DE ELLA!
 ¡LA PUERTA ESTÁ ABIERTA! ¡CORRE!
 ¡Código incorrecto! Ella oyó la alarma...
-¡Caja fuerte abierta! Tenéis la llave maestra
+Coge la llave maestra de la caja fuerte
 Busca el mapa: está en una sala cercana
 ¡EL GENERADOR SE APAGA! Vuelve a él
 Quédate junto al generador: {1} s
@@ -158,6 +158,13 @@ Sala de curas
 Comedor
 Sala de personal
 Consulta del médico
+JUGAR OTRA VEZ
+AL LOBBY
+SALIR DEL JUEGO
+¡Gracias por jugar!
+Vuelta al lobby: {1} s
+La puerta se abre en {1} s
+Llave maestra
 Placas
 Gas
 PARTE 1: TURNO DE NOCHE

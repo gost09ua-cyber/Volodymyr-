@@ -94,7 +94,7 @@ hlavný kľúč z trezoru
 Brána sa otvorí o {1} s. UTEKAJTE PRED ŇOU!
 BRÁNA JE OTVORENÁ! BEŽ!
 Zlý kód! Počula alarm...
-Trezor je otvorený! Máte hlavný kľúč
+Vezmi hlavný kľúč z trezoru
 Nájdi mapu: je v jednej z miestností nablízku
 GENERÁTOR ZHASÍNA! Vráťte sa k nemu
 Držte sa pri generátore: {1} s
@@ -158,6 +158,13 @@ Ošetrovňa
 Jedáleň
 Miestnosť personálu
 Ordinácia lekára
+HRAŤ ZNOVA
+DO LOBBY
+ODÍSŤ Z HRY
+Ďakujeme za hru!
+Návrat do lobby: {1} s
+Brána sa otvorí o {1} s
+Hlavný kľúč
 Štítky
 Plyn
 ]==]

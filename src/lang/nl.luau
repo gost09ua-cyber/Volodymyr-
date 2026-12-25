@@ -94,7 +94,7 @@ hoofdsleutel uit de kluis
 De poort gaat open over {1} s. VLUCHT VOOR HAAR!
 DE POORT IS OPEN! REN!
 Foute code! Ze hoorde het alarm...
-Kluis open! Jullie hebben de hoofdsleutel
+Pak de hoofdsleutel uit de kluis
 Vind de kaart: hij ligt in een kamer in de buurt
 DE GENERATOR VALT UIT! Ga terug
 Blijf bij de generator: {1} s
@@ -158,6 +158,13 @@ Behandelkamer
 Kantine
 Personeelskamer
 Artsenkamer
+OPNIEUW SPELEN
+NAAR DE LOBBY
+SPEL VERLATEN
+Bedankt voor het spelen!
+Terug naar de lobby: {1} s
+De poort gaat open over {1} s
+Hoofdsleutel
 Labels
 Gas
 ]==]

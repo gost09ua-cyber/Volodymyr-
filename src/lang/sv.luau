@@ -94,7 +94,7 @@ huvudnyckeln i kassaskåpet
 Porten öppnas om {1} s. FLY FRÅN HENNE!
 PORTEN ÄR ÖPPEN! SPRING!
 Fel kod! Hon hörde larmet...
-Kassaskåpet är öppet! Ni har huvudnyckeln
+Ta huvudnyckeln ur kassaskåpet
 Hitta kartan: den finns i ett rum i närheten
 GENERATORN STANNAR! Gå tillbaka till den
 Stanna vid generatorn: {1} s
@@ -158,6 +158,13 @@ Behandlingsrum
 Matsal
 Personalrum
 Läkarrum
+SPELA IGEN
+TILL LOBBYN
+LÄMNA SPELET
+Tack för att du spelade!
+Tillbaka till lobbyn: {1} s
+Porten öppnas om {1} s
+Huvudnyckel
 Brickor
 Gas
 ]==]

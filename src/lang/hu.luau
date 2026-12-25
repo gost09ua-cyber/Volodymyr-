@@ -94,7 +94,7 @@ főkulcs a széfből
 A kapu {1} mp múlva nyílik. MENEKÜLJETEK ELŐLE!
 NYITVA A KAPU! FUSS!
 Rossz kód! Meghallotta a riasztót...
-Kinyílt a széf! Nálatok a főkulcs
+Vedd ki a főkulcsot a széfből
 Keresd meg a térképet: az egyik közeli szobában van
 LEÁLL A GENERÁTOR! Menjetek vissza
 Maradjatok a generátornál: {1} mp
@@ -158,6 +158,13 @@ Kezelő
 Étkező
 Személyzeti szoba
 Orvosi szoba
+ÚJRA JÁTSZOM
+A LOBBIBA
+KILÉPÉS A JÁTÉKBÓL
+Köszönjük a játékot!
+Vissza a lobbiba: {1} mp
+A kapu {1} mp múlva nyílik
+Főkulcs
 Táblák
 Gáz
 ]==]

@@ -2,6 +2,7 @@
 -- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors
 local process = require("@lune/process")
 local Mock = require("./mock")
+local V3 = require("@lune/roblox").Vector3
 local what = process.args[1]
 math.randomseed(7)
 Mock.studio = what ~= "teleport" and what ~= "reserved"
@@ -74,8 +75,122 @@ elseif what == "reserved" then
 		Match.current.records[p].lives = 1
 		Match.current:caught(Match.current.records[p], "monster")
 	end
-	run(25)
-	assert(#Mock.teleports >= 1 and Mock.teleports[1].options == nil, "не повернуло в лобі")
+	run(5)
+	local m = Match.current
+	m:endChoice(a, "lobby")
+	run(1)
+	assert(#Mock.teleports == 1 and #Mock.teleports[1].players == 1 and Mock.teleports[1].options == nil, "не повернуло в лобі того, хто вибрав")
+	Mock.removePlayer(a)
+	m:endChoice(b, "again")
+	m:endChoice(late, "again")
+	run(3)
+	assert(Match.current ~= m and Match.current.running and Match.current.records[b] and Match.current.records[late], "решта не грає ще раз")
+elseif what == "dolls" then
+	-- манекени: дають час обернутись, не чіпають того, хто шукає в шухляді, на «ЛЕГКО» лише лякають
+	local p = Mock.addPlayer("A")
+	local hall = server.require(Mock.serverTree:FindFirstChild("MapBuilder")).center({ x = 38, y = 26, w = 1, h = 2 }, 3)
+	for level = 1, 3 do
+		p:SetAttribute("InMatch", nil)
+		local m = Match.new(function() end, level)
+		m:add(p)
+		m:openDoor("Blue")
+		m.spawnMonster = function() end -- лише манекени
+		run(6)
+		local rec = m.records[p]
+		local by, at
+		local caught = m.caught
+		function m:caught(r, kind)
+			by, at = kind, at or m.clock
+			return caught(m, r, kind)
+		end
+		p.Character.HumanoidRootPart.CFrame = Mock.CFrame.lookAt(hall, hall + V3.new(0, 0, 10))
+		local from = m.clock
+		run(12, function()
+			rec.handsUntil = m.clock + 1
+			return by ~= nil
+		end)
+		assert(not by, "манекен напав на того, хто шукає в шухляді")
+		rec.handsUntil = 0
+		from = m.clock
+		run(60, function()
+			return by ~= nil
+		end)
+		if level == 1 then
+			assert(not by, "на «ЛЕГКО» манекен забрав життя")
+		else
+			assert(by == "mannequin" and at - from > (if level == 2 then 5 else 2), `манекен напав зашвидко або ніколи: {at and at - from}`)
+			by = nil
+			run(5)
+			p.Character.HumanoidRootPart.CFrame = Mock.CFrame.lookAt(hall, hall + V3.new(0, 0, 10))
+			run(40, function()
+				return by ~= nil
+			end)
+			assert(not by, "після нападу манекени не відпочивають")
+		end
+		m:destroy()
+		run(1)
+	end
+elseif what == "buttons" then
+	-- у шафі працює лише кнопка «Вийти»; вентиль видно, коли на нього дивишся, навіть якщо шафа ближче
+	local p = Mock.addPlayer("A")
+	Mock.localPlayer = p
+	Mock.service("Players").LocalPlayer = p
+	local client = Mock.context(false)
+	client.client = true
+	Mock.task.spawn(function()
+		client.load(Mock.clientTree)
+	end)
+	table.insert(contexts, client)
+	local cam = Mock.service("Workspace").CurrentCamera
+	local m = Match.new(function() end, 2)
+	m:add(p)
+	m.spawnMonster = function() end
+	run(3)
+	local tagged = Mock.service("CollectionService")
+	local root = p.Character.HumanoidRootPart
+	local function enabled()
+		local list = {}
+		for _, h in tagged:GetTagged("Aim") do
+			local q = h:FindFirstChildOfClass("ProximityPrompt")
+			if q and q.Enabled and (h.Position - root.Position).Magnitude < q.MaxActivationDistance then
+				table.insert(list, q)
+			end
+		end
+		return list
+	end
+	for _, c in m.map.closets do
+		root.CFrame = c.outside
+		c.prompt.Triggered:Fire(p)
+		run(0.4)
+		assert(m.records[p].closet == c, "не сховався")
+		local list = enabled()
+		assert(#list == 1 and list[1] == c.prompt, `у схованці видно чужі кнопки: {#list}`)
+		c.prompt.Triggered:Fire(p)
+		run(0.1)
+		assert(not m.records[p].closet, "не вийшов")
+	end
+	m:startChapter(3)
+	for i, v in m.map.valves do
+		local w = v.wheel.Position
+		-- стаємо перед вентилем і дивимось на нього
+		local front = (v.model:FindFirstChild("Pipe").Position - w) * V3.new(1, 0, 1)
+		root.CFrame = Mock.CFrame.new(w - front.Unit * 5 - V3.new(0, 1, 0))
+		cam.CFrame = Mock.CFrame.lookAt(root.Position + V3.new(0, 2, 0), w)
+		run(0.4)
+		local list = enabled()
+		assert(#list == 1 and list[1] == v.prompt, `вентиль {i} без кнопки`)
+		v.prompt.Triggered:Fire(p)
+		run(0.2)
+		assert(v.done, "вентиль не крутиться")
+		for _, o in m.map.valves do
+			if not o.done then
+				root.CFrame = Mock.CFrame.new(o.wheel.Position)
+				o.prompt.Triggered:Fire(p)
+				assert(not o.done, "крутиться попри тиск")
+			end
+		end
+		run(m.plan.Pressure + 1)
+	end
 elseif what == "leave" then
 	local a, b = Mock.addPlayer("A"), Mock.addPlayer("B")
 	onPad(a, 0)

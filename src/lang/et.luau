@@ -94,7 +94,7 @@ peavõti seifist
 Värav avaneb {1} s pärast. PÕGENEGE TEMA EEST!
 VÄRAV ON LAHTI! JOOKSE!
 Vale kood! Ta kuulis häiret...
-Seif on lahti! Teil on peavõti
+Võta seifist peavõti
 Leia kaart: see on lähedases toas
 GENERAATOR KUSTUB! Minge tagasi
 Püsige generaatori juures: {1} s
@@ -158,6 +158,13 @@ Protseduurituba
 Söökla
 Personali tuba
 Arsti kabinet
+MÄNGI UUESTI
+FUAJEESSE
+LAHKU MÄNGUST
+Aitäh mängimast!
+Tagasi fuajeesse: {1} s
+Värav avaneb {1} s pärast
+Peavõti
 Sildid
 Gaas
 ]==]

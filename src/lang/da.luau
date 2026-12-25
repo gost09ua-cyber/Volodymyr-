@@ -94,7 +94,7 @@ hovednøglen i pengeskabet
 Porten åbner om {1} s. FLYGT FRA HENDE!
 PORTEN ER ÅBEN! LØB!
 Forkert kode! Hun hørte alarmen...
-Pengeskabet er åbent! I har hovednøglen
+Tag hovednøglen i pengeskabet
 Find kortet: det er i et rum i nærheden
 GENERATOREN GÅR UD! Gå tilbage til den
 Bliv ved generatoren: {1} s
@@ -158,6 +158,13 @@ Behandlingsrum
 Kantine
 Personalerum
 Lægekontor
+SPIL IGEN
+TIL LOBBYEN
+FORLAD SPILLET
+Tak for spillet!
+Tilbage til lobbyen: {1} s
+Porten åbner om {1} s
+Hovednøgle
 Skilte
 Gas
 ]==]

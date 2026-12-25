@@ -94,7 +94,7 @@ Hauptschlüssel aus dem Tresor
 Das Tor öffnet sich in {1} s. LAUFT VOR IHR WEG!
 DAS TOR IST OFFEN! LAUF!
 Falscher Code! Sie hat den Alarm gehört...
-Tresor offen! Ihr habt den Hauptschlüssel
+Nimm den Hauptschlüssel aus dem Tresor
 Finde die Karte: Sie liegt in einem Raum in der Nähe
 DER GENERATOR GEHT AUS! Zurück zu ihm
 Bleibt beim Generator: {1} s
@@ -158,6 +158,13 @@ Behandlungsraum
 Kantine
 Personalraum
 Arztzimmer
+NOCHMAL SPIELEN
+ZUR LOBBY
+SPIEL VERLASSEN
+Danke fürs Spielen!
+Zurück zur Lobby: {1} s
+Das Tor öffnet sich in {1} s
+Hauptschlüssel
 Marken
 Gas
 TEIL 1: NACHTSCHICHT

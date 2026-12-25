@@ -871,7 +871,7 @@ function Props.safe(parent, b)
 	part(m, "R", Vector3.new(0.4, 5, 2.6), at(b, 2, 2.5, 1.5), col, M.Metal)
 	part(m, "Top", Vector3.new(4.4, 0.4, 2.6), at(b, 0, 4.8, 1.5), col, M.Metal)
 	part(m, "Bottom", Vector3.new(4.4, 0.8, 2.6), at(b, 0, 0.4, 1.5), col, M.Metal)
-	local _, ring = Props.key(m, at(b, 0, 1.6, 1.4), C(240, 200, 90))
+	local key, ring = Props.key(m, at(b, 0, 1.6, 1.4), C(240, 200, 90))
 	-- дверцята: усі ці деталі повертаються разом
 	local hinge = at(b, -1.8, 2.6, 2.8)
 	local pad = part(m, "Pad", Vector3.new(1.1, 1.3, 0.14), at(b, 0.85, 3, 3.06), C(60, 230, 130), M.Neon)
@@ -889,14 +889,13 @@ function Props.safe(parent, b)
 	gui.LightInfluence = 0 -- напис світиться й без електрики
 	local function open()
 		pad.Color = C(30, 60, 44)
-		ring.Transparency = 0
 		local turn = hinge * CFrame.Angles(0, math.rad(110), 0) * hinge:Inverse()
 		for _, d in door do
 			d.CanCollide = false
 			d.CFrame = turn * d.CFrame
 		end
 	end
-	return { model = m, pad = pad, open = open, spot = at(b, 0, 3.8, 1.5) }
+	return { model = m, pad = pad, open = open, key = key, ring = ring, spot = at(b, 0, 3.8, 1.5) }
 end
 
 return Props

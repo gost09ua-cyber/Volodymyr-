@@ -601,13 +601,13 @@ function Scares.init()
 	Net.onClient("Caught", function(lives, kind)
 		task.spawn(onCaught, lives, kind)
 	end)
-	Net.onClient("Ending", function(won, names, seconds)
+	Net.onClient("Ending", function(won, names, seconds, limit)
 		if won then
 			Sfx.play("Win", 0.8, 1, 30)
 		else
 			Sfx.scream("Scream2", 1, 0.8)
 		end
-		Hud.showEnding(won, names, seconds)
+		Hud.showEnding(won, names, seconds, limit)
 		Story.ending(won)
 	end)
 	Net.onClient("MatchBegin", function()

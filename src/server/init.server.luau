@@ -15,7 +15,9 @@ local IS_MATCH_SERVER = game.PrivateServerId ~= "" and game.PrivateServerOwnerId
 
 Lobby.build()
 
-local function toLobby(players)
+local localMatch
+-- again — ті, хто у фіналі вибрав «ще раз»: граємо тут-таки, тією ж складністю
+local function toLobby(players, again, diff)
 	for _, player in players do
 		if player.Parent then
 			task.spawn(function()
@@ -23,9 +25,16 @@ local function toLobby(players)
 			end)
 		end
 	end
+	if #again > 0 then
+		task.delay(1, function()
+			if not localMatch(again, diff) then
+				toLobby(again, {}, diff) -- хтось уже зайняв лікарню
+			end
+		end)
+	end
 end
 
-local function localMatch(players, diff)
+function localMatch(players, diff)
 	if Match.current then
 		return false, "Зараз уже хтось грає на цьому сервері. Зачекай трохи"
 	end
@@ -87,6 +96,12 @@ Net.onServer("TryCode", 0.5, 2, function(player, code)
 	end
 end)
 
+Net.onServer("EndChoice", 1, 3, function(player, choice)
+	if Match.current then
+		Match.current:endChoice(player, choice)
+	end
+end)
+
 -- єдина необов'язкова покупка: колір ліхтарика
 local function checkPass(player)
 	if Config.GoldLightPassId == 0 then
@@ -133,39 +148,58 @@ if IS_MATCH_SERVER then
 			p.CharacterAdded:Wait()
 		end
 	end
-	local finished = false
-	local function backToLobby()
-		finished = true
-		for attempt = 1, 5 do
-			local left = Players:GetPlayers()
-			if #left == 0 then
-				return
+	local start
+	local function done(players, again, diff)
+		if #again > 0 then
+			task.delay(1, start, again, diff)
+		end
+		task.spawn(function()
+			for attempt = 1, 5 do
+				local left = {}
+				for _, p in players do
+					if p.Parent then
+						table.insert(left, p)
+					end
+				end
+				if #left == 0 then
+					return
+				end
+				local ok, err = pcall(function()
+					TeleportService:TeleportAsync(game.PlaceId, left)
+				end)
+				if not ok then
+					warn("[Матч] повернення в лобі:", err)
+				end
+				task.wait(8 * attempt)
 			end
-			local ok, err = pcall(function()
-				TeleportService:TeleportAsync(game.PlaceId, left)
-			end)
-			if not ok then
-				warn("[Матч] повернення в лобі:", err)
+		end)
+	end
+	function start(players, diff)
+		local here = {}
+		for _, p in players do
+			if p.Parent then
+				table.insert(here, p)
 			end
-			task.wait(8 * attempt)
+		end
+		if #here > 0 then
+			local match = Match.new(done, diff, #here)
+			for _, p in here do
+				match:add(p)
+			end
 		end
 	end
-	local match = Match.new(backToLobby, if type(data) == "table" then data.diff else nil, #Players:GetPlayers())
-	for _, p in Players:GetPlayers() do
-		match:add(p)
-	end
+	start(Players:GetPlayers(), if type(data) == "table" then data.diff else nil)
 	-- хто завантажувався довше — теж заходить
 	Players.PlayerAdded:Connect(function(p)
-		if finished or not match.running or match.clock > 90 then
-			pcall(function()
-				TeleportService:TeleportAsync(game.PlaceId, { p })
-			end)
-			return
-		end
 		if not p.Character then
 			p.CharacterAdded:Wait()
 		end
-		match:add(p)
+		local match = Match.current
+		if match and match.running and match.clock < 90 then
+			match:add(p)
+		else
+			done({ p }, {})
+		end
 	end)
 else
 	Lobby.start(launch)

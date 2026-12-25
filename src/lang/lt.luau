@@ -94,7 +94,7 @@ pagrindinis raktas iš seifo
 Vartai atsidarys po {1} s. BĖKITE NUO JOS!
 VARTAI ATIDARYTI! BĖK!
 Neteisingas kodas! Ji išgirdo signalą...
-Seifas atidarytas! Turite pagrindinį raktą
+Paimk pagrindinį raktą iš seifo
 Rask žemėlapį: jis viename iš gretimų kambarių
 GENERATORIUS GĘSTA! Grįžkite prie jo
 Būkite prie generatoriaus: {1} s
@@ -158,6 +158,13 @@ Procedūrų kabinetas
 Valgykla
 Personalo kambarys
 Gydytojo kabinetas
+ŽAISTI DAR KARTĄ
+Į FOJĖ
+IŠEITI IŠ ŽAIDIMO
+Ačiū, kad žaidei!
+Grįžimas į fojė: {1} s
+Vartai atsidarys po {1} s
+Pagrindinis raktas
 Kortelės
 Dujos
 ]==]

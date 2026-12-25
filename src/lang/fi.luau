@@ -94,7 +94,7 @@ yleisavain kassakaapista
 Portti avautuu {1} s kuluttua. PAETKAA HÄNTÄ!
 PORTTI ON AUKI! JUOKSE!
 Väärä koodi! Hän kuuli hälytyksen...
-Kassakaappi auki! Teillä on yleisavain
+Ota yleisavain kassakaapista
 Etsi kartta: se on läheisessä huoneessa
 GENERAATTORI SAMMUU! Palatkaa sen luo
 Pysykää generaattorin luona: {1} s
@@ -158,6 +158,13 @@ Hoitohuone
 Ruokala
 Henkilökunnan huone
 Lääkärin huone
+PELAA UUDELLEEN
+AULAAN
+POISTU PELISTÄ
+Kiitos pelaamisesta!
+Paluu aulaan: {1} s
+Portti avautuu {1} s kuluttua
+Yleisavain
 Laatat
 Kaasu
 ]==]

@@ -339,7 +339,7 @@ if match.running then
 		walk(b, safe.spot.Position)
 		b = any()
 		for _ = 1, 10 do
-			if b and not match.team.exit then
+			if b and not match.safeOpen then
 				walk(b, safe.spot.Position)
 				local digits = table.concat(match.team.digits)
 				assert(digits == real, "зібрані цифри не збігаються з кодом")
@@ -349,7 +349,14 @@ if match.running then
 		end
 	end
 	if match.running then
-		assert(match.team.exit, "сейф не відкрився")
+		assert(match.safeOpen, "сейф не відкрився")
+		assert(not match.team.exit, "ключ видано, хоча його ще не взяли")
+		use(match.map.safe.ring, promptOf(match.map.safe.ring), function()
+			return match.team.exit
+		end)
+	end
+	if match.running then
+		assert(match.team.exit, "ключ із сейфа не взято")
 		assert(match.doors.Bolt, "короткий шлях не відчинився в останньому розділі")
 		use(match.map.doors.Exit.lock, promptOf(match.map.doors.Exit.lock), function()
 			return match.exitOpening
@@ -381,7 +388,36 @@ assert(ending, "немає фіналу")
 if ending.won then
 	assert(#ending.names >= 1)
 end
-run(33)
+-- фінал: «ще раз» починає нову гру тут-таки, «у лобі» — повертає
+run(3)
+assert(MatchMod.current == match, "не дало вибрати у фіналі")
+local first = ending
+if ending.won then
+	for _, b in bots do
+		match:endChoice(b, "again")
+	end
+	run(3)
+	local second = MatchMod.current
+	assert(second and second ~= match and second.running, "друга гра не почалась")
+	for _, b in bots do
+		assert(b:GetAttribute("InMatch") and b.Character.HumanoidRootPart.Position.Z > 100, "гравець не в другій грі")
+	end
+	for _, b in bots do
+		second.records[b].lives = 1
+		second:caught(second.records[b], "monster")
+	end
+	run(4)
+	assert(not second.running, "друга гра не закінчилась")
+	match = second
+end
+if seed % 2 == 0 then
+	run(80) -- ніхто нічого не натиснув
+else
+	for _, b in bots do
+		match:endChoice(b, "lobby")
+	end
+	run(1)
+end
 assert(MatchMod.current == nil, "матч не прибрано")
 assert(not bots[1]:GetAttribute("InMatch"), "гравець застряг у матчі")
 assert(ws:FindFirstChild("Match") == nil, "карта лишилась")
@@ -390,4 +426,4 @@ for _, w in Mock.warnings do
 	print("ПОПЕРЕДЖЕННЯ:", w)
 end
 assert(#Mock.warnings == 0, "є попередження")
-print(`OK: зерно {seed}, гравців {count}, {if ending.won then "ВТЕКЛИ" else "загинули"}, час {ending.time}с, спіймано: монстр {byKind.monster or 0}, манекени {byKind.mannequin or 0}`)
+print(`OK: зерно {seed}, гравців {count}, {if first.won then "ВТЕКЛИ" else "загинули"}, час {first.time}с, спіймано: монстр {byKind.monster or 0}, манекени {byKind.mannequin or 0}`)

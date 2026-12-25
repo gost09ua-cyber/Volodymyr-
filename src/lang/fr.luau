@@ -94,7 +94,7 @@ passe-partout du coffre
 Le portail s'ouvre dans {1} s. FUYEZ-LA !
 LE PORTAIL EST OUVERT ! COURS !
 Mauvais code ! Elle a entendu l'alarme...
-Coffre ouvert ! Vous avez le passe-partout
+Prends le passe-partout dans le coffre
 Trouve la carte : elle est dans une pièce voisine
 LE GÉNÉRATEUR S'ÉTEINT ! Retournez-y
 Restez près du générateur : {1} s
@@ -158,6 +158,13 @@ Salle de soins
 Cantine
 Salle du personnel
 Cabinet du médecin
+REJOUER
+AU LOBBY
+QUITTER LE JEU
+Merci d'avoir joué !
+Retour au lobby : {1} s
+Le portail s'ouvre dans {1} s
+Passe-partout
 Plaques
 Gaz
 PARTIE 1 : GARDE DE NUIT

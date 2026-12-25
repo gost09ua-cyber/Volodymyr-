@@ -94,7 +94,7 @@ klucz główny z sejfu
 Brama otworzy się za {1} s. UCIEKAJCIE PRZED NIĄ!
 BRAMA OTWARTA! BIEGNIJ!
 Zły kod! Usłyszała alarm...
-Sejf otwarty! Macie klucz główny
+Weź klucz główny z sejfu
 Znajdź mapę: jest w jednej z pobliskich sal
 GENERATOR GAŚNIE! Wróćcie do niego
 Trzymajcie się generatora: {1} s
@@ -158,6 +158,13 @@ Gabinet zabiegowy
 Stołówka
 Pokój personelu
 Gabinet lekarza
+ZAGRAJ JESZCZE RAZ
+DO LOBBY
+WYJDŹ Z GRY
+Dzięki za grę!
+Powrót do lobby: {1} s
+Brama otworzy się za {1} s
+Klucz główny
 Plakietki
 Gaz
 CZĘŚĆ 1: NOCNA ZMIANA

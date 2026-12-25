@@ -94,7 +94,7 @@ master key from the safe
 The gate opens in {1} s. RUN FROM HER!
 THE GATE IS OPEN! RUN!
 Wrong code! She heard the alarm...
-The safe is open! You have the master key
+Take the master key from the safe
 Find the map: it is in one of the nearby rooms
 THE GENERATOR IS DYING! Go back to it
 Stay near the generator: {1} s
@@ -158,6 +158,13 @@ Treatment Room
 Canteen
 Staff Room
 Doctor's Office
+PLAY AGAIN
+LOBBY
+LEAVE GAME
+Thanks for playing!
+Back to the lobby: {1} s
+The gate opens in {1} s
+Master key
 Tags
 Gas
 PART 1: NIGHT SHIFT

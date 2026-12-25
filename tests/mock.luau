@@ -320,6 +320,10 @@ Mock.service = service
 local ws = service("Workspace")
 ws.CurrentCamera = new("Camera")
 ws.CurrentCamera.Parent = ws
+ws.CurrentCamera.ViewportSize = rbx.Vector2.new(1280, 720)
+rawset(ws.CurrentCamera, "WorldToViewportPoint", function(_, p)
+	return rbx.Vector3.new(p.X, 300, 10), true
+end)
 
 local playersSvc = service("Players")
 local list = {}

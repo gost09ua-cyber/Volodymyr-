@@ -94,7 +94,7 @@ cheia principală din seif
 Poarta se deschide în {1} s. FUGIȚI DE EA!
 POARTA E DESCHISĂ! ALEARGĂ!
 Cod greșit! A auzit alarma...
-Seif deschis! Aveți cheia principală
+Ia cheia principală din seif
 Găsește harta: e într-o cameră din apropiere
 GENERATORUL SE STINGE! Întoarceți-vă la el
 Stați lângă generator: {1} s
@@ -158,6 +158,13 @@ Sala de tratament
 Cantină
 Camera personalului
 Cabinetul medicului
+JOACĂ DIN NOU
+ÎN LOBBY
+IEȘI DIN JOC
+Mulțumim că ai jucat!
+Înapoi în lobby: {1} s
+Poarta se deschide în {1} s
+Cheia principală
 Ecusoane
 Gaz
 ]==]

@@ -94,7 +94,7 @@ galvenā atslēga no seifa
 Vārti atvērsies pēc {1} s. BĒDZIET NO VIŅAS!
 VĀRTI IR VAĻĀ! SKRIEN!
 Nepareizs kods! Viņa dzirdēja signālu...
-Seifs atvērts! Jums ir galvenā atslēga
+Paņem galveno atslēgu no seifa
 Atrodi karti: tā ir kādā no tuvākajām telpām
 ĢENERATORS SLĀPST! Atgriezieties pie tā
 Turieties pie ģeneratora: {1} s
@@ -158,6 +158,13 @@ Procedūru kabinets
 Ēdnīca
 Personāla istaba
 Ārsta kabinets
+SPĒLĒT VĒLREIZ
+UZ VESTIBILU
+IZIET NO SPĒLES
+Paldies par spēli!
+Atpakaļ uz vestibilu: {1} s
+Vārti atvērsies pēc {1} s
+Galvenā atslēga
 Birkas
 Gāze
 ]==]

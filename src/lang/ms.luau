@@ -94,7 +94,7 @@ kunci utama dari peti besi
 Pintu pagar dibuka dalam {1} s. LARI DARIPADANYA!
 PINTU PAGAR TERBUKA! LARI!
 Kod salah! Dia terdengar penggera...
-Peti besi terbuka! Kunci utama ada pada anda
+Ambil kunci utama dari peti besi
 Cari peta: ia di salah satu bilik berdekatan
 PENJANA HAMPIR MATI! Kembali ke sana
 Kekal di sisi penjana: {1} s
@@ -158,6 +158,13 @@ Bilik rawatan
 Kantin
 Bilik kakitangan
 Bilik doktor
+MAIN SEMULA
+KE LOBI
+KELUAR PERMAINAN
+Terima kasih kerana bermain!
+Kembali ke lobi: {1} s
+Pintu pagar dibuka dalam {1} s
+Kunci utama
 Tag
 Gas
 ]==]

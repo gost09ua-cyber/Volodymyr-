@@ -94,7 +94,7 @@ chave mestra do cofre
 O portão abre em {1} s. FUJAM DELA!
 O PORTÃO ABRIU! CORRA!
 Código errado! Ela ouviu o alarme...
-Cofre aberto! Vocês têm a chave mestra
+Pegue a chave mestra do cofre
 Ache o mapa: está em uma sala próxima
 O GERADOR ESTÁ MORRENDO! Volte até ele
 Fique perto do gerador: {1} s
@@ -158,6 +158,13 @@ Sala de procedimentos
 Refeitório
 Sala da equipe
 Consultório médico
+JOGAR DE NOVO
+PARA O LOBBY
+SAIR DO JOGO
+Obrigado por jogar!
+Volta ao lobby: {1} s
+O portão abre em {1} s
+Chave mestra
 Plaquetas
 Gás
 PARTE 1: TURNO DA NOITE

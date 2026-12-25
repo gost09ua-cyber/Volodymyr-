@@ -13,16 +13,31 @@ local Fx = require(script.Parent.CameraFx)
 local Hud = require(script.Parent.Hud)
 local World = require(script.Parent.World)
 
-local Map = { goals = {}, steps = 0 }
+local Map = { goals = {}, steps = 0, since = 0 }
 local player = Players.LocalPlayer
 local make = Fx.make
 local C = Color3.fromRGB
 local W, H, CELL = MapData.W, MapData.FLOOR_H + 1, MapData.CELL
 local ROWS = MapData.FLOOR_ROWS -- другий поверх на сітці починається після цього рядка
+-- картинка, колір і назва кожної позначки: ті самі на мапі, у рядку «куди зараз» і просто в кімнатах
 local KIND = {
-	fuse = C(255, 190, 70), power = C(255, 190, 70), red = C(255, 60, 50), blue = C(80, 140, 255),
-	note = C(240, 230, 200), valve = C(90, 220, 110), safe = C(90, 220, 170), tag = C(255, 130, 180), board = C(255, 130, 180), exit = C(150, 220, 255),
+	map = { "🗺️", C(70, 150, 220), "Мапа" },
+	fuse = { "🔌", C(255, 190, 70), "Запобіжник" },
+	power = { "⚡", C(255, 190, 70), "Генератор" },
+	red = { "🔑", C(255, 60, 50), "Червоний ключ" },
+	redDoor = { "🚪", C(255, 60, 50) },
+	blue = { "🔑", C(80, 140, 255), "Синій ключ" },
+	blueDoor = { "🚪", C(80, 140, 255) },
+	note = { "📝", C(240, 230, 200), "Записка" },
+	valve = { "💨", C(90, 220, 110), "Вентиль" },
+	safe = { "🔒", C(90, 220, 170), "Сейф" },
+	tag = { "🔖", C(255, 130, 180), "Бирка пацієнта" },
+	board = { "📋", C(255, 130, 180), "Повісити бирки" },
+	exit = { "🏃", C(150, 220, 255), "Вихід" },
+	up = { "⬆️", C(200, 200, 200) },
+	down = { "⬇️", C(200, 200, 200) },
 }
+Map.KIND = KIND
 local DOOR = { Red = C(220, 40, 34), Blue = C(50, 110, 255), Bolt = C(150, 130, 80), Exit = C(150, 220, 255) }
 
 local frame, ratio, you, place, danger
@@ -55,6 +70,32 @@ local function dot(size, color, z)
 	return d
 end
 
+-- кружечок із картинкою
+function Map.badge(kind, parent, props)
+	local k = KIND[kind] or KIND.exit
+	local base = { Name = "Badge", AnchorPoint = Vector2.new(0.5, 0.5), SizeConstraint = Enum.SizeConstraint.RelativeYY, BackgroundColor3 = k[2], BorderSizePixel = 0 }
+	for n, v in props do
+		base[n] = v
+	end
+	local b = make("Frame", base, parent)
+	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, b)
+	make("UIStroke", { Color = C(0, 0, 0), Thickness = 1.5 }, b)
+	make("TextLabel", { Name = "Icon", Text = k[1], BackgroundTransparency = 1, Font = Enum.Font.Oswald, TextScaled = true, TextColor3 = C(255, 255, 255), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.74, 0.74), ZIndex = (base.ZIndex or 1) + 1 }, b)
+	return b
+end
+-- «Синій ключ → Архів»
+function Map.describe(g)
+	local name = KIND[g.kind] and KIND[g.kind][3]
+	return if name then `{name} → {g.where}` else g.where
+end
+-- підпис під картинкою, видно лише на великій мапі
+local function caption(b, kind)
+	local name = KIND[kind] and KIND[kind][3]
+	if name then
+		make("TextLabel", { Name = "Label", Text = name, BackgroundTransparency = 1, Font = Enum.Font.Oswald, TextScaled = true, TextColor3 = C(255, 255, 255), TextStrokeColor3 = C(0, 0, 0), TextStrokeTransparency = 0, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromScale(5, 0.62), ZIndex = 10, Visible = big }, b)
+	end
+end
+
 local function layout()
 	if big then
 		frame.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -83,8 +124,13 @@ local function refreshBig()
 	for _, n in names do
 		n.Visible = big
 	end
-	for _, p in pins do
-		p.Label.Visible = big
+	for _, list in { pins, marks } do
+		for _, p in list do
+			local label = p:FindFirstChild("Label")
+			if label then
+				label.Visible = big
+			end
+		end
 	end
 	frame.Visible = found()
 	frame.BackgroundTransparency = if big then 0.06 else 0.25
@@ -97,49 +143,53 @@ function Map.toggle()
 	end
 end
 
+local goalSpots = {} -- де вже стоїть позначка мети: звичайну там не малюємо
 local function setGoals(list)
 	Map.goals = list
 	for _, m in marks do
 		m:Destroy()
 	end
 	table.clear(marks)
+	table.clear(goalSpots)
 	local used = {}
-	for _, g in list do
+	for i, g in list do
 		-- кілька речей в одній кімнаті: розсуваємо позначки
 		local key = `{g.x // 6}:{g.z // 6}`
 		local n = used[key] or 0
 		used[key] = n + 1
-		local d = dot(0.05, KIND[g.kind] or C(255, 255, 255), 6)
-		d.Position = toMap(g.x + n * 9, g.z)
-		d.Parent = canvas[floorOf(g.z)]
+		goalSpots[key] = true
+		local d = Map.badge(g.kind, canvas[floorOf(g.z)], { ZIndex = 6, Position = toMap(g.x + n * 14, g.z) })
+		caption(d, g.kind)
+		d:SetAttribute("Now", i == 1)
 		table.insert(marks, d)
-		-- мета на іншому поверсі: така сама точка блимає біля сходів
-		local s = MapData.Stairs
-		for f, row in { s.y, s.up } do
-			if f ~= floorOf(g.z) and not used[`{f}{g.kind}`] then
-				used[`{f}{g.kind}`] = 1
-				local way = dot(0.05, KIND[g.kind] or C(255, 255, 255), 6)
-				way.Position = toMap((s.x - 0.5) * CELL + (#marks % 3 - 1) * 7, (row - 0.5) * CELL)
-				way.Parent = canvas[f]
-				table.insert(marks, way)
+		-- мета на іншому поверсі: стрілка біля сходів
+		if i == 1 then
+			local s = MapData.Stairs
+			for f, row in { s.y, s.up } do
+				if f ~= floorOf(g.z) then
+					local way = Map.badge(if f == 1 then "up" else "down", canvas[f], { ZIndex = 6, Position = toMap((s.x - 0.5) * CELL, (row - 0.5) * CELL) })
+					way:SetAttribute("Now", true)
+					table.insert(marks, way)
+				end
 			end
 		end
 	end
 end
 
--- генератор, газ, дошка й сейф: квадратики з підписами
+-- генератор, газ, дошка й сейф, які ще попереду. Зроблене з мапи зникає
 local function setPlaces(list)
 	for _, p in pins do
 		p:Destroy()
 	end
 	table.clear(pins)
 	for _, g in list do
-		local color = if g.done then C(90, 90, 90) else KIND[g.kind]
-		local p = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromScale(0.042, 0.042), SizeConstraint = Enum.SizeConstraint.RelativeYY, Position = toMap(g.x, g.z), BackgroundColor3 = color, BorderSizePixel = 0, Rotation = 45, ZIndex = 5 }, canvas[floorOf(g.z)])
-		make("UIStroke", { Color = C(0, 0, 0), Thickness = 1 }, p)
-		local label = make("TextLabel", { Name = "Label", Text = g.name, Rotation = -45, BackgroundTransparency = 1, Font = Enum.Font.Oswald, TextScaled = true, TextColor3 = color, TextStrokeTransparency = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(-0.35, -0.35), Size = UDim2.fromScale(6, 1.1), ZIndex = 10, Visible = big }, p)
-		label.TextStrokeColor3 = C(0, 0, 0)
-		table.insert(pins, p)
+		if not g.done and not goalSpots[`{g.x // 6}:{g.z // 6}`] then
+			local p = Map.badge(g.kind, canvas[floorOf(g.z)], { ZIndex = 5, Position = toMap(g.x, g.z) })
+			p.BackgroundTransparency = 0.45
+			p.Icon.TextTransparency = 0.25
+			caption(p, g.kind)
+			table.insert(pins, p)
+		end
 	end
 end
 
@@ -211,7 +261,9 @@ function Map.init()
 		end
 	end)
 	Net.onClient("State", function(state)
-		Map.steps = state.steps or 0
+		if state.steps ~= Map.steps then
+			Map.steps, Map.since = state.steps or 0, os.clock()
+		end
 		setGoals(state.goals or {})
 		setPlaces(state.places or {})
 	end)
@@ -230,9 +282,14 @@ function Map.init()
 		end
 		acc = 0
 		local now = os.clock()
-		for i, m in marks do
-			local s = 0.05 + math.sin(now * 4 + i) * 0.01
+		for _, m in marks do
+			-- головна мета більша й пульсує
+			local s = (if big then 0.075 else 0.12) * (if m:GetAttribute("Now") then 1.25 + math.sin(now * 4) * 0.18 else 0.9)
 			m.Size = UDim2.fromScale(s, s)
+		end
+		for _, p in pins do
+			local s = if big then 0.062 else 0.09
+			p.Size = UDim2.fromScale(s, s)
 		end
 		-- мертвий дивиться очима друга: показуємо місце камери
 		local cam = workspace.CurrentCamera.CFrame

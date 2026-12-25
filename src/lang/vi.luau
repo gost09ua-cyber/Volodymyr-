@@ -94,7 +94,7 @@ chìa khóa chính trong két
 Cổng mở sau {1} giây. CHẠY KHỎI BÀ TA!
 CỔNG ĐÃ MỞ! CHẠY!
 Sai mã! Bà ta nghe thấy chuông báo...
-Két đã mở! Các bạn có chìa khóa chính
+Lấy chìa khóa chính trong két
 Tìm bản đồ: nó ở một phòng gần đây
 MÁY PHÁT SẮP TẮT! Quay lại đó
 Ở gần máy phát điện: {1} giây
@@ -158,6 +158,13 @@ Phòng điều trị
 Nhà ăn
 Phòng nhân viên
 Phòng bác sĩ
+CHƠI LẠI
+VỀ SẢNH
+THOÁT GAME
+Cảm ơn bạn đã chơi!
+Trở về sảnh sau: {1} giây
+Cổng mở sau {1} giây
+Chìa khóa chính
 Thẻ
 Khí ga
 PHẦN 1: CA ĐÊM

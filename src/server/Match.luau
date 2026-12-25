@@ -1,6 +1,7 @@
 --!nonstrict
 -- Один матч: завдання, предмети, життя, схованки, перемога/поразка. Усе вирішує сервер.
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
@@ -231,6 +232,8 @@ function Match:remove(player)
 	end
 	if rec.closet then
 		rec.closet.occupant = nil
+		rec.closet.handle:SetAttribute("Occupant", nil)
+		rec.closet.prompt.ActionText = "Сховатися"
 	end
 	for _, c in rec.conns do
 		c:Disconnect()
@@ -238,6 +241,8 @@ function Match:remove(player)
 	self.records[player] = nil
 	if self.running then
 		self:checkEnd()
+	elseif not self.destroyed then
+		self:countVotes()
 	end
 end
 
@@ -256,7 +261,12 @@ function Match:active(player)
 end
 
 -- ===== ProximityPrompt з перевіркою на сервері =====
-function Match:onPrompt(prompt, handler, allowHidden)
+-- Кнопку показує клієнт (Aim): лише тієї речі, на яку дивишся. small — дрібна річ, у яку треба влучити поглядом
+function Match:onPrompt(prompt, handler, allowHidden, small)
+	CollectionService:AddTag(prompt.Parent, "Aim")
+	if small then
+		prompt.Parent:SetAttribute("Small", true)
+	end
 	prompt.Triggered:Connect(function(player)
 		local rec = self:active(player)
 		local root = rootOf(player)
@@ -267,8 +277,17 @@ function Match:onPrompt(prompt, handler, allowHidden)
 		if not parent or (parent.Position - root.Position).Magnitude > 15 then
 			return
 		end
+		if small then
+			rec.handsUntil = self.clock + 5 -- поки шукає в меблях, манекени його не чіпають
+		end
 		handler(player, rec, root)
 	end)
+end
+
+-- кнопка більше не потрібна
+local function off(prompt)
+	prompt.Enabled = false
+	prompt.Parent:SetAttribute("Off", true)
 end
 
 function Match:noise(pos, radius)
@@ -280,7 +299,6 @@ end
 -- ===== предмети =====
 function Match:pickup(m, handle, name, hint, fn)
 	local prompt = Props.prompt(handle, "Взяти", name, 0)
-	CollectionService:AddTag(handle, "Aim")
 	self:onPrompt(prompt, function(player, rec)
 		if m.Parent == nil or fn(player, rec) == false then
 			return
@@ -291,7 +309,7 @@ function Match:pickup(m, handle, name, hint, fn)
 			self:broadcast("Msg", `{player.DisplayName} знаходить: {name}`, "good")
 		end
 		self:pushState()
-	end)
+	end, false, true)
 	return prompt
 end
 
@@ -308,7 +326,6 @@ function Match:searchable(spot)
 	spot.handle = spot.front
 	spot.prompt = Props.prompt(spot.front, "Відкрити", "", Config.SearchTime)
 	spot.prompt.MaxActivationDistance = 7
-	CollectionService:AddTag(spot.front, "Aim")
 	self:onPrompt(spot.prompt, function()
 		spot.open = not spot.open
 		spot.move(spot.open)
@@ -333,7 +350,7 @@ function Match:searchable(spot)
 				end
 			end
 		end)
-	end)
+	end, false, true)
 end
 
 -- показує, що лежить у відкритому місці: важлива річ, припаси або якийсь мотлох
@@ -670,16 +687,22 @@ function Match:revive()
 	end
 end
 
--- вентилі крутять по одному: між ними має спасти тиск
+-- вентилі крутять у будь-якому порядку, але по одному: між ними має спасти тиск. self.valve — той, куди веде підказка
 function Match:nextValve()
 	self.pressure = nil
-	self.valve += 1
-	local v = self.map.valves[self.valve]
-	v.prompt.Enabled = true
-	v.lamp.Color, v.light.Color = Color3.fromRGB(255, 40, 30), Color3.fromRGB(255, 40, 30)
-	v.light.Enabled = true
+	local v
+	for i, x in self.map.valves do
+		if not x.done then
+			x.prompt.HoldDuration = 5
+			x.lamp.Color, x.light.Color = Color3.fromRGB(255, 40, 30), Color3.fromRGB(255, 40, 30)
+			x.light.Enabled = true
+			if not v then
+				v, self.valve = x, i
+			end
+		end
+	end
 	self:broadcast("Event", "ValveReady", v.wheel.Position)
-	self:broadcast("Msg", `Вентиль {self.valve}/{self.plan.Valves} можна крутити: {v.room}`, "info")
+	self:broadcast("Msg", `Вентиль {self.team.valves + 1}/{self.plan.Valves} можна крутити: {v.room}`, "info")
 	self:pushState()
 end
 
@@ -701,6 +724,17 @@ end
 
 -- таймери розділів
 function Match:stepTimers(dt)
+	if self.exitLeft then
+		local was = math.ceil(self.exitLeft)
+		self.exitLeft -= dt
+		if self.exitLeft <= 0 then
+			self.exitLeft = nil
+			self.exitOpen = true
+			self:openDoor("Exit", "ВОРОТА ВІДЧИНЕНО! БІЖИ!")
+		elseif math.ceil(self.exitLeft) ~= was then
+			self:pushState()
+		end
+	end
 	local before = math.ceil(self.warm or self.pressure or 0)
 	if self.warm then
 		local gen = self.map.generator.panel.Position
@@ -800,7 +834,7 @@ function Match:wireObjectives()
 		self:noise(gen.panel.Position, 90)
 		self.steps += 1
 		if team.inserted >= self.plan.Fuses then
-			genPrompt.Enabled = false
+			off(genPrompt)
 			self.warm = self.plan.WarmUp
 			self:broadcast("Msg", "Генератор розганяється. Тримайтеся поруч! Вона теж це чує...", "bad")
 			self:radio("WarmUp")
@@ -840,17 +874,21 @@ function Match:wireObjectives()
 	-- 3. вентилі
 	for _, v in map.valves do
 		local prompt = Props.prompt(v.wheel, "Перекрити газ", "Вентиль", 5)
-		prompt.Enabled = false
 		v.prompt = prompt
 		v.light.Enabled = false
 		v.lamp.Color = Color3.fromRGB(60, 20, 16)
 		self:onPrompt(prompt, function(player)
-			if v.done or not prompt.Enabled then
+			if v.done or self.valve == 0 then
+				return
+			end
+			if self.pressure then
+				Net.send(player, "Event", "Locked", v.wheel.Position)
+				Net.send(player, "Msg", `Тиск спадає: {math.ceil(self.pressure)} с`, "info")
 				return
 			end
 			v.done = true
 			self.steps += 1
-			prompt.Enabled = false
+			off(prompt)
 			v.lamp.Color = Color3.fromRGB(40, 220, 80)
 			v.light.Color = Color3.fromRGB(40, 220, 80)
 			team.valves += 1
@@ -863,6 +901,12 @@ function Match:wireObjectives()
 				self:broadcast("Msg", "Газ зник. Десь тут є синій ключ", "good")
 			else
 				self.pressure = self.plan.Pressure
+				for _, x in map.valves do
+					if not x.done then -- жовтий: зачекай. Кнопка одразу каже, скільки ще
+						x.prompt.HoldDuration = 0
+						x.lamp.Color, x.light.Color = Color3.fromRGB(255, 170, 40), Color3.fromRGB(255, 170, 40)
+					end
+				end
 			end
 			self:pushState()
 		end)
@@ -892,7 +936,7 @@ function Match:wireObjectives()
 		self:broadcast("Event", "Keys", board.wood.Position)
 		self:noise(board.wood.Position, 60)
 		if team.hung >= self.plan.Tags then
-			boardPrompt.Enabled = false
+			off(boardPrompt)
 			local digit = string.sub(self.code, 4, 4)
 			team.digits[4] = digit
 			self:radio("Tags")
@@ -933,20 +977,21 @@ function Match:wireObjectives()
 			return
 		end
 		self.exitOpening = true
-		exitPrompt.Enabled = false
+		off(exitPrompt)
 		workspace:SetAttribute("Final", true)
 		self:spawnMonster()
 		self.monster.enraged = true
 		self:broadcast("Event", "Final", exit.lock.Position)
 		self:broadcast("Msg", `Ворота відчиняються {self.plan.ExitOpen} с. ТІКАЙТЕ ВІД НЕЇ!`, "bad")
 		self:radio("Final")
-		self:pushState()
-		task.delay(self.plan.ExitOpen, function()
-			if self.running then
-				self.exitOpen = true
-				self:openDoor("Exit", "ВОРОТА ВІДЧИНЕНО! БІЖИ!")
+		-- ворота повільно повзуть угору: видно, що вони справді відчиняються
+		self.exitLeft = self.plan.ExitOpen
+		for _, p in exit.model:GetChildren() do
+			if p:IsA("BasePart") then
+				TweenService:Create(p, TweenInfo.new(self.plan.ExitOpen, Enum.EasingStyle.Linear), { CFrame = p.CFrame + Vector3.new(0, 4, 0) }):Play()
 			end
-		end)
+		end
+		self:pushState()
 	end)
 end
 
@@ -957,7 +1002,7 @@ function Match:tryCode(player, code)
 		return
 	end
 	local safe = self.map.safe
-	if self.team.exit or (safe.pad.Position - root.Position).Magnitude > 16 then
+	if self.safeOpen or (safe.pad.Position - root.Position).Magnitude > 16 then
 		return
 	end
 	if code ~= self.code then
@@ -966,13 +1011,18 @@ function Match:tryCode(player, code)
 		self:noise(safe.pad.Position, 200)
 		return
 	end
-	self.team.exit = true
+	self.safeOpen = true
 	self.steps += 1
-	self.safePrompt.Enabled = false
+	off(self.safePrompt)
 	safe.open()
 	self:broadcast("Event", "SafeOpen", safe.spot.Position)
-	self:broadcast("Msg", "Сейф відкрито! Головний ключ у вас", "good")
-	self:radio("Safe")
+	self:broadcast("Msg", "Візьми головний ключ із сейфа", "good")
+	self:pickup(safe.key, safe.ring, "Головний ключ", true, function()
+		self.team.exit = true
+		self.steps += 1
+		self:broadcast("Event", "Keys", safe.spot.Position)
+		self:radio("Safe")
+	end)
 	self:pushState()
 end
 
@@ -1015,9 +1065,16 @@ function Match:pushState()
 		add(`Бирки на дошку в палаті 13: {t.hung}/{self.plan.Tags}` .. (if t.tags > 0 then ` (+{t.tags})` else ""))
 	end
 	if not t.exit then
-		add(if found == 4 then `Відкрий сейф: {digits}` .. ` · {map.safe.room}` else `Код сейфа із записок: {digits}`)
+		-- поряд із кодом — кімната, де лежить наступна записка (крім «Кошмару»)
+		local where = ""
+		for _, item in self.lost do
+			if item.kind == "note" and self.diff.Goals > 0 and where == "" then
+				where = ` · {item.room}`
+			end
+		end
+		add(if self.safeOpen then "Візьми головний ключ із сейфа" elseif found == 4 then `Відкрий сейф: {digits}` .. ` · {map.safe.room}` else `Код сейфа із записок: {digits}` .. where)
 	else
-		add(if self.exitOpen then "ВОРОТА ВІДЧИНЕНО! БІЖИ!" elseif self.exitOpening then "ВИЖИВИ, доки відчиняються ворота" else "Відчини головний вихід")
+		add(if self.exitOpen then "ВОРОТА ВІДЧИНЕНО! БІЖИ!" elseif self.exitLeft then `Ворота відчиняться за {math.ceil(self.exitLeft)} с` else "Відчини головний вихід")
 	end
 	self:broadcast("State", { objectives = list, final = self.exitOpening, steps = self.steps, goals = if self.diff.Goals > 0 then self:goals() else {}, places = if self.mapFound then self:places() else {} })
 end
@@ -1044,15 +1101,16 @@ end
 
 function Match:goals()
 	local t, map, out = self.team, self.map, {}
-	local function mark(kind, pos, where)
-		table.insert(out, { kind = kind, x = pos.X, z = pos.Z, where = where })
+	-- main: точно відомо, куди йти, тож позначку видно просто в кімнаті. Для схованих речей — лише кімната
+	local function mark(kind, pos, where, main)
+		table.insert(out, { kind = kind, x = pos.X, z = pos.Z, where = where, main = main })
 	end
 	if not self.mapFound then
 		mark("map", MapBuilder.center(ROOMS[self.mapRoom]), self.mapRoom)
 		return out
 	end
 	if t.exit then
-		mark("exit", map.doors.Exit.lock.Position, "Приймальня")
+		mark("exit", map.doors.Exit.slab.Position, "Приймальня", true)
 		return out
 	end
 	local shown = 0
@@ -1066,25 +1124,35 @@ function Match:goals()
 		end
 	end
 	if self.warm or (not self.power and t.fuses > 0) then
-		mark("power", map.generator.panel.Position, "Генераторна")
+		mark("power", map.generator.panel.Position, "Генераторна", true)
 	end
 	if t.red and not self.doors.Red then
-		mark("red", map.doors.Red.lock.Position, "Відімкни червоні двері")
+		mark("redDoor", map.doors.Red.lock.Position, "Відімкни червоні двері", true)
 	end
 	if self.doors.Red then
 		local v = map.valves[self.valve]
-		if v and not v.done then
-			mark("valve", v.wheel.Position, v.room)
+		if v and not v.done and not self.pressure then
+			mark("valve", v.wheel.Position, v.room, true)
 		end
 		if t.blue and not self.doors.Blue then
-			mark("blue", map.doors.Blue.lock.Position, "Відімкни сині двері")
+			mark("blueDoor", map.doors.Blue.lock.Position, "Відімкни сині двері", true)
 		end
 	end
 	if self.doors.Blue and t.tags > 0 then
-		mark("board", map.board.wood.Position, "Палата 13")
+		mark("board", map.board.wood.Position, "Палата 13", true)
 	end
-	mark("safe", map.safe.pad.Position, map.safe.room) -- на мапі завжди, але останнім у списку
-	return out
+	local _, digits = self:codeText()
+	mark("safe", map.safe.pad.Position, map.safe.room, digits == 4) -- на мапі завжди, але останнім у списку
+	-- перша в списку — те, що робити зараз: спершу точні місця
+	local sorted = {}
+	for _, main in { true, false } do
+		for _, g in out do
+			if (g.main == true) == main then
+				table.insert(sorted, g)
+			end
+		end
+	end
+	return sorted
 end
 
 -- ===== світло =====
@@ -1102,7 +1170,6 @@ function Match:wireClosets()
 		local prompt = Props.prompt(c.handle, "Сховатися", c.label or "Шафа", 0)
 		if c.low then
 			c.handle:SetAttribute("Hideout", true)
-			CollectionService:AddTag(c.handle, "Aim")
 		end
 		c.prompt = prompt
 		self:onPrompt(prompt, function(player, rec, root)
@@ -1120,6 +1187,7 @@ function Match:wireClosets()
 			c.occupant = player
 			rec.closet = c
 			self:setLight(rec, false)
+			c.handle:SetAttribute("Occupant", player.UserId) -- сховався: працює лише кнопка «Вийти» цієї схованки
 			player:SetAttribute("UnderBed", c.low == true)
 			player:SetAttribute("ClosetView", c.view or c.inside) -- куди дивитися: крізь щілини на вихід
 			player:SetAttribute("Hidden", true)
@@ -1139,6 +1207,7 @@ function Match:leaveCloset(rec)
 	rec.closet = nil
 	c.occupant = nil
 	c.prompt.ActionText = "Сховатися"
+	c.handle:SetAttribute("Occupant", nil)
 	rec.player:SetAttribute("Hidden", false)
 	local root = rootOf(rec.player)
 	if root then
@@ -1194,6 +1263,7 @@ function Match:targets()
 		local root = rootOf(player)
 		if rec.alive and not rec.escaped and not rec.busy and root and self.clock > rec.safeUntil then
 			table.insert(list, {
+				hands = self.clock < (rec.handsUntil or 0),
 				id = player,
 				rec = rec,
 				pos = Vector3.new(root.Position.X, 0, root.Position.Z),
@@ -1342,7 +1412,7 @@ function Match:step(dt)
 				event = function(name, pos)
 					self:broadcast("Event", name, pos)
 				end,
-			}, self.plan.Mannequins)
+			}, self.plan.Mannequins, self.diff.Doll)
 		end
 		self.mannequins:step(dt)
 	end
@@ -1362,16 +1432,60 @@ function Match:checkEnd()
 		end
 	end
 	self.running = false
-	self:broadcast("Ending", #escaped > 0, escaped, math.floor(self.clock))
-	task.delay(if not next(self.records) then 0 elseif #escaped > 0 then 30 else 13, function()
+	self.votes = {}
+	self:broadcast("Ending", #escaped > 0, escaped, math.floor(self.clock), Config.EndTime)
+	task.delay(if next(self.records) then Config.EndTime else 0, function()
 		self:destroy()
 	end)
 end
 
+-- вибір після фіналу: "again" — ще раз тією ж командою, "lobby" — одразу в лобі
+function Match:endChoice(player, choice)
+	if self.running or self.destroyed or not self.records[player] then
+		return
+	end
+	if choice == "lobby" then
+		self:release(player)
+		self.onDone({ player }, {}, self.level)
+		self:remove(player) -- сам перерахує голоси решти
+		return
+	elseif choice == "again" then
+		self.votes[player] = true
+	else
+		return
+	end
+	self:countVotes()
+end
+
+function Match:countVotes()
+	local yes, all = 0, 0
+	for player in self.records do
+		all += 1
+		if self.votes[player] then
+			yes += 1
+		end
+	end
+	if yes == all then
+		self:destroy()
+	else
+		self:broadcast("Votes", yes, all)
+	end
+end
+
+function Match:release(player)
+	player:SetAttribute("InMatch", false)
+	player:SetAttribute("Hidden", false)
+	player:SetAttribute("Light", false)
+end
+
 function Match:destroy()
-	local players = {}
+	if self.destroyed then
+		return
+	end
+	self.destroyed = true
+	local players, again = {}, {}
 	for player, rec in self.records do
-		table.insert(players, player)
+		table.insert(if self.votes and self.votes[player] then again else players, player)
 		for _, c in rec.conns do
 			c:Disconnect()
 		end
@@ -1385,14 +1499,14 @@ function Match:destroy()
 		workspace:SetAttribute(name, nil)
 	end
 	Match.current = nil
-	for _, player in players do
-		if player.Parent then
-			player:SetAttribute("InMatch", false)
-			player:SetAttribute("Hidden", false)
-			player:SetAttribute("Light", false)
+	for _, list in { players, again } do
+		for _, player in list do
+			if player.Parent then
+				self:release(player)
+			end
 		end
 	end
-	self.onDone(players)
+	self.onDone(players, again, self.level)
 end
 
 return Match

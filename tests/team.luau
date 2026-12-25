@@ -125,7 +125,10 @@ local function act(b)
 		end
 		return
 	end
-	if t.digits[1] and t.digits[2] and t.digits[3] and t.digits[4] and free("safe") then
+	if match.safeOpen and free("key") then
+		return press(b, map.safe.ring, promptOf(map.safe.ring), "key")
+	end
+	if not match.safeOpen and t.digits[1] and t.digits[2] and t.digits[3] and t.digits[4] and free("safe") then
 		claimed.safe = b
 		if walk(b, map.safe.pad.Position) then
 			pause(4)

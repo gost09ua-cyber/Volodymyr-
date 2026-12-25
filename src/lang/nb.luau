@@ -94,7 +94,7 @@ hovednøkkelen i safen
 Porten åpnes om {1} s. FLYKT FRA HENNE!
 PORTEN ER ÅPEN! LØP!
 Feil kode! Hun hørte alarmen...
-Safen er åpen! Dere har hovednøkkelen
+Ta hovednøkkelen fra safen
 Finn kartet: det er i et rom i nærheten
 GENERATOREN STOPPER! Gå tilbake til den
 Bli ved generatoren: {1} s
@@ -158,6 +158,13 @@ Behandlingsrom
 Kantine
 Personalrom
 Legekontor
+SPILL IGJEN
+TIL LOBBYEN
+FORLAT SPILLET
+Takk for at du spilte!
+Tilbake til lobbyen: {1} s
+Porten åpnes om {1} s
+Hovednøkkel
 Brikker
 Gass
 ]==]
