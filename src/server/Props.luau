@@ -116,17 +116,17 @@ end
 local function drawer(m, b, x, y, front, w, h, depth, ext, color, material)
 	local soft = { CanCollide = false }
 	local face = part(m, "Drawer", Vector3.new(w, h, 0.12), at(b, x, y, front), color, material, soft)
-	local floor = y - h / 2 + 0.08
+	local floor = y - h * 0.14 -- дно підняте, щоб передня стінка не затуляла річ
 	local parts = {
 		face,
 		part(m, "DrawerFloor", Vector3.new(w - 0.14, 0.06, depth), at(b, x, floor, front - depth / 2), DARK, M.Wood, soft),
-		part(m, "DrawerSide", Vector3.new(0.06, h * 0.6, depth), at(b, x - w / 2 + 0.08, floor + h * 0.3, front - depth / 2), color, material, soft),
-		part(m, "DrawerSide", Vector3.new(0.06, h * 0.6, depth), at(b, x + w / 2 - 0.08, floor + h * 0.3, front - depth / 2), color, material, soft),
+		part(m, "DrawerSide", Vector3.new(0.06, h * 0.5, depth), at(b, x - w / 2 + 0.08, floor + h * 0.26, front - depth / 2), color, material, soft),
+		part(m, "DrawerSide", Vector3.new(0.06, h * 0.5, depth), at(b, x + w / 2 - 0.08, floor + h * 0.26, front - depth / 2), color, material, soft),
 		part(m, "Handle", Vector3.new(w * 0.35, 0.1, 0.16), at(b, x, y + 0.1, front + 0.12), C(150, 138, 104), M.Metal, soft),
 	}
 	local shift = b.LookVector * ext
 	return {
-		cf = at(b, x, floor + 0.04, front + ext - 0.62),
+		cf = at(b, x, floor + 0.04, front + ext - 0.7),
 		front = face,
 		move = slide(parts, function(cf)
 			return cf + shift
