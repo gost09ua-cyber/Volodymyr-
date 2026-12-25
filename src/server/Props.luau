@@ -34,7 +34,8 @@ function Props.text(p, face, str, color, font, transparency)
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = face
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = 40
+	-- Roblox не робить літер понад 100 пікселів: на великих табличках беремо менше пікселів на стад
+	gui.PixelsPerStud = if p.Size.Y > 5 then 95 / p.Size.Y else 40
 	gui.LightInfluence = 1
 	gui.Parent = p
 	local label = Instance.new("TextLabel")
@@ -426,7 +427,7 @@ end
 function Props.map(parent, cf)
 	local m = model(parent, "HospitalMap")
 	local paper = part(m, "Paper", Vector3.new(2, 0.06, 1.5), cf * CFrame.new(0, 0.06, 0) * CFrame.Angles(0, 0.2, 0), C(150, 190, 220), M.SmoothPlastic, { CanCollide = false })
-	Props.text(paper, Enum.NormalId.Top, "МАПА", C(20, 40, 90))
+	Props.text(paper, Enum.NormalId.Top, "Мапа", C(20, 40, 90))
 	Props.light(paper, C(120, 190, 255), 12, 1.4)
 	return m, paper
 end
@@ -449,7 +450,7 @@ function Props.board(parent, b)
 	gui.LightInfluence = 0
 	local hooks = {}
 	for i = 1, 12 do
-		local x, y = -1.8 + (i - 1) % 4 * 1.2, 5.7 - (i - 1) // 4 * 1.1
+		local x, y = 1.8 - (i - 1) % 4 * 1.2, 5.7 - (i - 1) // 4 * 1.1
 		part(m, "Hook", Vector3.new(0.1, 0.1, 0.3), at(b, x, y + 0.35, 0.5), METAL, M.Metal, { CanCollide = false })
 		hooks[i] = at(b, x, y, 0.45)
 	end
@@ -484,7 +485,7 @@ function Props.safe(parent, b)
 	end
 	Props.light(pad, C(90, 240, 150), 14, 1.4)
 	local sign = part(m, "Sign", Vector3.new(3.4, 1.1, 0.12), at(b, 0, 5.8, 0.4), C(18, 20, 20), M.Metal)
-	local _, gui = Props.text(sign, Enum.NormalId.Front, "СЕЙФ", C(110, 250, 160))
+	local _, gui = Props.text(sign, Enum.NormalId.Front, "Сейф", C(110, 250, 160))
 	gui.LightInfluence = 0 -- напис світиться й без електрики
 	local function open()
 		pad.Color = C(30, 60, 44)

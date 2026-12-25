@@ -1,0 +1,150 @@
+return [==[
+ODDELEK 13
+BATERIJA
+MOČ
+svetilka
+teci
+počepni
+uporabi
+zemljevid
+Stopi na rdečo ploščad pri bolnišnici. Ekipa: 1–6 igralcev
+KAKO PREŽIVETI
+Preišči pohištvo: tam so varovalke, ključi in listki s kodo
+Najprej gleda: ugasni luč in izgini
+Tek se sliši, luč se vidi od daleč
+Omara te reši: počakaj, da odide
+Lutke se premikajo, ko ne gledaš
+Opozorilo: glasni zvoki, bliski in strašenje
+ZAČNI ZDAJ
+Zlata svetilka (neobvezno)
+LUČ
+TECI
+TIHO
+Koda: {1}
+Druge številke so na listkih
+Gledaš: {1}
+POBEGNILI STE
+VZELA JE VSE
+Preživeli: {1}
+Čas: {1}
+Poskusite znova...
+MRTEV
+GROZA: NAJVEČ
+GROZA: BLAGA
+ZBUDIL SI SE. ŽIVLJENJA: {1}
+TU OSTANEŠ ZA VEDNO
+najdi izhod
+NAMIG: {1}
+Lovi te! Skrij se v omaro, tam te ne doseže
+Gleda. Ugasni luč in pojdi za zid
+Blizu je. Počepni in ugasni svetilko
+Prižgi svetilko
+Najdi zemljevid: sveti modro
+Zemljevid kaže, kam iti. Lahko ga povečaš
+Stvari so skrite v pohištvu. Pridi bližje in drži gumb
+Baterija je šibka. Išči zelene baterije
+Tek se sliši od daleč. Raje hodi
+naprej
+zapri
+Nekaj je opazila...
+BEŽI
+VSTOPAMO...
+{1} IGRALCEV
+ZAČETEK: {1}
+{1} ni več tu...
+Vzemi
+Preišči
+Prazno
+Varovalka
+Listek
+Pacientova ploščica
+Zemljevid
+Kaseta
+Prva pomoč
+Baterija
+Rdeči ključ
+Modri ključ
+{1} je našel: {2}
+Nisi ranjen. Pusti za pozneje ali za prijatelja
++1 življenje
+Svetilka je že polna
+POGLAVJE {1}
+{1} je spet z vami!
+Ventil {1} se lahko zavrti: {2}
+Vstavi varovalke
+Generator
+Generator se zaganja. Ostanite blizu! Tudi ona ga sliši...
+Odkleni
+Zaklenjeno. Potrebuješ: {1}
+Odklenjeno
+Odmakni zapah
+Zapah je na drugi strani
+Zapri plin
+Ventil
+Zaprt plin: {1}
+Plina ni več. Nekje tu je modri ključ
+Obesi ploščice
+Manjkajoče ploščice: {1}
+Vnesi kodo
+Sef
+Izhod
+elektrika
+zaprt plin
+glavni ključ iz sefa
+Vrata se odprejo čez {1} s. BEŽITE PRED NJO!
+VRATA SO ODPRTA! TECI!
+Napačna koda! Slišala je alarm...
+Sef je odprt! Imate glavni ključ
+Najdi zemljevid: je v eni od bližnjih sob
+GENERATOR UGAŠA! Vrnite se k njemu
+Ostanite pri generatorju: {1} s
+Varovalke v generatorju: {1}
+Odkleni rdeča vrata
+Najdi rdeči ključ
+Zapri plin: {1}
+Tlak pada: {1} s
+Odkleni modra vrata
+Najdi modri ključ
+Ploščice na tabli v Oddelku 13: {1}
+Odpri sef: {1}
+Koda sefa z listkov: {1}
+PREŽIVI, dokler se vrata ne odprejo
+Odpri glavni izhod
+Skrij se
+Omara
+Tu se že nekdo skriva
+Pojdi ven
+Baterija je prazna! Najdi novo
+Nisi več sam tukaj...
+{1} JE POBEGNIL!
+Na tem strežniku že nekdo igra. Malo počakaj
+Igre ni bilo mogoče začeti, poskusi znova
+LAHKO
+STRAŠNO
+NOČNA MORA
+5 življenj. Počasna je in nepazljiva, zemljevid jo pokaže v bližini
+3 življenja. Lahko pobegneš, se skriješ in jo pretentaš
+2 življenji. Hitra je in zemljevid ne pomaga
+Recepcija
+Pralnica
+Kapela
+Oddelek {1}
+Kuhinja
+Soba z generatorjem
+Skladišče
+Otroška soba
+Operacijska dvorana
+Laboratorij
+Tuši
+Rentgen
+Arhiv
+Mrtvašnica
+Skladišče lutk
+Direktorjeva pisarna
+Kotlovnica
+Hodnik {1}
+Številka kode {1}: {2}
+Listek {1}. Številka: {2}
+Ploščice
+Plin
+]==]

@@ -283,7 +283,7 @@ function Match:pickup(m, handle, name, hint, fn)
 		end
 		m:Destroy()
 		if hint then
-			self:broadcast("Msg", `{player.DisplayName}: {hint}`, "good")
+			self:broadcast("Msg", `{player.DisplayName} знаходить: {name}`, "good")
 		end
 		self:pushState()
 	end)
@@ -313,7 +313,7 @@ function Match:searchable(spot)
 			Net.send(player, "Event", "Empty", spot.cf.Position)
 			if rec.battery < 80 and math.random() < 0.15 then
 				rec.battery = math.min(100, rec.battery + 25)
-				Net.send(player, "Msg", "Стара батарейка: +25%", "good")
+				Net.send(player, "Msg", "+25%", "good")
 			else
 				Net.send(player, "Msg", "Порожньо", "info")
 			end
@@ -353,7 +353,7 @@ end
 function Match:hideFuse()
 	self:hide("fuse", 1, function(cf, entry)
 		local m, h = Props.fuse(self.items, cf)
-		return m, h, self:pickup(m, h, "Запобіжник", "знайдено запобіжник", function()
+		return m, h, self:pickup(m, h, "Запобіжник", true, function()
 			self:found(entry)
 			self.team.fuses += 1
 			self:broadcast("Event", "Pickup", h.Position)
@@ -364,7 +364,7 @@ end
 function Match:hideKey(kind, zone, name, color)
 	self:hide(kind, zone, function(cf, entry)
 		local m, h = Props.key(self.items, cf, color)
-		return m, h, self:pickup(m, h, name, "знайдено: " .. string.lower(name), function()
+		return m, h, self:pickup(m, h, name, true, function()
 			self:found(entry)
 			self.team[kind] = true
 			self:broadcast("Event", "Keys", h.Position)
@@ -379,9 +379,9 @@ function Match:hideNote(order, zone)
 		return m, h, self:pickup(m, h, "Записка", nil, function(player)
 			self:found(entry)
 			self.team.digits[order] = digit
-			Net.send(player, "Page", Story.Notes[order].title, Story.Notes[order].text, `Цифра коду №{order}:  {digit}`)
+			Net.send(player, "Page", Story.Notes[order].title, Story.Notes[order].text, `Цифра коду №{order}: {digit}`)
 			self:broadcast("Event", "Paper", h.Position)
-			self:broadcast("Msg", `Записка №{order}: на ній кров'ю написано «{digit}»`, "note")
+			self:broadcast("Msg", `Записка №{order}. Цифра: {digit}`, "note")
 		end)
 	end)
 end
@@ -389,7 +389,7 @@ end
 function Match:hideTag(zone)
 	self:hide("tag", zone, function(cf, entry)
 		local m, h = Props.tag(self.items, cf)
-		return m, h, self:pickup(m, h, "Бирка пацієнта", "знайдено бирку пацієнта", function()
+		return m, h, self:pickup(m, h, "Бирка пацієнта", true, function()
 			self:found(entry)
 			self.team.tags += 1
 			self:broadcast("Event", "Paper", h.Position)
@@ -418,7 +418,7 @@ function Match:placeItems()
 			table.remove(old, i)
 			local m, h = Props.map(items, spot.cf)
 			self.mapRoom = spot.room
-			self:pickup(m, h, "План лікарні", "знайдено мапу! Тепер її бачить уся команда", function()
+			self:pickup(m, h, "Мапа", true, function()
 				self.mapFound = true
 				self.steps += 1
 				workspace:SetAttribute("MapFound", true)
@@ -453,7 +453,7 @@ function Match:placeItems()
 				rec.lives += 1
 				player:SetAttribute("Lives", rec.lives)
 				Net.send(player, "Event", "Pickup", h.Position)
-				Net.send(player, "Msg", "Аптечка: +1 життя", "good")
+				Net.send(player, "Msg", "+1 життя", "good")
 				return true
 			end)
 		end
@@ -470,7 +470,7 @@ function Match:placeItems()
 				end
 				rec.battery = math.min(100, rec.battery + Config.BatteryPickup)
 				Net.send(player, "Event", "Pickup", h.Position)
-				Net.send(player, "Msg", `Батарейка: +{Config.BatteryPickup}%`, "good")
+				Net.send(player, "Msg", `+{Config.BatteryPickup}%`, "good")
 				return true
 			end)
 		end
@@ -506,7 +506,7 @@ function Match:startChapter(n)
 		end
 	end
 	if n > 1 then
-		self:broadcast("Msg", `РОЗДІЛ {n}. {Story.Chapters[n]}`, "good")
+		self:broadcast("Msg", `РОЗДІЛ {n} · {Story.Chapters[n]}`, "good")
 		self:revive()
 	end
 	self:pushState()
@@ -518,7 +518,7 @@ function Match:revive()
 		if rec.alive and rec.lives < self.diff.Lives and self.level < 3 then
 			rec.lives += 1
 			player:SetAttribute("Lives", rec.lives)
-			Net.send(player, "Msg", "Новий розділ: +1 життя", "good")
+			Net.send(player, "Msg", "+1 життя", "good")
 		end
 		if not rec.alive and not rec.escaped and rec.lives <= 0 then
 			rec.alive, rec.busy, rec.lives = true, false, 1
@@ -642,7 +642,7 @@ function Match:wireObjectives()
 			return
 		end
 		if team.fuses == 0 then
-			Net.send(player, "Msg", `Потрібні запобіжники ({team.inserted}/{self.plan.Fuses}). Обшукуй меблі`, "info")
+			Net.send(player, "Msg", `Запобіжники в генератор: {team.inserted}/{self.plan.Fuses}`, "info")
 			return
 		end
 		team.inserted += team.fuses
@@ -664,32 +664,32 @@ function Match:wireObjectives()
 	end)
 
 	-- 2. кольорові двері
-	for _, d in { { "Red", "red", "Червоний замок", "червоний ключ" }, { "Blue", "blue", "Синій замок", "синій ключ" } } do
+	for _, d in { { "Red", "red", "Червоний ключ" }, { "Blue", "blue", "Синій ключ" } } do
 		local id, key = d[1], d[2]
 		local prompt = Props.prompt(map.doors[id].lock, "Відімкнути", d[3], 1)
 		self:onPrompt(prompt, function(player)
 			if not team[key] then
 				Net.send(player, "Event", "Locked", map.doors[id].lock.Position)
-				Net.send(player, "Msg", `Замкнено. Потрібен {d[4]}`, "info")
+				Net.send(player, "Msg", `Замкнено. Потрібно: {d[3]}`, "info")
 				return
 			end
 			if self.doors[id] then
 				return
 			end
-			self:openDoor(id, `{d[3]} відчинено`)
+			self:openDoor(id, "Відчинено")
 			self:startChapter(if id == "Red" then 3 else 4)
 		end)
 	end
 
 	-- короткий шлях: засув лише з боку палати 13
 	local bolt = map.doors.Bolt
-	self:onPrompt(Props.prompt(bolt.lock, "Відсунути засув", "Аварійні двері", 2), function(player, _, root)
+	self:onPrompt(Props.prompt(bolt.lock, "Відсунути засув", "Каплиця", 2), function(player, _, root)
 		if root.Position.X < bolt.slab.Position.X then
 			Net.send(player, "Event", "Locked", bolt.lock.Position)
 			Net.send(player, "Msg", "Засув з іншого боку", "info")
 			return
 		end
-		self:openDoor("Bolt", "Відкрито короткий шлях до каплиці")
+		self:openDoor("Bolt", "Відчинено")
 	end)
 
 	-- 3. вентилі
@@ -715,7 +715,7 @@ function Match:wireObjectives()
 			if team.valves >= self.plan.Valves then
 				self:radio("Valves")
 				self:hideKey("blue", 2, "Синій ключ", Color3.fromRGB(50, 100, 255))
-				self:broadcast("Msg", "Газ зник. Десь у цьому крилі є синій ключ", "good")
+				self:broadcast("Msg", "Газ зник. Десь тут є синій ключ", "good")
 			else
 				self.pressure = self.plan.Pressure
 			end
@@ -729,13 +729,13 @@ function Match:wireObjectives()
 	for i = 1, spare do
 		board.hang(i, Story.Patients[i])
 	end
-	local boardPrompt = Props.prompt(board.wood, "Повісити бирки", "Дошка палати 13", 1.5)
+	local boardPrompt = Props.prompt(board.wood, "Повісити бирки", "Палата 13", 1.5)
 	self:onPrompt(boardPrompt, function(player)
 		if team.hung >= self.plan.Tags then
 			return
 		end
 		if team.tags == 0 then
-			Net.send(player, "Msg", `Бракує бирок: {self.plan.Tags - team.hung}. Обшукуй меблі`, "info")
+			Net.send(player, "Msg", `Бракує бирок: {self.plan.Tags - team.hung}`, "info")
 			return
 		end
 		for _ = 1, team.tags do
@@ -751,7 +751,7 @@ function Match:wireObjectives()
 			local digit = string.sub(self.code, 4, 4)
 			team.digits[4] = digit
 			self:radio("Tags")
-			self:broadcast("Page", Story.Notes[4].title, Story.Notes[4].text, `Цифра коду №4:  {digit}`)
+			self:broadcast("Page", Story.Notes[4].title, Story.Notes[4].text, `Цифра коду №4: {digit}`)
 			self:startChapter(5)
 		else
 			self:pushState()
@@ -760,14 +760,14 @@ function Match:wireObjectives()
 
 	-- 5. сейф
 	local safe = map.safe
-	self.safePrompt = Props.prompt(safe.pad, "Ввести код", "Сейф директора", 0)
+	self.safePrompt = Props.prompt(safe.pad, "Ввести код", "Сейф", 0)
 	self:onPrompt(self.safePrompt, function(player)
 		Net.send(player, "OpenSafe", (self:codeText()))
 	end)
 
 	-- 6. вихід
 	local exit = map.doors.Exit
-	local exitPrompt = Props.prompt(exit.lock, "Відчинити ворота", "ВИХІД", 3)
+	local exitPrompt = Props.prompt(exit.lock, "Відімкнути", "Вихід", 3)
 	self:onPrompt(exitPrompt, function(player)
 		if self.exitOpening then
 			return
@@ -784,7 +784,7 @@ function Match:wireObjectives()
 		end
 		if #missing > 0 then
 			Net.send(player, "Event", "Locked", exit.lock.Position)
-			Net.send(player, "Msg", "Ще потрібно: " .. table.concat(missing, ", "), "info")
+			Net.send(player, "Msg", "Замкнено. Потрібно: " .. table.concat(missing, " · "), "info")
 			return
 		end
 		self.exitOpening = true
@@ -793,7 +793,7 @@ function Match:wireObjectives()
 		self:spawnMonster()
 		self.monster.enraged = true
 		self:broadcast("Event", "Final", exit.lock.Position)
-		self:broadcast("Msg", `Ворота відчиняються {self.plan.ExitOpen} секунд. ТІКАЙТЕ ВІД НЕЇ!`, "bad")
+		self:broadcast("Msg", `Ворота відчиняються {self.plan.ExitOpen} с. ТІКАЙТЕ ВІД НЕЇ!`, "bad")
 		self:radio("Final")
 		self:pushState()
 		task.delay(self.plan.ExitOpen, function()
@@ -826,7 +826,7 @@ function Match:tryCode(player, code)
 	self.safePrompt.Enabled = false
 	safe.open()
 	self:broadcast("Event", "SafeOpen", safe.spot.Position)
-	self:broadcast("Msg", "Сейф відкрито! Головний ключ у вас. ВИХІД тут, у приймальні", "good")
+	self:broadcast("Msg", "Сейф відкрито! Головний ключ у вас", "good")
 	self:radio("Safe")
 	self:pushState()
 end
@@ -851,28 +851,28 @@ function Match:pushState()
 	local function add(text, done)
 		table.insert(list, { text = text, done = done and true or false })
 	end
-	add(`РОЗДІЛ {self.chapter}/5. {Story.Chapters[self.chapter]}`, false)
+	add(`РОЗДІЛ {self.chapter}/5 · {Story.Chapters[self.chapter]}`, false)
 	if not self.mapFound then
 		add("Знайди мапу: вона в одній із кімнат поблизу")
 	end
 	if self.warm then
 		add(if self.warmNear == false then "ГЕНЕРАТОР ГЛУХНЕ! Поверніться до нього" else `Тримайтеся біля генератора: {math.ceil(self.warm)} с`)
 	elseif not self.power then
-		add(`Запобіжники в генератор: {t.inserted}/{self.plan.Fuses}` .. (if t.fuses > 0 then ` (у руках {t.fuses})` else ""))
+		add(`Запобіжники в генератор: {t.inserted}/{self.plan.Fuses}` .. (if t.fuses > 0 then ` (+{t.fuses})` else ""))
 	elseif not self.doors.Red then
 		add(if t.red then "Відімкни червоні двері" else "Знайди червоний ключ")
 	elseif t.valves < self.plan.Valves then
-		add(`Перекрий газ: {t.valves}/{self.plan.Valves}` .. (if self.pressure then `. Тиск спадає: {math.ceil(self.pressure)} с` else `. {map.valves[math.max(self.valve, 1)].room}`))
+		add(`Перекрий газ: {t.valves}/{self.plan.Valves}` .. (if self.pressure then ` · Тиск спадає: {math.ceil(self.pressure)} с` else ` · {map.valves[math.max(self.valve, 1)].room}`))
 	elseif not self.doors.Blue then
 		add(if t.blue then "Відімкни сині двері" else "Знайди синій ключ")
 	end
 	if self.doors.Red and t.hung < self.plan.Tags then
-		add(`Бирки на дошку в палаті 13: {t.hung}/{self.plan.Tags}` .. (if t.tags > 0 then ` (у руках {t.tags})` else ""))
+		add(`Бирки на дошку в палаті 13: {t.hung}/{self.plan.Tags}` .. (if t.tags > 0 then ` (+{t.tags})` else ""))
 	end
 	if not t.exit then
-		add(if found == 4 then `Відкрий сейф у приймальні: {digits}` else `Код сейфа із записок: {digits}`)
+		add(if found == 4 then `Відкрий сейф: {digits}` else `Код сейфа із записок: {digits}`)
 	else
-		add(if self.exitOpen then "БІЖИ ДО ВИХОДУ!" elseif self.exitOpening then "ВИЖИВИ, доки відчиняються ворота" else "Відчини головний вихід")
+		add(if self.exitOpen then "ВОРОТА ВІДЧИНЕНО! БІЖИ!" elseif self.exitOpening then "ВИЖИВИ, доки відчиняються ворота" else "Відчини головний вихід")
 	end
 	self:broadcast("State", { objectives = list, final = self.exitOpening, steps = self.steps, goals = if self.diff.Goals > 0 then self:goals() else {}, places = if self.mapFound then self:places() else {} })
 end
@@ -888,12 +888,12 @@ function Match:places()
 	local function put(kind, name, pos, done)
 		table.insert(out, { kind = kind, name = name, x = pos.X, z = pos.Z, done = done and true or false })
 	end
-	put("power", "ГЕНЕРАТОР", map.generator.panel.Position, self.power)
+	put("power", "Генератор", map.generator.panel.Position, self.power)
 	for _, v in map.valves do
-		put("valve", "ГАЗ", v.wheel.Position, v.done)
+		put("valve", "Газ", v.wheel.Position, v.done)
 	end
-	put("board", "БИРКИ", map.board.wood.Position, self.team.hung >= self.plan.Tags)
-	put("safe", "СЕЙФ", map.safe.pad.Position, self.team.exit)
+	put("board", "Бирки", map.board.wood.Position, self.team.hung >= self.plan.Tags)
+	put("safe", "Сейф", map.safe.pad.Position, self.team.exit)
 	return out
 end
 
@@ -903,11 +903,11 @@ function Match:goals()
 		table.insert(out, { kind = kind, x = pos.X, z = pos.Z, where = where })
 	end
 	if not self.mapFound then
-		mark("map", MapBuilder.center(ROOMS[self.mapRoom]), `у кімнаті «{self.mapRoom}»`)
+		mark("map", MapBuilder.center(ROOMS[self.mapRoom]), self.mapRoom)
 		return out
 	end
 	if t.exit then
-		mark("exit", map.doors.Exit.lock.Position, "до ВИХОДУ в приймальні")
+		mark("exit", map.doors.Exit.lock.Position, "Приймальня")
 		return out
 	end
 	local shown = 0
@@ -916,29 +916,29 @@ function Match:goals()
 			break
 		end
 		if item.zone == 1 or (item.zone == 2 and self.doors.Red) or (item.zone == 3 and self.doors.Blue) then
-			mark(item.kind, MapBuilder.center(ROOMS[item.room]), `у кімнаті «{item.room}»`)
+			mark(item.kind, MapBuilder.center(ROOMS[item.room]), item.room)
 			shown += 1
 		end
 	end
 	if self.warm or (not self.power and t.fuses > 0) then
-		mark("power", map.generator.panel.Position, "до генератора")
+		mark("power", map.generator.panel.Position, "Генераторна")
 	end
 	if t.red and not self.doors.Red then
-		mark("red", map.doors.Red.lock.Position, "до червоних дверей")
+		mark("red", map.doors.Red.lock.Position, "Відімкни червоні двері")
 	end
 	if self.doors.Red then
 		local v = map.valves[self.valve]
 		if v and not v.done then
-			mark("valve", v.wheel.Position, `до вентиля, {v.room}`)
+			mark("valve", v.wheel.Position, v.room)
 		end
 		if t.blue and not self.doors.Blue then
-			mark("blue", map.doors.Blue.lock.Position, "до синіх дверей")
+			mark("blue", map.doors.Blue.lock.Position, "Відімкни сині двері")
 		end
 	end
 	if self.doors.Blue and t.tags > 0 then
-		mark("board", map.board.wood.Position, "до дошки в палаті 13")
+		mark("board", map.board.wood.Position, "Палата 13")
 	end
-	mark("safe", map.safe.pad.Position, "до сейфа в приймальні") -- на мапі завжди, але останнім у списку
+	mark("safe", map.safe.pad.Position, "Приймальня") -- на мапі завжди, але останнім у списку
 	return out
 end
 
@@ -1141,7 +1141,7 @@ function Match:step(dt)
 				rec.battery = math.max(0, rec.battery - Config.BatteryDrain * dt)
 				if rec.battery <= 0 then
 					self:setLight(rec, false)
-					Net.send(player, "Msg", "Ліхтарик згас...", "bad")
+					Net.send(player, "Msg", "Батарейка сіла! Шукай нову", "bad")
 				end
 			end
 			-- атрибути шлемо цілими числами, щоб не забивати мережу

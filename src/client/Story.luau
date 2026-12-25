@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Text = require(Shared.Story)
 local Net = require(Shared.Net)
+local Lang = require(Shared.Lang)
 local Fx = require(script.Parent.CameraFx)
 local Sfx = require(script.Parent.Sfx)
 local Hud = require(script.Parent.Hud)
@@ -35,6 +36,7 @@ local function tell(lines, hold)
 	black.Visible = true
 	for _, str in lines do
 		skip = false
+		str = Lang.t(str)
 		line.Text = str
 		line.MaxVisibleGraphemes = 0
 		local total = utf8.len(str) or #str
@@ -73,7 +75,7 @@ function Story.ending(won)
 	local lines = {}
 	local source: any = if won then Text.Won else Text.Lost
 	for _, s in source do
-		table.insert(lines, (string.gsub(s, "{name}", function()
+		table.insert(lines, (string.gsub(Lang.t(s), "{name}", function()
 			return player.DisplayName
 		end)))
 	end
@@ -133,7 +135,7 @@ function Story.hint(str, once)
 	end
 	hintToken += 1
 	local mine = hintToken
-	hint.Text = "ПІДКАЗКА:  " .. str
+	hint.Text = "ПІДКАЗКА: " .. str
 	hint.Visible = true
 	task.delay(7, function()
 		if mine == hintToken then
@@ -143,18 +145,9 @@ function Story.hint(str, once)
 	return true
 end
 
-local WHY = {
-	fuse = "Запобіжник захований %s. Обшукуй меблі",
-	power = "Запобіжники в тебе. Неси їх %s",
-	red = "Червоний ключ: %s",
-	blue = "Синій ключ: %s",
-	note = "Записка з цифрою коду %s",
-	map = "Мапа лежить %s і світиться блакитним",
-	tag = "Бирка пацієнта %s. Обшукуй меблі",
-	board = "Бирки в тебе. Неси їх %s",
-	valve = "Дорога %s. Тримай E, доки не закриється",
-	safe = "Код зібрано! Дорога %s",
-	exit = "Усе готово. Біжи %s!",
+local WHAT = {
+	map = "Мапа", fuse = "Запобіжник", power = "Генератор", red = "Червоний ключ", blue = "Синій ключ", note = "Записка",
+	tag = "Бирка пацієнта", board = "Повісити бирки", valve = "Вентиль", safe = "Сейф", exit = "Вихід",
 }
 
 local function watchHints()
@@ -173,35 +166,35 @@ local function watchHints()
 			local said = false
 			local near = World.monsterDist
 			if World.state == "chase" and near < 80 then
-				said = Story.hint("Вона женеться! Біжи (SHIFT) і ховайся в шафу: там вона тебе не дістане", "chase")
+				said = Story.hint("Вона женеться! Ховайся в шафу: там вона тебе не дістане", "chase")
 			elseif World.state == "alert" and near < 60 then
-				said = Story.hint("Вона придивляється. Погаси світло й відійди за стіну, доки не впізнала", "alert")
+				said = Story.hint("Вона придивляється. Погаси світло й зайди за стіну", "alert")
 			elseif near < 55 then
-				said = Story.hint("Чуєш серце? Вона близько. Присядь і вимкни ліхтарик: у темряві вона майже сліпа", "near")
+				said = Story.hint("Вона близько. Присядь і вимкни ліхтарик", "near")
 			elseif not player:GetAttribute("Light") then
-				said = Story.hint(if keyboard then "Натисни F, щоб увімкнути ліхтарик" else "Торкнись «СВІТЛО», щоб увімкнути ліхтарик", "light")
+				said = Story.hint(if keyboard then "[F] Увімкни ліхтарик" else "Увімкни ліхтарик", "light")
 			end
 			if not said and not workspace:GetAttribute("MapFound") then
-				said = Story.hint("Спершу знайди мапу: вона світиться блакитним на меблях у сусідній кімнаті", "findmap")
+				said = Story.hint("Знайди мапу: вона світиться блакитним", "findmap")
 			end
 			if not said and workspace:GetAttribute("MapFound") then
-				said = Story.hint(if keyboard then "Мапа праворуч показує, куди йти. M — збільшити" else "Мапа вгорі показує, куди йти. Торкнись, щоб збільшити", "map")
+				said = Story.hint(if keyboard then "[M] Мапа показує, куди йти. Її можна збільшити" else "Мапа показує, куди йти. Її можна збільшити", "map")
 			end
 			if not said then
-				said = Story.hint(if keyboard then "Речі сховані в меблях. Підійди до стола чи полиці й тримай E" else "Речі сховані в меблях. Підійди до стола чи полиці й тримай кнопку", "search")
+				said = Story.hint(if keyboard then "[E] Речі сховані в меблях. Підійди й тримай кнопку" else "Речі сховані в меблях. Підійди й тримай кнопку", "search")
 			end
 			if not said and (player:GetAttribute("Battery") or 100) < 30 then
-				said = Story.hint("Батарейка сідає. Шукай зелені батарейки на столах і полицях", "battery")
+				said = Story.hint("Батарейка сідає. Шукай зелені батарейки", "battery")
 			end
 			if not said and now - since > 20 then
-				said = Story.hint("Біг чутно здалеку. Ходи пішки, а біжи тільки тоді, коли женуться", "noise")
+				said = Story.hint("Біг чутно здалеку. Ходи пішки", "noise")
 			end
 			-- давно нічого не знаходиш: підказуємо наступний крок
 			if Map.steps ~= count then
 				count, since = Map.steps, now
 			elseif not said and now - since > 70 and Map.goals[1] then
 				local g = Map.goals[1]
-				said = Story.hint(string.format(WHY[g.kind] or "Йди %s", g.where))
+				said = Story.hint(`{WHAT[g.kind] or "Вихід"} → {g.where}`)
 				since = now - 15
 			end
 			if said then
@@ -216,9 +209,9 @@ function Story.init()
 	black = make("TextButton", { Name = "Black", Text = "", AutoButtonColor = false, Modal = false, Size = UDim2.fromScale(1, 1), BackgroundColor3 = C(0, 0, 0), BorderSizePixel = 0, Visible = false }, gui)
 	line = label({ Name = "Line", Text = "", Size = UDim2.fromScale(0.7, 0.2), Position = UDim2.fromScale(0.15, 0.38), ZIndex = 2 }, black)
 	make("UITextSizeConstraint", { MaxTextSize = 44 }, line)
-	skipText = label({ Name = "Skip", Text = "клік або ПРОБІЛ — далі", TextColor3 = C(110, 104, 96), Size = UDim2.fromScale(0.3, 0.03), Position = UDim2.fromScale(0.35, 0.92), ZIndex = 2 }, black)
+	skipText = label({ Name = "Skip", Text = "SPACE — далі", TextColor3 = C(110, 104, 96), Size = UDim2.fromScale(0.3, 0.03), Position = UDim2.fromScale(0.35, 0.92), ZIndex = 2 }, black)
 	if not UserInputService.KeyboardEnabled then
-		skipText.Text = "торкнись — далі"
+		skipText.Text = "далі"
 	end
 	UserInputService.InputBegan:Connect(function(input)
 		local t, k = input.UserInputType, input.KeyCode
@@ -237,7 +230,7 @@ function Story.init()
 	local body = label({ Name = "Body", TextColor3 = ink, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromScale(0.9, 0.58), Position = UDim2.fromScale(0.05, 0.19), ZIndex = 6 }, page)
 	make("UITextSizeConstraint", { MaxTextSize = 32 }, body)
 	label({ Name = "Footer", TextColor3 = C(140, 12, 10), Size = UDim2.fromScale(0.9, 0.12), Position = UDim2.fromScale(0.05, 0.78), ZIndex = 6 }, page)
-	label({ Name = "Close", Text = if UserInputService.KeyboardEnabled then "Q — сховати" else "торкнись, щоб сховати", TextColor3 = C(110, 96, 76), Size = UDim2.fromScale(0.9, 0.06), Position = UDim2.fromScale(0.05, 0.92), ZIndex = 6 }, page)
+	label({ Name = "Close", Text = if UserInputService.KeyboardEnabled then "Q — сховати" else "сховати", TextColor3 = C(110, 96, 76), Size = UDim2.fromScale(0.9, 0.06), Position = UDim2.fromScale(0.05, 0.92), ZIndex = 6 }, page)
 	page.Activated:Connect(function()
 		page.Visible = false
 	end)

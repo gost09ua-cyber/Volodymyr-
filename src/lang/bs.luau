@@ -1,0 +1,150 @@
+return [==[
+ODJELJENJE 13
+BATERIJA
+SNAGA
+svjetiljka
+trči
+čučni
+uzmi
+mapa
+Stani na crvenu plohu kod bolnice. Tim: 1–6 igrača
+KAKO PREŽIVJETI
+Pretraži namještaj: tamo su osigurači, ključevi i papirići sa kodom
+Prvo te posmatra: ugasi svjetlo i nestani
+Trčanje se čuje, a svjetlo se vidi izdaleka
+Ormar te spašava: pričekaj da ode
+Lutke se miču kad ne gledaš
+Upozorenje: glasni zvukovi, bljeskovi i prepadi
+POČNI ODMAH
+Zlatna svjetiljka (po želji)
+SVJETLO
+TRČI
+TIHO
+Kod: {1}
+Ostale cifre su na papirićima
+Gledaš: {1}
+POBJEGLI STE
+ODVELA JE SVE
+Preživjeli: {1}
+Vrijeme: {1}
+Pokušajte ponovo...
+MRTAV
+STRAH: MAKS
+STRAH: BLAGI
+PROBUDIO SI SE. ŽIVOTI: {1}
+OSTAJEŠ OVDJE ZAUVIJEK
+nađi izlaz
+SAVJET: {1}
+Lovi te! Sakrij se u ormar, tamo te ne može uhvatiti
+Posmatra. Ugasi svjetlo i stani iza zida
+Blizu je. Čučni i ugasi svjetiljku
+Upali svjetiljku
+Nađi mapu: svijetli plavo
+Mapa pokazuje gdje ići. Možeš je povećati
+Stvari su skrivene u namještaju. Priđi i drži dugme
+Baterija je slaba. Traži zelene baterije
+Trčanje se čuje izdaleka. Hodaj polako
+dalje
+zatvori
+Nešto je primijetila...
+BJEŽI
+ULAZIMO...
+{1} IGRAČA
+START: {1}
+{1} više nije tu...
+Uzmi
+Pretraži
+Prazno
+Osigurač
+Papirić
+Pločica pacijenta
+Mapa
+Kaseta
+Prva pomoć
+Baterija
+Crveni ključ
+Plavi ključ
+{1} pronalazi: {2}
+Nisi ozlijeđen. Ostavi za kasnije ili za prijatelja
++1 život
+Svjetiljka je već puna
+POGLAVLJE {1}
+{1} je opet s vama!
+Ventil {1} se može okrenuti: {2}
+Umetni osigurače
+Generator
+Generator se pokreće. Ostanite blizu! I ona ga čuje...
+Otključaj
+Zaključano. Treba ti: {1}
+Otključano
+Pomakni zasun
+Zasun je sa druge strane
+Zatvori plin
+Ventil
+Zatvoren plin: {1}
+Plin je nestao. Negdje ovdje je plavi ključ
+Objesi pločice
+Nedostaje pločica: {1}
+Unesi kod
+Sef
+Izlaz
+struja
+zatvoren plin
+glavni ključ iz sefa
+Vrata se otvaraju za {1} s. BJEŽITE OD NJE!
+VRATA SU OTVORENA! TRČI!
+Pogrešan kod! Čula je alarm...
+Sef je otvoren! Imate glavni ključ
+Nađi mapu: nalazi se u jednoj od obližnjih soba
+GENERATOR SE GASI! Vratite se do njega
+Ostanite kod generatora: {1} s
+Osigurači u generatoru: {1}
+Otključaj crvena vrata
+Nađi crveni ključ
+Zatvori plin: {1}
+Pritisak pada: {1} s
+Otključaj plava vrata
+Nađi plavi ključ
+Pločice na ploči u Odjeljenju 13: {1}
+Otvori sef: {1}
+Kod sefa sa papirića: {1}
+PREŽIVI dok se vrata ne otvore
+Otvori glavni izlaz
+Sakrij se
+Ormar
+Neko se već ovdje skriva
+Izađi
+Baterija je prazna! Nađi novu
+Više nisi sam ovdje...
+{1} JE POBJEGAO!
+Na ovom serveru već neko igra. Pričekaj malo
+Igra se nije pokrenula, pokušaj ponovo
+LAKO
+STRAŠNO
+NOĆNA MORA
+5 života. Spora je i nepažljiva, mapa je pokazuje kad je blizu
+3 života. Možeš pobjeći, sakriti se i nadmudriti je
+2 života. Brza je, a mapa ne pomaže
+Prijem
+Praonica
+Kapela
+Odjeljenje {1}
+Kuhinja
+Soba generatora
+Skladište
+Dječja soba
+Operacijska sala
+Laboratorija
+Tuševi
+Rendgen
+Arhiv
+Mrtvačnica
+Skladište lutaka
+Kancelarija direktora
+Kotlovnica
+Hodnik {1}
+Cifra koda {1}: {2}
+Papirić {1}. Cifra: {2}
+Pločice
+Plin
+]==]

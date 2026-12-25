@@ -1,0 +1,150 @@
+return [==[
+ODDĚLENÍ 13
+BATERIE
+SÍLA
+baterka
+běh
+přikrčit se
+použít
+mapa
+Postav se na červenou plochu u nemocnice. Tým: 1–6 hráčů
+JAK PŘEŽÍT
+Prohledávej nábytek: jsou tam pojistky, klíče a lístky s kódem
+Nejdřív se dívá: zhasni světlo a zmiz
+Běh je slyšet a světlo je vidět zdaleka
+Skříň tě zachrání: počkej, až odejde
+Figuríny se hýbou, když se nedíváš
+Pozor: hlasité zvuky, záblesky a lekačky
+ZAČÍT HNED
+Zlatá baterka (volitelné)
+SVĚTLO
+BĚH
+POTICHU
+Kód: {1}
+Zbylé číslice jsou na lístcích
+Sleduješ: {1}
+UTEKLI JSTE
+VZALA SI VŠECHNY
+Přeživší: {1}
+Čas: {1}
+Zkuste to znovu...
+MRTVÝ
+STRACH: MAX
+STRACH: MÍRNÝ
+PROBUDIL SES. ŽIVOTY: {1}
+ZŮSTÁVÁŠ TU NAVŽDY
+najdi východ
+NÁPOVĚDA: {1}
+Honí tě! Schovej se do skříně, tam na tebe nemůže
+Dívá se. Zhasni světlo a jdi za zeď
+Je blízko. Přikrč se a zhasni baterku
+Zapni baterku
+Najdi mapu: svítí modře
+Mapa ukazuje, kam jít. Dá se zvětšit
+Věci jsou schované v nábytku. Jdi blíž a drž tlačítko
+Baterie dochází. Hledej zelené baterie
+Běh je slyšet zdaleka. Choď pomalu
+dál
+zavřít
+Něčeho si všimla...
+UTÍKEJ
+VSTUPUJEME...
+{1} HRÁČŮ
+START: {1}
+{1} už tu není...
+Vzít
+Prohledat
+Prázdné
+Pojistka
+Lístek
+Štítek pacienta
+Mapa
+Kazeta
+Lékárnička
+Baterie
+Červený klíč
+Modrý klíč
+{1} našel: {2}
+Nejsi zraněný. Nech si to na později nebo pro kamaráda
++1 život
+Baterka už je nabitá
+KAPITOLA {1}
+{1} je zase s vámi!
+Ventil {1} jde otočit: {2}
+Vložit pojistky
+Generátor
+Generátor se rozbíhá. Držte se poblízku! Ona ho slyší taky...
+Odemknout
+Zamčeno. Potřebuješ: {1}
+Odemčeno
+Odsunout závoru
+Závora je z druhé strany
+Zavřít plyn
+Ventil
+Plyn zavřen: {1}
+Plyn je pryč. Někde tady je modrý klíč
+Pověsit štítky
+Chybí štítky: {1}
+Zadat kód
+Sejf
+Východ
+elektřina
+zavřený plyn
+hlavní klíč ze sejfu
+Brána se otevře za {1} s. UTÍKEJTE PŘED NÍ!
+BRÁNA JE OTEVŘENÁ! BĚŽ!
+Špatný kód! Slyšela alarm...
+Sejf je otevřený! Máte hlavní klíč
+Najdi mapu: je v jedné z místností poblízku
+GENERÁTOR ZHASÍNÁ! Vraťte se k němu
+Držte se u generátoru: {1} s
+Pojistky v generátoru: {1}
+Odemkni červené dveře
+Najdi červený klíč
+Zavři plyn: {1}
+Tlak klesá: {1} s
+Odemkni modré dveře
+Najdi modrý klíč
+Štítky na tabuli v Oddělení 13: {1}
+Otevři sejf: {1}
+Kód sejfu z lístků: {1}
+PŘEŽIJ, než se otevře brána
+Otevři hlavní východ
+Schovat se
+Skříň
+Už se tu někdo schovává
+Vylézt
+Baterie došla! Najdi novou
+Už tu nejsi sám...
+{1} UTEKL!
+Na tomto serveru už někdo hraje. Chvíli počkej
+Hru se nepodařilo spustit, zkus to znovu
+LEHKÉ
+STRAŠIDELNÉ
+NOČNÍ MŮRA
+5 životů. Je pomalá a nepozorná, mapa ji ukáže, když je blízko
+3 životy. Můžeš utéct, schovat se a přelstít ji
+2 životy. Je rychlá a mapa neradí
+Recepce
+Prádelna
+Kaple
+Oddělení {1}
+Kuchyň
+Strojovna generátoru
+Sklad
+Dětský pokoj
+Operační sál
+Laboratoř
+Sprchy
+Rentgen
+Archiv
+Márnice
+Sklad figurín
+Kancelář ředitele
+Kotelna
+Chodba {1}
+Číslice kódu {1}: {2}
+Lístek {1}. Číslice: {2}
+Štítky
+Plyn
+]==]

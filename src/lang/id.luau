@@ -1,0 +1,209 @@
+return [==[
+BANGSAL 13
+BATERAI
+TENAGA
+senter
+lari
+jongkok
+pakai
+peta
+Berdiri di area merah dekat rumah sakit. Tim: 1–6 pemain
+CARA BERTAHAN HIDUP
+Geledah perabot: ada sekring, kunci, dan catatan kode
+Dia mengamati dulu: matikan lampu dan menghilang
+Lari itu berisik, dan cahaya terlihat dari jauh
+Lemari menyelamatkanmu: tunggu sampai dia pergi
+Manekin bergerak saat kamu berpaling
+Peringatan: suara keras, kilatan, dan jumpscare
+MULAI SEKARANG
+Senter emas (opsional)
+LAMPU
+LARI
+PELAN
+Kode: {1}
+Angka lainnya ada di catatan
+Menonton: {1}
+KALIAN LOLOS
+DIA MEMBAWA SEMUANYA
+Selamat: {1}
+Waktu: {1}
+Coba lagi...
+MATI
+SERAM: MAKS
+SERAM: RINGAN
+KAMU TERBANGUN. NYAWA: {1}
+KAMU TINGGAL DI SINI SELAMANYA
+temukan jalan keluar
+PETUNJUK: {1}
+Dia mengejarmu! Sembunyi di lemari, di sana dia tak bisa menangkapmu
+Dia mengamati. Matikan lampu dan pergi ke balik dinding
+Dia dekat. Jongkok dan matikan senter
+Nyalakan sentermu
+Temukan peta: bercahaya biru
+Peta menunjukkan arah. Kamu bisa memperbesarnya
+Barang tersembunyi di perabot. Dekati dan tahan tombolnya
+Baterai lemah. Cari baterai hijau
+Lari terdengar dari jauh. Jalan saja
+lanjut
+tutup
+Dia menyadari sesuatu...
+LARI
+MASUK...
+{1} PEMAIN
+MULAI: {1}
+{1} telah tiada...
+Ambil
+Geledah
+Kosong
+Sekring
+Catatan
+Label pasien
+Peta
+Kaset
+Kotak P3K
+Baterai
+Kunci merah
+Kunci biru
+{1} menemukan: {2}
+Kamu tidak terluka. Simpan untuk nanti atau untuk teman
++1 nyawa
+Sentermu sudah penuh
+BAB {1}
+{1} kembali bersama kalian!
+Katup {1} bisa diputar: {2}
+Pasang sekring
+Generator
+Generator menyala. Tetap di dekatnya! Dia juga mendengarnya...
+Buka
+Terkunci. Perlu: {1}
+Terbuka
+Geser palang
+Palangnya di sisi lain
+Tutup gas
+Katup
+Gas ditutup: {1}
+Gas hilang. Ada kunci biru di sekitar sini
+Gantung label
+Label kurang: {1}
+Masukkan kode
+Brankas
+Keluar
+listrik
+gas ditutup
+kunci utama dari brankas
+Gerbang terbuka dalam {1} dtk. LARI DARINYA!
+GERBANG TERBUKA! LARI!
+Kode salah! Dia mendengar alarm...
+Brankas terbuka! Kunci utama ada pada kalian
+Temukan peta: ada di salah satu ruangan terdekat
+GENERATOR MATI! Kembali ke sana
+Tetap di dekat generator: {1} dtk
+Sekring di generator: {1}
+Buka pintu merah
+Temukan kunci merah
+Tutup gas: {1}
+Tekanan turun: {1} dtk
+Buka pintu biru
+Temukan kunci biru
+Label di papan Bangsal 13: {1}
+Buka brankas: {1}
+Kode brankas dari catatan: {1}
+BERTAHAN sampai gerbang terbuka
+Buka pintu keluar utama
+Sembunyi
+Lemari
+Sudah ada yang bersembunyi di sini
+Keluar
+Baterai habis! Cari yang baru
+Kamu tidak sendirian lagi di sini...
+{1} LOLOS!
+Sudah ada yang bermain di server ini. Tunggu sebentar
+Gagal memulai, coba lagi
+MUDAH
+SERAM
+MIMPI BURUK
+5 nyawa. Dia lambat dan lengah, peta menunjukkannya saat dekat
+3 nyawa. Kamu bisa lari, sembunyi, dan mengecohnya
+2 nyawa. Dia cepat, dan peta tidak membantu
+Resepsionis
+Ruang cuci
+Kapel
+Bangsal {1}
+Dapur
+Ruang generator
+Gudang
+Ruang anak
+Ruang operasi
+Laboratorium
+Kamar mandi
+Ruang rontgen
+Arsip
+Kamar mayat
+Gudang manekin
+Kantor direktur
+Ruang ketel
+Koridor {1}
+Angka kode no. {1}: {2}
+Catatan no. {1}. Angka: {2}
+Label
+Gas
+BAGIAN 1: SIF MALAM
+1998. Rumah Sakit «Pelabuhan Sunyi».
+Dalam satu malam semua pasien Bangsal 13 lenyap.\nPerawat Vira sedang bertugas. Dia tak pernah ditemukan.
+Kemarin kamu menerima surat tanpa nama.\nIsinya foto lama rumah sakit dan tiga kata:
+«KEMBALILAH JEMPUT KAMI»
+Pintu tertutup di belakangmu.\nNyalakan lampu. Cari kebenaran. Keluarlah.
+Buku harian Vira, 3 Oktober
+Dokter Kryvenko bilang gas itu hanya membantu mereka tidur. Tapi Bangsal 13 sudah tidur tiga hari. Dan semuanya bermimpi sama: tangga ke bawah.
+Catatan ruang operasi
+Percobaan «Keheningan». Saat tidur, pasien berbicara dengan suara dari ruang bawah tanah. Selama gas mengalir, suara itu diam. JANGAN TUTUP KATUP. JANGAN PERNAH.
+Surat terakhir Vira
+Aku tidak tidur lagi. Saat ada yang bangun, kubaringkan dia kembali. Bukan karena jahat. Harus ada yang berjaga agar mereka tidak turun.
+Tulisan di bawah ranjang Bangsal 13
+Kami bertiga belas. Dua belas tertidur. Satu keluar. Dia masih mencari yang ketiga belas.
+Kaset {1}. Dokter Kryvenko
+Rekaman pertama. Mereka bicara lagi semalam. Bersama-sama. Dengan satu suara. Suara itu memanggil namaku.
+Rekaman ketujuh. Vira menghirup gas dan tak mengenaliku lagi. Dia hanya menyadari cahaya dan langkah kaki. Dalam gelap dan sunyi kamu bisa lewat di dekatnya.
+Rekaman terakhir. Aku mengunci ruang bawah tanah. Jika gas dimatikan, ia akan bangun. Maafkan aku, Vira. Jagalah mereka.
+Kaset: {1}
+PENGERAS SUARA
+Generator dinyalakan. Staf harap tetap di tempat.
+LANGKAH DALAM GELAP
+Sif malam telah dimulai...
+Perhatian. Pasien harap kembali ke ranjang.
+SUARA WANITA
+Jangan sentuh katupnya... kumohon...
+SUARA DARI BAWAH
+Terima kasih.
+VIRA
+Ketiga belas... Itu kamu?
+DUA BELAS SUARA
+Kami berdua belas lagi. Tinggal kamu yang kurang.
+MAP DIREKTUR
+Daftar Bangsal 13. Nama terakhir adalah namamu.
+JANGAN BIARKAN IA KELUAR!
+KEGELAPAN
+PINTU MERAH
+DUA BELAS LABEL
+Fajar. Untuk pertama kalinya setelah bertahun-tahun, rumah sakit sunyi.
+Di map direktur ada daftar Bangsal 13.\nDua belas nama dicoret. Yang ketiga belas: {name}.
+Vira tidak memburumu.\nDia menjauhkanmu dari ruang bawah tanah.
+Tapi gas sudah ditutup. Dan jauh di bawah rumah sakit\nsebuah pintu perlahan terbuka.
+BERSAMBUNG\nBAGIAN 2: RUANG BAWAH TANAH
+Tangan dingin merapikan selimutmu.
+«Tidurlah, ketiga belas. Di bawah sana mereka tak akan mendapatkanmu».
+JANGAN MENOLEH
+AKU MELIHATMU
+MENOLEHLAH
+KAMU TAK AKAN KELUAR
+KEMBALI KE RANJANG
+DIA DEKAT
+KENAPA KAMU DI SINI?
+DIA MENDENGAR
+MATIKAN LAMPU
+DIA TIDAK TIDUR
+DI MANA WAJAHKU?
+LIHAT MEREKA
+TINGGALLAH BERSAMA KAMI
+PELABUHAN SUNYI
+]==]

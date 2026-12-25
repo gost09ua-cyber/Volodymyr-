@@ -69,11 +69,15 @@ local function buildMatch()
 	staminaFill = bar(status, 0.74, C(70, 110, 130), "СИЛИ")
 
 	if UserInputService.KeyboardEnabled then
-		text({ Name = "Keys", Text = "F — ліхтарик   SHIFT — біг   C — присісти   E — взаємодія   M — мапа", Size = UDim2.fromScale(0.3, 0.025), Position = UDim2.fromScale(0.69, 0.95), TextColor3 = DIM, TextXAlignment = Enum.TextXAlignment.Right }, matchFrame)
+		text({ Name = "Keys", Text = "F — ліхтарик   SHIFT — біг   C — присісти   E — взяти   M — мапа", Size = UDim2.fromScale(0.3, 0.025), Position = UDim2.fromScale(0.69, 0.95), TextColor3 = DIM, TextXAlignment = Enum.TextXAlignment.Right }, matchFrame)
 	end
 	spectate = text({ Name = "Spectate", Size = UDim2.fromScale(0.5, 0.05), Position = UDim2.fromScale(0.25, 0.8), Visible = false }, matchFrame)
 end
 
+function Hud.lobbyFrame()
+	return lobbyFrame
+end
+Hud.button = button
 function Hud.matchFrame()
 	return matchFrame
 end
@@ -95,12 +99,12 @@ local diffButtons = {}
 local function buildLobby()
 	lobbyFrame = make("Frame", { Name = "Lobby", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, gui)
 	lobbyTitle = text({ Text = Config.Title, Size = UDim2.fromScale(0.4, 0.11), Position = UDim2.fromScale(0.3, 0.07), TextColor3 = RED }, lobbyFrame)
-	lobbyHint = text({ Text = "Стань на червоний майданчик біля лікарні. Команда: 1–6 гравців   ·   " .. Story.Part, Size = UDim2.fromScale(0.5, 0.036), Position = UDim2.fromScale(0.25, 0.18) }, lobbyFrame)
+	lobbyHint = text({ Text = "Стань на червоний майданчик біля лікарні. Команда: 1–6 гравців · " .. Story.Part, Size = UDim2.fromScale(0.5, 0.036), Position = UDim2.fromScale(0.25, 0.18) }, lobbyFrame)
 	local help = make("Frame", { Size = UDim2.fromScale(0.27, 0.36), Position = UDim2.fromScale(0.02, 0.32), BackgroundColor3 = C(12, 10, 10), BackgroundTransparency = 0.35, BorderSizePixel = 0 }, lobbyFrame)
 	make("UICorner", { CornerRadius = UDim.new(0.04, 0) }, help)
 	make("UISizeConstraint", { MaxSize = Vector2.new(420, 330) }, help)
 	text({
-		Text = "ЯК ВИЖИТИ\n• Шукай запобіжники, ключі та записки з кодом\n• Вона спершу придивляється: погаси світло і зникни\n• Біг чутно, а світло видно здалеку\n• Шафа рятує: зачекай, доки вона піде\n• Манекени рухаються, коли ти відвернувся\n• Увага: гучні звуки, спалахи та скрімери",
+		Text = "ЯК ВИЖИТИ\n• Обшукуй меблі: там запобіжники, ключі й записки з кодом\n• Вона спершу придивляється: погаси світло і зникни\n• Біг чутно, а світло видно здалеку\n• Шафа рятує: зачекай, доки вона піде\n• Манекени рухаються, коли ти відвернувся\n• Увага: гучні звуки, спалахи та скрімери",
 		Size = UDim2.fromScale(0.9, 0.9), Position = UDim2.fromScale(0.05, 0.05), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
 	}, help)
 	startButton = button({ Text = "ПОЧАТИ ЗАРАЗ", Size = UDim2.fromScale(0.24, 0.09), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.9), BackgroundColor3 = C(120, 20, 16), Visible = false }, lobbyFrame, function()
@@ -191,7 +195,7 @@ local function buildSafe()
 		end
 	end)
 	Net.onClient("OpenSafe", function(digits)
-		known.Text = if string.find(digits, "_", 1, true) then `Знайдено: {digits}   Решта цифр у записках` else `Код: {digits}`
+		known.Text = if string.find(digits, "_", 1, true) then `Код: {digits}   Решта цифр у записках` else `Код: {digits}`
 		entry = ""
 		show()
 		safeFrame.Visible = true
@@ -250,7 +254,7 @@ end
 function Hud.setSpectate(name)
 	spectate.Visible = name ~= nil
 	if name then
-		spectate.Text = `Спостерігаєш за: {name}   (клік — наступний)`
+		spectate.Text = `Спостерігаєш за: {name}`
 	end
 end
 
@@ -261,7 +265,7 @@ function Hud.showEnding(won, names, seconds)
 	ending.Title.Text = if won then "ВИ ВТЕКЛИ" else "ВОНА ЗАБРАЛА ВСІХ"
 	ending.Title.TextColor3 = if won then C(190, 215, 240) else RED
 	local time = string.format("%d:%02d", seconds // 60, seconds % 60)
-	ending.Info.Text = if won then `Вижили: {table.concat(names, ", ")}\nЧас: {time}` else `Ви протримались {time}\nСпробуйте ще раз...`
+	ending.Info.Text = if won then `Вижили: {table.concat(names, ", ")}\nЧас: {time}` else `Час: {time}\nСпробуйте ще раз...`
 end
 
 local function refreshPlayer()

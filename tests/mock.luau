@@ -91,7 +91,7 @@ end
 
 -- ===== Instance =====
 local SIGNALS = {}
-for _, n in { "Triggered", "Died", "CharacterAdded", "PlayerAdded", "PlayerRemoving", "Heartbeat", "RenderStepped", "OnServerEvent", "OnClientEvent", "InputBegan", "InputEnded", "Activated", "AttributeChanged", "PromptGamePassPurchaseFinished" } do
+for _, n in { "Triggered", "Died", "CharacterAdded", "PlayerAdded", "PlayerRemoving", "Heartbeat", "RenderStepped", "OnServerEvent", "OnClientEvent", "InputBegan", "InputEnded", "Activated", "AttributeChanged", "PromptGamePassPurchaseFinished", "DescendantAdded" } do
 	SIGNALS[n] = true
 end
 local DEFAULTS = {
@@ -467,6 +467,7 @@ end
 
 function Mock.setup()
 	buildTree("src/shared", "Shared", service("ReplicatedStorage"), "Folder")
+	buildTree("src/lang", "Languages", service("ReplicatedStorage"), "Folder")
 	Mock.serverTree = buildTree("src/server", "Server", service("ServerScriptService"), "Script")
 	Mock.clientTree = buildTree("src/client", "Client", service("StarterPlayer"), "LocalScript")
 end

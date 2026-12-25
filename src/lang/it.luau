@@ -1,0 +1,209 @@
+return [==[
+REPARTO 13
+BATTERIA
+ENERGIA
+torcia
+corri
+accovacciati
+usa
+mappa
+Sali su una pedana rossa vicino all'ospedale. Squadra: 1–6 giocatori
+COME SOPRAVVIVERE
+Fruga nei mobili: ci sono fusibili, chiavi e biglietti col codice
+Prima osserva: spegni la luce e sparisci
+Correre fa rumore e la luce si vede da lontano
+L'armadio ti salva: aspetta che se ne vada
+I manichini si muovono quando non li guardi
+Attenzione: suoni forti, lampi e spaventi
+INIZIA ORA
+Torcia dorata (facoltativa)
+LUCE
+CORRI
+PIANO
+Codice: {1}
+Le altre cifre sono nei biglietti
+Stai guardando: {1}
+SIETE FUGGITI
+LI HA PRESI TUTTI
+Sopravvissuti: {1}
+Tempo: {1}
+Riprovate...
+MORTO
+PAURA: MAX
+PAURA: LIEVE
+TI SEI SVEGLIATO. VITE: {1}
+SEI RIMASTO QUI PER SEMPRE
+trova l'uscita
+SUGGERIMENTO: {1}
+Ti insegue! Nasconditi in un armadio: lì non può prenderti
+Ti sta osservando. Spegni la luce e vai dietro un muro
+È vicina. Accovacciati e spegni la torcia
+Accendi la torcia
+Trova la mappa: brilla di blu
+La mappa mostra dove andare. Puoi ingrandirla
+Le cose sono nascoste nei mobili. Avvicinati e tieni premuto
+Batteria scarica. Cerca le pile verdi
+La corsa si sente da lontano. Cammina
+avanti
+chiudi
+Ha notato qualcosa...
+SCAPPA
+SI ENTRA...
+{1} GIOCATORI
+INIZIO: {1}
+{1} non c'è più...
+Prendi
+Fruga
+Vuoto
+Fusibile
+Biglietto
+Targhetta del paziente
+Mappa
+Cassetta
+Kit medico
+Pila
+Chiave rossa
+Chiave blu
+{1} ha trovato: {2}
+Sei illeso. Tienilo per dopo o per un amico
++1 vita
+La torcia è già carica
+CAPITOLO {1}
+{1} è tornato!
+La valvola {1} si può girare: {2}
+Inserisci i fusibili
+Generatore
+Il generatore si avvia. Restate vicini! Lo sente anche lei...
+Apri
+Chiuso. Serve: {1}
+Aperto
+Togli il chiavistello
+Il chiavistello è dall'altra parte
+Chiudi il gas
+Valvola
+Gas chiuso: {1}
+Il gas è sparito. Qui c'è una chiave blu
+Appendi le targhette
+Targhette mancanti: {1}
+Inserisci il codice
+Cassaforte
+Uscita
+elettricità
+gas chiuso
+passe-partout della cassaforte
+Il cancello si apre tra {1} s. SCAPPATE DA LEI!
+IL CANCELLO È APERTO! CORRI!
+Codice errato! Ha sentito l'allarme...
+Cassaforte aperta! Avete il passe-partout
+Trova la mappa: è in una stanza vicina
+IL GENERATORE SI SPEGNE! Tornate lì
+Restate vicino al generatore: {1} s
+Fusibili nel generatore: {1}
+Apri la porta rossa
+Trova la chiave rossa
+Chiudi il gas: {1}
+La pressione cala: {1} s
+Apri la porta blu
+Trova la chiave blu
+Targhette sulla bacheca, Reparto 13: {1}
+Apri la cassaforte: {1}
+Codice della cassaforte (biglietti): {1}
+SOPRAVVIVI finché il cancello si apre
+Apri l'uscita principale
+Nasconditi
+Armadio
+Qualcuno è già nascosto qui
+Esci
+Batteria finita! Cercane un'altra
+Non sei più solo qui...
+{1} È FUGGITO!
+Su questo server si sta già giocando. Aspetta un po'
+Avvio non riuscito, riprova
+FACILE
+PAUROSO
+INCUBO
+5 vite. È lenta e distratta, la mappa la mostra se è vicina
+3 vite. Puoi fuggire, nasconderti e ingannarla
+2 vite. È veloce e la mappa non aiuta
+Accettazione
+Lavanderia
+Cappella
+Reparto {1}
+Cucina
+Sala generatore
+Magazzino
+Nido
+Sala operatoria
+Laboratorio
+Docce
+Radiologia
+Archivio
+Obitorio
+Deposito manichini
+Ufficio del direttore
+Locale caldaie
+Corridoio {1}
+Cifra n. {1}: {2}
+Biglietto n. {1}. Cifra: {2}
+Targhette
+Gas
+PARTE 1: TURNO DI NOTTE
+1998. Ospedale «Porto Quieto».
+In una notte sparirono tutti i pazienti del Reparto 13.\nEra di turno l'infermiera Vira. Non fu mai ritrovata.
+Ieri hai ricevuto una lettera senza firma.\nDentro, una vecchia foto dell'ospedale e tre parole:
+«TORNA A PRENDERCI»
+Le porte si sono chiuse alle tue spalle.\nAccendi la luce. Scopri la verità. Esci di qui.
+Diario di Vira, 3 ottobre
+Il dottor Kryvenko dice che il gas li aiuta solo a dormire. Ma il Reparto 13 dorme da tre giorni. E tutti fanno lo stesso sogno: scale che scendono.
+Registro della sala operatoria
+Esperimento «Silenzio». Nel sonno i pazienti parlano con una voce dal seminterrato. Finché c'è gas, la voce tace. NON CHIUDERE LE VALVOLE. MAI.
+Ultima lettera di Vira
+Non dormo più. Quando qualcuno si alza, lo rimetto a letto. Non per cattiveria. Qualcuno deve vegliare perché non scendano.
+Scritta sotto un letto del Reparto 13
+Eravamo tredici. Dodici si addormentarono. Uno uscì. Lei cerca ancora il tredicesimo.
+Cassetta {1}. Dottor Kryvenko
+Prima registrazione. Stanotte hanno parlato ancora. Tutti insieme. Con una sola voce. Mi ha chiamato per nome.
+Settima registrazione. Vira ha respirato il gas e non mi riconosce più. Nota solo la luce e i passi. Al buio e in silenzio puoi passarle accanto.
+Ultima registrazione. Ho chiuso il seminterrato. Se un giorno il gas verrà spento, si sveglierà. Perdonami, Vira. Veglia su di loro.
+Cassette: {1}
+ALTOPARLANTE
+Avvio del generatore. Il personale resti al suo posto.
+PASSI NEL BUIO
+Il turno di notte è iniziato...
+Attenzione. I pazienti tornino a letto.
+VOCE DI DONNA
+Non toccare le valvole... ti prego...
+VOCE DAL BASSO
+Grazie.
+VIRA
+Tredicesimo... Sei tu?
+DODICI VOCI
+Siamo di nuovo dodici. Manchi solo tu.
+CARTELLA DEL DIRETTORE
+Elenco del Reparto 13. L'ultimo nome è il tuo.
+NON FARLO USCIRE!
+OSCURITÀ
+LA PORTA ROSSA
+DODICI TARGHETTE
+L'alba. Per la prima volta dopo anni l'ospedale tace.
+Nella cartella del direttore c'è l'elenco del Reparto 13.\nDodici nomi cancellati. Il tredicesimo: {name}.
+Vira non ti dava la caccia.\nTi teneva lontano dal seminterrato.
+Ma il gas è chiuso. E nel profondo, sotto l'ospedale,\nuna porta si apre lentamente.
+CONTINUA\nPARTE 2: IL SEMINTERRATO
+Una mano fredda ti rimbocca la coperta.
+«Dormi, tredicesimo. Laggiù non ti avranno».
+NON VOLTARTI
+TI VEDO
+VOLTATI
+NON USCIRAI
+TORNA A LETTO
+È VICINA
+PERCHÉ SEI QUI?
+LEI SENTE
+SPEGNI LA LUCE
+LEI NON DORME
+DOV'È IL MIO VOLTO?
+GUARDALI
+RESTA CON NOI
+PORTO QUIETO
+]==]
