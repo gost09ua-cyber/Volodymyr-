@@ -49,13 +49,15 @@ local function layout()
 	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 	if big then
 		frame.AnchorPoint = Vector2.new(0.5, 0.5)
-		frame.Position = UDim2.fromScale(0.5, 0.45)
-		frame.Size = UDim2.fromScale(0.98, 0.72)
+		frame.Position = UDim2.fromScale(0.5, 0.42)
+		frame.Size = UDim2.fromScale(0.98, 0.62)
+		place.Size = UDim2.fromScale(1, 0.06)
 	else
 		frame.AnchorPoint = Vector2.new(1, 0)
 		-- на телефоні праворуч живуть кнопки, тому мапа трохи лівіше
 		frame.Position = if touch then UDim2.fromScale(0.86, 0.02) else UDim2.fromScale(0.985, 0.15)
 		frame.Size = UDim2.fromScale(0.42, 0.27)
+		place.Size = UDim2.fromScale(1, 0.12)
 	end
 end
 function Map.toggle()

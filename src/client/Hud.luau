@@ -280,7 +280,8 @@ local function refreshPlayer()
 	local level = player:GetAttribute("PadDiff") or Config.DefaultDifficulty
 	diffInfo.Text = Config.Difficulty[level].Info
 	for i, b in diffButtons do
-		b.BackgroundColor3 = if i == level then C(130, 24, 18) else C(26, 22, 22)
+		b.BackgroundColor3 = if i == level then C(226, 214, 186) else C(26, 22, 22)
+		b.TextColor3 = if i == level then C(110, 10, 8) else PAPER
 	end
 	lobbyTitle.Visible, lobbyHint.Visible = not onPad, not onPad -- не закриваємо табло над воротами
 	if touchFrame then
