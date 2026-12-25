@@ -445,12 +445,12 @@ function Props.safe(parent, b)
 	end
 	Props.light(pad, C(90, 240, 150), 14, 1.4)
 	local sign = part(m, "Sign", Vector3.new(3.4, 1.1, 0.12), at(b, 0, 5.8, 0.4), C(18, 20, 20), M.Metal)
-	local _, gui = Props.text(sign, Enum.NormalId.Back, "СЕЙФ", C(110, 250, 160))
+	local _, gui = Props.text(sign, Enum.NormalId.Front, "СЕЙФ", C(110, 250, 160))
 	gui.LightInfluence = 0 -- напис світиться й без електрики
 	local function open()
 		pad.Color = C(30, 60, 44)
 		ring.Transparency = 0
-		local turn = hinge * CFrame.Angles(0, math.rad(-110), 0) * hinge:Inverse()
+		local turn = hinge * CFrame.Angles(0, math.rad(110), 0) * hinge:Inverse()
 		for _, d in door do
 			d.CanCollide = false
 			d.CFrame = turn * d.CFrame
