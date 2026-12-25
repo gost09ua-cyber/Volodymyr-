@@ -21,7 +21,7 @@ local FONT, BOLD = Enum.Font.Oswald, Enum.Font.Oswald
 local gui, objectives, message, lives, batteryFill, staminaFill, center, matchFrame, lobbyFrame, startButton, safeFrame, ending, spectate, touchFrame
 local msgToken = 0
 -- телефон: дрібний екран, тому кнопки й текст більші
-local PHONE = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+local PHONE = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 Hud.phone = PHONE
 
 local function text(props, parent)
@@ -71,7 +71,7 @@ local function buildMatch()
 	batteryFill = bar(status, 0.48, C(150, 140, 70), "БАТАРЕЙКА")
 	staminaFill = bar(status, 0.74, C(70, 110, 130), "СИЛИ")
 
-	if UserInputService.KeyboardEnabled then
+	if not PHONE then
 		text({ Name = "Keys", Text = "F — ліхтарик   SHIFT — біг   CTRL — присісти   E — взяти   M — мапа", Size = UDim2.fromScale(0.36, 0.03), Position = UDim2.fromScale(0.63, 0.95), TextColor3 = DIM, TextXAlignment = Enum.TextXAlignment.Right }, matchFrame)
 	end
 	spectate = text({ Name = "Spectate", Size = UDim2.fromScale(0.5, 0.05), Position = UDim2.fromScale(0.25, 0.8), Visible = false }, matchFrame)
@@ -87,7 +87,7 @@ end
 
 -- actions: { light, sprint(on), crouch }
 function Hud.touchButtons(actions)
-	touchFrame = make("Frame", { Name = "Touch", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = UserInputService.TouchEnabled }, matchFrame)
+	touchFrame = make("Frame", { Name = "Touch", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = PHONE }, matchFrame)
 	local function round(label, x, y, fn)
 		local b = button({ Text = label, Size = UDim2.fromScale(0.15, 0.15), SizeConstraint = Enum.SizeConstraint.RelativeYY, Position = UDim2.fromScale(x, y), AnchorPoint = Vector2.new(0.5, 0.5) }, touchFrame, fn)
 		return b
@@ -298,7 +298,7 @@ local function refreshPlayer()
 	end
 	lobbyHint.Visible = not onPad -- не закриваємо табло над воротами
 	if touchFrame then
-		touchFrame.Visible = UserInputService.TouchEnabled and player:GetAttribute("Alive") == true
+		touchFrame.Visible = PHONE and player:GetAttribute("Alive") == true
 	end
 end
 
@@ -310,6 +310,8 @@ function Hud.init()
 	message = text({ Name = "Message", Text = "", Size = UDim2.fromScale(0.6, 0.045), Position = UDim2.fromScale(0.2, 0.7) }, gui)
 	center = text({ Name = "Center", Text = "", Size = UDim2.fromScale(0.8, 0.2), Position = UDim2.fromScale(0.1, 0.36), TextTransparency = 1, TextStrokeTransparency = 1 }, gui)
 	ending = make("Frame", { Name = "Ending", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C(0, 0, 0), BorderSizePixel = 0, Visible = false, ZIndex = 8 }, gui)
+	-- чорне тло ширше за екран: на телефоні закриває й смуги біля вирізу
+	make("Frame", { Name = "Back", Size = UDim2.fromScale(1.6, 1.6), Position = UDim2.fromScale(-0.3, -0.3), BackgroundColor3 = C(0, 0, 0), BorderSizePixel = 0, ZIndex = 0 }, ending)
 	text({ Name = "Title", Size = UDim2.fromScale(0.8, 0.2), Position = UDim2.fromScale(0.1, 0.27) }, ending)
 	text({ Name = "Info", Size = UDim2.fromScale(0.6, 0.13), Position = UDim2.fromScale(0.2, 0.5) }, ending)
 

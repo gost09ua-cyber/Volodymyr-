@@ -57,7 +57,6 @@ local function dot(size, color, z)
 end
 
 local function layout()
-	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 	if big then
 		frame.AnchorPoint = Vector2.new(0.5, 0.5)
 		frame.Position = UDim2.fromScale(0.5, 0.42)
@@ -67,7 +66,7 @@ local function layout()
 	else
 		frame.AnchorPoint = Vector2.new(1, 0)
 		-- на телефоні праворуч живуть кнопки, тому мапа трохи лівіше
-		frame.Position = if touch then UDim2.fromScale(0.86, 0.02) else UDim2.fromScale(0.985, 0.15)
+		frame.Position = if Hud.phone then UDim2.fromScale(0.86, 0.02) else UDim2.fromScale(0.985, 0.15)
 		frame.Size = UDim2.fromScale(0.36, 0.21)
 		ratio.AspectRatio = W / H
 		place.Size = UDim2.fromScale(1, 0.12)
@@ -249,7 +248,7 @@ function Map.init()
 		you.Rotation = math.deg(math.atan2(cam.LookVector.X, -cam.LookVector.Z))
 		local cx, cy = Nav.toCell(pos)
 		local room = Nav.roomAt(cx, cy)
-		place.Text = if room then `{room.id} · {floor} поверх` .. (if UserInputService.KeyboardEnabled then "   [M]" else "") else ""
+		place.Text = if room then `{room.id} · {floor} поверх` .. (if not Hud.phone then "   [M]" else "") else ""
 
 		local seen = {}
 		for _, p in Players:GetPlayers() do

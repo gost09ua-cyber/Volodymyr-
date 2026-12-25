@@ -641,6 +641,8 @@ function Match:startChapter(n)
 		for i = 1, self.plan.Tags - self.plan.Tags // 3 do
 			self:hideTag(if i <= old then 1 else 3)
 		end
+	elseif n == 5 then
+		self:openDoor("Bolt") -- короткий шлях із палати 13 назад до сходів і виходу
 	end
 	if n > 1 then
 		self:broadcast("Msg", `РОЗДІЛ {n} · {Story.Chapters[n]}`, "good")

@@ -151,7 +151,7 @@ local WHAT = {
 }
 
 local function watchHints()
-	local keyboard = UserInputService.KeyboardEnabled
+	local keyboard = not Hud.phone
 	local since, count, nextAt = os.clock(), -1, 0
 	local wasPlaying = false
 	while true do
@@ -205,12 +205,12 @@ local function watchHints()
 end
 
 function Story.init()
-	local gui = make("ScreenGui", { Name = "Story", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 30 }, player:WaitForChild("PlayerGui"))
+	local gui = make("ScreenGui", { Name = "Story", IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 30 }, player:WaitForChild("PlayerGui"))
 	black = make("TextButton", { Name = "Black", Text = "", AutoButtonColor = false, Modal = false, Size = UDim2.fromScale(1, 1), BackgroundColor3 = C(0, 0, 0), BorderSizePixel = 0, Visible = false }, gui)
 	line = label({ Name = "Line", Text = "", Size = UDim2.fromScale(0.7, 0.2), Position = UDim2.fromScale(0.15, 0.38), ZIndex = 2 }, black)
 	make("UITextSizeConstraint", { MaxTextSize = 44 }, line)
 	skipText = label({ Name = "Skip", Text = "SPACE — далі", TextColor3 = C(110, 104, 96), Size = UDim2.fromScale(0.3, 0.03), Position = UDim2.fromScale(0.35, 0.92), ZIndex = 2 }, black)
-	if not UserInputService.KeyboardEnabled then
+	if Hud.phone then
 		skipText.Text = "далі"
 	end
 	UserInputService.InputBegan:Connect(function(input)
@@ -230,7 +230,7 @@ function Story.init()
 	local body = label({ Name = "Body", TextColor3 = ink, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromScale(0.9, 0.58), Position = UDim2.fromScale(0.05, 0.19), ZIndex = 6 }, page)
 	make("UITextSizeConstraint", { MaxTextSize = 32 }, body)
 	label({ Name = "Footer", TextColor3 = C(140, 12, 10), Size = UDim2.fromScale(0.9, 0.12), Position = UDim2.fromScale(0.05, 0.78), ZIndex = 6 }, page)
-	label({ Name = "Close", Text = if UserInputService.KeyboardEnabled then "Q — сховати" else "сховати", TextColor3 = C(110, 96, 76), Size = UDim2.fromScale(0.9, 0.06), Position = UDim2.fromScale(0.05, 0.92), ZIndex = 6 }, page)
+	label({ Name = "Close", Text = if not Hud.phone then "Q — сховати" else "сховати", TextColor3 = C(110, 96, 76), Size = UDim2.fromScale(0.9, 0.06), Position = UDim2.fromScale(0.05, 0.92), ZIndex = 6 }, page)
 	page.Activated:Connect(function()
 		page.Visible = false
 	end)

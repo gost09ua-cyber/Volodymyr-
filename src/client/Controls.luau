@@ -76,6 +76,13 @@ local function updateCameraMode()
 	if not alive then
 		crouched, sprinting = false, false
 	end
+	-- у лікарні не стрибають: на телефоні прибираємо зайву кнопку
+	local touch = player:FindFirstChild("PlayerGui") and player.PlayerGui:FindFirstChild("TouchGui")
+	local jump = touch and touch:FindFirstChild("JumpButton", true)
+	if jump then
+		jump.ImageTransparency = if player:GetAttribute("InMatch") then 1 else 0
+		jump.Active = not player:GetAttribute("InMatch")
+	end
 	if wasFirstPerson and not alive then
 		-- камера сама не від'їжджає після виду від першої особи: відсуваємо її
 		player.CameraMinZoomDistance = 11

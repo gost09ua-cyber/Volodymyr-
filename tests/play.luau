@@ -350,9 +350,7 @@ if match.running then
 	end
 	if match.running then
 		assert(match.team.exit, "сейф не відкрився")
-		use(match.map.doors.Bolt.lock, promptOf(match.map.doors.Bolt.lock), function()
-			return match.doors.Bolt
-		end, Nav.toWorld(25, 26))
+		assert(match.doors.Bolt, "короткий шлях не відчинився в останньому розділі")
 		use(match.map.doors.Exit.lock, promptOf(match.map.doors.Exit.lock), function()
 			return match.exitOpening
 		end)

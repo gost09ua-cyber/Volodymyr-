@@ -24,10 +24,10 @@ local make = Fx.make
 
 local gui, black, edges
 function Fx.init()
-	gui = make("ScreenGui", { Name = "Fx", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 20 }, Players.LocalPlayer:WaitForChild("PlayerGui"))
+	gui = make("ScreenGui", { Name = "Fx", IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 20 }, Players.LocalPlayer:WaitForChild("PlayerGui"))
 	black = make("Frame", { Name = "Black", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 5 }, gui)
 	-- червоні/темні краї малюємо ПІД інтерфейсом, щоб не затемнювали текст
-	local under = make("ScreenGui", { Name = "FxEdges", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 5 }, Players.LocalPlayer:WaitForChild("PlayerGui"))
+	local under = make("ScreenGui", { Name = "FxEdges", IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 5 }, Players.LocalPlayer:WaitForChild("PlayerGui"))
 	edges = {}
 	for _, e in {
 		{ UDim2.fromScale(1, 0.35), UDim2.fromScale(0, 0), 90 },
