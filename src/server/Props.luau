@@ -1,0 +1,381 @@
+--!nonstrict
+-- Меблі та предмети з простих деталей. Локальна система: z = відстань від стіни в кімнату.
+local Props = {}
+
+local M = Enum.Material
+local C = Color3.fromRGB
+local RUST, METAL, DARK, WOOD, SHEET = C(92, 60, 42), C(96, 102, 104), C(28, 28, 30), C(70, 50, 34), C(150, 146, 130)
+
+function Props.part(parent, name, size, cf, color, material, extra)
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Size = size
+	p.CFrame = cf
+	p.Color = color
+	p.Material = material or M.SmoothPlastic
+	if extra then
+		for k, v in extra do
+			p[k] = v
+		end
+	end
+	p.Parent = parent
+	return p
+end
+local part = Props.part
+
+local function at(base, x, y, z)
+	return base * CFrame.new(x, y, -z)
+end
+
+function Props.text(p, face, str, color, font, transparency)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = face
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 40
+	gui.LightInfluence = 1
+	gui.Parent = p
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = str
+	label.TextColor3 = color
+	label.TextTransparency = transparency or 0
+	label.Font = font or Enum.Font.Oswald
+	label.TextScaled = true
+	label.Parent = gui
+	return label, gui
+end
+
+function Props.light(parent, color, range, brightness, shadows)
+	local l = Instance.new("PointLight")
+	l.Color = color
+	l.Range = range
+	l.Brightness = brightness
+	l.Shadows = shadows or false
+	l.Parent = parent
+	return l
+end
+
+function Props.prompt(parent, action, object, hold)
+	local p = Instance.new("ProximityPrompt")
+	p.ActionText = action
+	p.ObjectText = object
+	p.HoldDuration = hold or 0
+	p.MaxActivationDistance = 9
+	p.RequiresLineOfSight = false
+	p.KeyboardKeyCode = Enum.KeyCode.E
+	p.Parent = parent
+	return p
+end
+
+local function model(parent, name)
+	local m = Instance.new("Model")
+	m.Name = name
+	m.Parent = parent
+	return m
+end
+
+-- ===== МЕБЛІ. Кожна функція повертає список місць, куди можна покласти предмет =====
+local F = {}
+Props.Furniture = F
+
+function F.bed(parent, b, rng)
+	local m = model(parent, "Bed")
+	for _, x in { -1.6, 1.6 } do
+		for _, z in { 0.4, 5 } do
+			part(m, "Leg", Vector3.new(0.25, 2, 0.25), at(b, x, 1, z), RUST, M.CorrodedMetal)
+		end
+	end
+	part(m, "Frame", Vector3.new(3.5, 0.3, 5.2), at(b, 0, 1.9, 2.8), RUST, M.CorrodedMetal)
+	part(m, "Mattress", Vector3.new(3.2, 0.5, 5), at(b, 0, 2.3, 2.8), SHEET, M.Fabric)
+	part(m, "Stain", Vector3.new(1.6, 0.04, 1.9), at(b, 0.3, 2.56, 3), C(60, 34, 26), M.Fabric)
+	part(m, "Pillow", Vector3.new(2, 0.4, 1), at(b, 0, 2.7, 0.9) * CFrame.Angles(0, 0.2, 0), C(165, 160, 145), M.Fabric)
+	part(m, "Head", Vector3.new(3.5, 2, 0.2), at(b, 0, 2.8, 0.25), RUST, M.CorrodedMetal)
+	return { at(b, -0.9, 2.6, 4) }
+end
+
+function F.desk(parent, b)
+	local m = model(parent, "Desk")
+	part(m, "Top", Vector3.new(4.6, 0.25, 2.4), at(b, 0, 3, 1.4), WOOD, M.WoodPlanks)
+	part(m, "SideL", Vector3.new(0.2, 2.9, 2.2), at(b, -2.1, 1.45, 1.4), WOOD, M.Wood)
+	part(m, "SideR", Vector3.new(1.3, 2.9, 2.2), at(b, 1.6, 1.45, 1.4), WOOD, M.Wood)
+	part(m, "Paper", Vector3.new(0.9, 0.03, 1.2), at(b, -1.2, 3.14, 1.4) * CFrame.Angles(0, 0.4, 0), C(170, 162, 140), M.SmoothPlastic)
+	return { at(b, 0.4, 3.13, 1.5) }
+end
+
+function F.cabinet(parent, b)
+	local m = model(parent, "Cabinet")
+	part(m, "Body", Vector3.new(2.6, 3.4, 1.8), at(b, 0, 1.7, 1), METAL, M.DiamondPlate)
+	for i = 0, 2 do
+		part(m, "Drawer", Vector3.new(2.3, 0.95, 0.1), at(b, 0, 0.6 + i * 1.08, 1.95), C(80, 86, 88), M.Metal)
+		part(m, "Handle", Vector3.new(0.7, 0.1, 0.15), at(b, 0, 0.75 + i * 1.08, 2.05), DARK, M.Metal)
+	end
+	return { at(b, 0, 3.4, 1) }
+end
+
+function F.shelf(parent, b)
+	local m = model(parent, "Shelf")
+	for _, x in { -2.4, 2.4 } do
+		part(m, "Side", Vector3.new(0.2, 8, 1.7), at(b, x, 4, 1), METAL, M.CorrodedMetal)
+	end
+	for i, y in { 0.6, 3, 5.4, 7.6 } do
+		part(m, "Board", Vector3.new(4.8, 0.2, 1.7), at(b, 0, y, 1), METAL, M.CorrodedMetal)
+		if i ~= 2 then
+			part(m, "Box", Vector3.new(1.4, 1, 1.2), at(b, -1.3 + (i % 3) * 0.9, y + 0.6, 1) * CFrame.Angles(0, i * 0.3, 0), C(94, 74, 50), M.Cardboard)
+		end
+	end
+	part(m, "Jar", Vector3.new(0.6, 0.9, 0.6), at(b, -1.6, 3.55, 1), C(90, 110, 80), M.Glass, { Transparency = 0.35 })
+	return { at(b, 0.8, 3.1, 1.1) }
+end
+
+function F.gurney(parent, b)
+	local m = model(parent, "Gurney")
+	part(m, "Top", Vector3.new(5.4, 0.3, 2.3), at(b, 0, 3, 1.5), METAL, M.Metal)
+	part(m, "Base", Vector3.new(4.4, 0.15, 1.6), at(b, 0, 0.9, 1.5), RUST, M.CorrodedMetal)
+	for _, x in { -2, 2 } do
+		part(m, "Leg", Vector3.new(0.2, 2.8, 0.2), at(b, x, 1.5, 1.5) * CFrame.Angles(0, 0, 0.12 * x), RUST, M.CorrodedMetal)
+	end
+	-- під простирадлом щось є
+	part(m, "Sheet", Vector3.new(4.4, 0.5, 1.9), at(b, -0.3, 3.4, 1.5), SHEET, M.Fabric)
+	part(m, "SheetHead", Vector3.new(1.1, 0.9, 1.1), at(b, -2, 3.6, 1.5), SHEET, M.Fabric)
+	return { at(b, 2.3, 3.15, 1.5) }
+end
+
+function F.sink(parent, b)
+	local m = model(parent, "Sink")
+	part(m, "Bowl", Vector3.new(2.6, 0.9, 1.9), at(b, 0, 3, 1), C(128, 130, 122), M.Marble)
+	part(m, "Leg", Vector3.new(0.7, 2.6, 0.7), at(b, 0, 1.3, 0.8), C(120, 122, 115), M.Marble)
+	part(m, "Mirror", Vector3.new(2.6, 3, 0.1), at(b, 0, 6, 0.1), C(70, 80, 84), M.Glass, { Reflectance = 0.25 })
+	part(m, "Tap", Vector3.new(0.2, 0.7, 0.6), at(b, 0, 3.7, 0.5), METAL, M.Metal)
+	return { at(b, 0.8, 3.45, 1.2) }
+end
+
+function F.bathtub(parent, b)
+	local m = model(parent, "Bathtub")
+	part(m, "Bottom", Vector3.new(5.2, 0.4, 2.6), at(b, 0, 0.5, 1.6), C(120, 122, 112), M.Marble)
+	part(m, "A", Vector3.new(5.2, 2, 0.3), at(b, 0, 1.5, 0.4), C(120, 122, 112), M.Marble)
+	part(m, "B", Vector3.new(5.2, 2, 0.3), at(b, 0, 1.5, 2.8), C(120, 122, 112), M.Marble)
+	part(m, "C1", Vector3.new(0.3, 2, 2.2), at(b, -2.45, 1.5, 1.6), C(120, 122, 112), M.Marble)
+	part(m, "D", Vector3.new(0.3, 2, 2.2), at(b, 2.45, 1.5, 1.6), C(120, 122, 112), M.Marble)
+	part(m, "Water", Vector3.new(4.6, 0.1, 2.1), at(b, 0, 1.9, 1.6), C(14, 16, 12), M.Glass, { Transparency = 0.1, Reflectance = 0.1 })
+	return {}
+end
+
+function F.crib(parent, b)
+	local m = model(parent, "Crib")
+	part(m, "Base", Vector3.new(3.6, 0.3, 2.2), at(b, 0, 1.6, 1.5), WOOD, M.Wood)
+	for i = 0, 6 do
+		for _, z in { 0.5, 2.5 } do
+			part(m, "Bar", Vector3.new(0.15, 2.6, 0.15), at(b, -1.65 + i * 0.55, 1.9, z), C(120, 108, 92), M.Wood)
+		end
+	end
+	part(m, "Rail1", Vector3.new(3.6, 0.2, 0.25), at(b, 0, 3.2, 0.5), C(120, 108, 92), M.Wood)
+	part(m, "Rail2", Vector3.new(3.6, 0.2, 0.25), at(b, 0, 3.2, 2.5), C(120, 108, 92), M.Wood)
+	-- лялька
+	part(m, "DollBody", Vector3.new(0.6, 0.8, 0.4), at(b, 0.6, 2.2, 1.3), C(96, 40, 44), M.Fabric)
+	part(m, "DollHead", Vector3.new(0.6, 0.6, 0.6), at(b, 0.6, 2.9, 1.3), C(196, 178, 160), M.SmoothPlastic, { Shape = Enum.PartType.Ball })
+	for _, x in { -0.13, 0.13 } do
+		part(m, "Eye", Vector3.new(0.13, 0.13, 0.08), at(b, 0.6 + x, 2.95, 1.58), DARK, M.SmoothPlastic)
+	end
+	return { at(b, -1, 1.75, 1.5) }
+end
+
+function F.pew(parent, b)
+	local m = model(parent, "Pew")
+	part(m, "Seat", Vector3.new(5, 0.3, 1.6), at(b, 0, 1.7, 1.5), WOOD, M.Wood)
+	part(m, "Back", Vector3.new(5, 2.6, 0.25), at(b, 0, 3, 0.6) * CFrame.Angles(0.12, 0, 0), WOOD, M.Wood)
+	for _, x in { -2.2, 2.2 } do
+		part(m, "Leg", Vector3.new(0.3, 1.7, 1.5), at(b, x, 0.85, 1.4), WOOD, M.Wood)
+	end
+	return { at(b, 1, 1.85, 1.5) }
+end
+
+function F.altar(parent, b)
+	local m = model(parent, "Altar")
+	part(m, "Stone", Vector3.new(4.6, 3, 2), at(b, 0, 1.5, 1.3), C(74, 72, 70), M.Slate)
+	for _, x in { -1.8, -1.3, 1.8 } do
+		part(m, "Candle", Vector3.new(0.3, 0.8, 0.3), at(b, x, 3.4, 1), C(190, 180, 150), M.SmoothPlastic)
+	end
+	local flame = part(m, "Flame", Vector3.new(0.16, 0.3, 0.16), at(b, 1.8, 3.95, 1), C(255, 150, 60), M.Neon)
+	Props.light(flame, C(255, 130, 50), 11, 0.7)
+	return { at(b, 0, 3, 1.4) }
+end
+
+function F.wheelchair(parent, b)
+	local m = model(parent, "Wheelchair")
+	local w = at(b, 0, 0, 2) * CFrame.Angles(0, 0.5, 0)
+	part(m, "Seat", Vector3.new(1.8, 0.2, 1.8), w * CFrame.new(0, 2, 0), DARK, M.Fabric)
+	part(m, "Back", Vector3.new(1.8, 2.2, 0.2), w * CFrame.new(0, 3.1, 0.9), DARK, M.Fabric)
+	for _, x in { -1.1, 1.1 } do
+		part(m, "Wheel", Vector3.new(0.2, 2.6, 2.6), w * CFrame.new(x, 1.3, 0.4), METAL, M.CorrodedMetal, { Shape = Enum.PartType.Cylinder })
+	end
+	return {}
+end
+
+function F.tank(parent, b)
+	local m = model(parent, "Boiler")
+	part(m, "Tank", Vector3.new(6, 3.4, 3.4), at(b, 0, 3, 1.9) * CFrame.Angles(0, 0, math.pi / 2), RUST, M.CorrodedMetal, { Shape = Enum.PartType.Cylinder })
+	part(m, "Pipe", Vector3.new(7, 0.7, 0.7), at(b, 0, 9.5, 1.5) * CFrame.Angles(0, 0, math.pi / 2), RUST, M.CorrodedMetal, { Shape = Enum.PartType.Cylinder })
+	part(m, "Hatch", Vector3.new(1.4, 1.4, 0.3), at(b, 0, 2.2, 3.6), DARK, M.Metal)
+	local glow = part(m, "Glow", Vector3.new(0.9, 0.2, 0.1), at(b, 0, 2.2, 3.78), C(255, 80, 20), M.Neon)
+	Props.light(glow, C(255, 80, 20), 9, 0.8)
+	return {}
+end
+
+function F.mannequin(parent, b)
+	Props.mannequin(parent, at(b, 0, 0, 1.8), false)
+	return {}
+end
+
+function F.crate(parent, b)
+	local m = model(parent, "Crate")
+	part(m, "Big", Vector3.new(2.8, 2.8, 2.6), at(b, -0.6, 1.4, 1.6), WOOD, M.WoodPlanks)
+	part(m, "Small", Vector3.new(1.6, 1.6, 1.6), at(b, 1.8, 0.8, 1.3) * CFrame.Angles(0, 0.4, 0), WOOD, M.WoodPlanks)
+	return { at(b, -0.6, 2.8, 1.7) }
+end
+
+-- Манекен. Якщо alive — один корінь, до якого все приварено (сервер рухає лише корінь).
+function Props.mannequin(parent, cf, alive)
+	local m = model(parent, "Mannequin")
+	local skin = C(176, 164, 148)
+	local root = part(m, "Root", Vector3.new(0.4, 0.4, 0.4), cf * CFrame.new(0, 0.2, 0), skin, M.SmoothPlastic, { Transparency = 1, CanCollide = false })
+	local function limb(name, size, off, color, shape)
+		local p = part(m, name, size, cf * off, color or skin, M.SmoothPlastic, { CanCollide = false })
+		if shape then
+			p.Shape = shape
+		end
+		if alive then
+			local w = Instance.new("WeldConstraint")
+			w.Part0, w.Part1 = root, p
+			w.Parent = p
+			p.Massless = true
+			p.Anchored = false
+		end
+		return p
+	end
+	limb("LegL", Vector3.new(0.7, 3, 0.8), CFrame.new(-0.5, 1.5, 0))
+	limb("LegR", Vector3.new(0.7, 3, 0.8), CFrame.new(0.5, 1.5, 0))
+	limb("Hips", Vector3.new(1.8, 0.8, 1), CFrame.new(0, 3.2, 0))
+	limb("Torso", Vector3.new(1.9, 2, 1), CFrame.new(0, 4.5, 0))
+	limb("Neck", Vector3.new(0.5, 0.5, 0.5), CFrame.new(0, 5.7, 0))
+	local head = limb("Head", Vector3.new(1.35, 1.35, 1.35), CFrame.new(0.05, 6.4, -0.1) * CFrame.Angles(0, 0, 0.18), nil, Enum.PartType.Ball)
+	if alive then
+		limb("ArmL", Vector3.new(0.5, 0.5, 2.8), CFrame.new(-1.2, 5, -1.3) * CFrame.Angles(0.1, 0.1, 0))
+		limb("ArmR", Vector3.new(0.5, 0.5, 2.8), CFrame.new(1.2, 4.7, -1.3) * CFrame.Angles(-0.1, -0.1, 0))
+		limb("Mouth", Vector3.new(0.7, 0.5, 0.2), CFrame.new(0.05, 6.1, -0.72), C(12, 4, 4))
+		for _, x in { -0.27, 0.3 } do
+			limb("Eye", Vector3.new(0.24, 0.24, 0.2), CFrame.new(x, 6.6, -0.68), C(10, 6, 6))
+		end
+	else
+		limb("ArmL", Vector3.new(0.5, 2.7, 0.5), CFrame.new(-1.25, 4.2, 0) * CFrame.Angles(0.2, 0, -0.08))
+		limb("ArmR", Vector3.new(0.5, 2.7, 0.5), CFrame.new(1.25, 4.2, -0.2) * CFrame.Angles(0.5, 0, 0.08))
+	end
+	m.PrimaryPart = root
+	return m, root, head
+end
+
+-- ===== ШАФА, де можна сховатися =====
+function Props.closet(parent, b)
+	local m = model(parent, "Closet")
+	local col = C(66, 74, 70)
+	part(m, "Back", Vector3.new(4, 8, 0.2), at(b, 0, 4, 0.2), col, M.Metal)
+	part(m, "L", Vector3.new(0.2, 8, 3.4), at(b, -1.95, 4, 1.8), col, M.Metal)
+	part(m, "R", Vector3.new(0.2, 8, 3.4), at(b, 1.95, 4, 1.8), col, M.Metal)
+	part(m, "Top", Vector3.new(4.1, 0.2, 3.5), at(b, 0, 8.05, 1.8), col, M.Metal)
+	-- дверцята зі щілинами на рівні очей
+	part(m, "DoorLow", Vector3.new(3.8, 3.7, 0.2), at(b, 0, 1.85, 3.5), col, M.Metal)
+	part(m, "DoorHigh", Vector3.new(3.8, 2.1, 0.2), at(b, 0, 6.95, 3.5), col, M.Metal)
+	for i = 0, 2 do
+		part(m, "Slat", Vector3.new(3.8, 0.24, 0.2), at(b, 0, 4.2 + i * 0.72, 3.5), col, M.Metal)
+	end
+	part(m, "DoorGap", Vector3.new(0.08, 8, 0.24), at(b, 0, 4, 3.5), DARK, M.Metal)
+	local handle = part(m, "Handle", Vector3.new(0.2, 0.9, 0.3), at(b, 0.5, 4.3, 3.7), C(130, 120, 90), M.Metal)
+	return {
+		model = m,
+		handle = handle,
+		inside = at(b, 0, 3, 1.8), -- дивиться з шафи в кімнату
+		outside = at(b, 0, 3, 5.4),
+	}
+end
+
+-- ===== ПРЕДМЕТИ =====
+function Props.fuse(parent, cf)
+	local m = model(parent, "Fuse")
+	local core = part(m, "Core", Vector3.new(1, 0.42, 0.42), cf * CFrame.new(0, 0.3, 0), C(255, 190, 90), M.Neon, { Shape = Enum.PartType.Cylinder, CanCollide = false })
+	for _, x in { -0.6, 0.6 } do
+		part(m, "Cap", Vector3.new(0.3, 0.55, 0.55), cf * CFrame.new(x, 0.3, 0), METAL, M.Metal, { Shape = Enum.PartType.Cylinder, CanCollide = false })
+	end
+	Props.light(core, C(255, 170, 70), 6, 0.7)
+	return m, core
+end
+
+function Props.key(parent, cf, color)
+	local m = model(parent, "Key")
+	local ring = part(m, "Ring", Vector3.new(0.18, 0.7, 0.7), cf * CFrame.new(-0.5, 0.12, 0) * CFrame.Angles(0, 0, math.pi / 2), color, M.Metal, { Shape = Enum.PartType.Cylinder, CanCollide = false })
+	part(m, "Stem", Vector3.new(1.1, 0.14, 0.16), cf * CFrame.new(0.3, 0.12, 0), color, M.Metal, { CanCollide = false })
+	part(m, "Bit", Vector3.new(0.14, 0.14, 0.4), cf * CFrame.new(0.7, 0.12, 0.2), color, M.Metal, { CanCollide = false })
+	Props.light(ring, color, 6, 0.9)
+	return m, ring
+end
+
+function Props.battery(parent, cf)
+	local m = model(parent, "Battery")
+	local body = part(m, "Body", Vector3.new(0.8, 0.4, 0.4), cf * CFrame.new(0, 0.2, 0), C(60, 150, 70), M.SmoothPlastic, { Shape = Enum.PartType.Cylinder, CanCollide = false })
+	part(m, "Tip", Vector3.new(0.12, 0.2, 0.2), cf * CFrame.new(0.45, 0.2, 0), METAL, M.Metal, { Shape = Enum.PartType.Cylinder, CanCollide = false })
+	Props.light(body, C(90, 220, 100), 4, 0.5)
+	return m, body
+end
+
+function Props.medkit(parent, cf)
+	local m = model(parent, "Medkit")
+	local box = part(m, "Box", Vector3.new(1.2, 0.5, 0.9), cf * CFrame.new(0, 0.25, 0), C(190, 186, 176), M.SmoothPlastic, { CanCollide = false })
+	part(m, "CrossA", Vector3.new(0.5, 0.05, 0.16), cf * CFrame.new(0, 0.52, 0), C(190, 24, 20), M.Neon, { CanCollide = false })
+	part(m, "CrossB", Vector3.new(0.16, 0.06, 0.5), cf * CFrame.new(0, 0.52, 0), C(190, 24, 20), M.Neon, { CanCollide = false })
+	Props.light(box, C(255, 90, 80), 5, 0.6)
+	return m, box
+end
+
+function Props.note(parent, cf, digit, order)
+	local m = model(parent, "Note")
+	local paper = part(m, "Paper", Vector3.new(1.1, 0.05, 1.4), cf * CFrame.new(0, 0.05, 0) * CFrame.Angles(0, 0.3, 0), C(214, 202, 168), M.SmoothPlastic, { CanCollide = false })
+	Props.text(paper, Enum.NormalId.Top, `№{order}: {digit}`, C(120, 16, 16))
+	Props.light(paper, C(220, 210, 170), 4, 0.5)
+	return m, paper
+end
+
+-- ===== ОБ'ЄКТИ ЗАВДАНЬ =====
+function Props.generator(parent, b)
+	local m = model(parent, "Generator")
+	part(m, "Body", Vector3.new(5, 3.4, 2.6), at(b, 0, 1.9, 1.6), C(84, 90, 62), M.CorrodedMetal)
+	part(m, "Pipe", Vector3.new(5.8, 0.6, 0.6), at(b, 0, 6.5, 0.8) * CFrame.Angles(0, 0, math.pi / 2), RUST, M.CorrodedMetal, { Shape = Enum.PartType.Cylinder })
+	local panel = part(m, "Panel", Vector3.new(3.2, 1.8, 0.2), at(b, -0.4, 2.4, 3), DARK, M.Metal)
+	local slots = {}
+	for i = 1, 3 do
+		slots[i] = part(m, "Slot", Vector3.new(0.5, 1.1, 0.15), at(b, -1.4 + (i - 1), 2.4, 3.12), C(50, 14, 10), M.SmoothPlastic)
+	end
+	return { model = m, panel = panel, slots = slots }
+end
+
+function Props.valve(parent, b)
+	local m = model(parent, "Valve")
+	part(m, "Pipe", Vector3.new(5.8, 0.8, 0.8), at(b, 0, 6.5, 0.6) * CFrame.Angles(0, 0, math.pi / 2), RUST, M.CorrodedMetal, { Shape = Enum.PartType.Cylinder })
+	part(m, "Joint", Vector3.new(1, 1, 1.2), at(b, 0, 4, 0.8), RUST, M.CorrodedMetal)
+	local wheel = part(m, "Wheel", Vector3.new(0.3, 2, 2), at(b, 0, 4, 1.6) * CFrame.Angles(0, math.pi / 2, 0), C(150, 26, 20), M.Metal, { Shape = Enum.PartType.Cylinder })
+	local lamp = part(m, "Indicator", Vector3.new(0.5, 0.5, 0.3), at(b, 0, 5.8, 1.1), C(255, 30, 20), M.Neon)
+	local l = Props.light(lamp, C(255, 30, 20), 8, 0.8)
+	return { model = m, wheel = wheel, lamp = lamp, light = l }
+end
+
+function Props.safe(parent, b)
+	local m = model(parent, "Safe")
+	part(m, "Body", Vector3.new(3.6, 3.8, 2.6), at(b, 0, 1.9, 1.5), C(52, 56, 58), M.DiamondPlate)
+	local door = part(m, "Door", Vector3.new(3, 3.2, 0.25), at(b, 0, 1.9, 2.9), C(70, 74, 76), M.Metal)
+	local pad = part(m, "Pad", Vector3.new(0.9, 1.1, 0.12), at(b, 0.7, 2.2, 3.05), C(30, 90, 60), M.Neon)
+	Props.light(pad, C(60, 200, 120), 5, 0.6)
+	return { model = m, door = door, pad = pad, spot = at(b, 0, 3.8, 1.5) }
+end
+
+return Props

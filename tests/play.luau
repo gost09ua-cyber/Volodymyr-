@@ -1,0 +1,326 @@
+--!nocheck
+-- Боти проходять гру від лобі до втечі. Запуск: lune run tests/play <зерно> <гравців> [passive|god]
+local process = require("@lune/process")
+local rbx = require("@lune/roblox")
+local Mock = require("./mock")
+local V3, CF = rbx.Vector3, Mock.CFrame
+
+local seed, count, passive = tonumber(process.args[1]) or 1, tonumber(process.args[2]) or 1, process.args[3] == "passive"
+local withClient = process.args[4] ~= "server" -- клієнт повільний, тому його можна вимкнути
+math.randomseed(seed)
+Mock.studio = true
+Mock.setup()
+local server = Mock.context(true)
+local contexts = { server }
+
+local ending
+local byKind = {}
+local seenMsgs, caught = {}, 0
+function Mock.clientLog(player, name, ...)
+	local a = { ... }
+	if name == "Ending" then
+		ending = { won = a[1], names = a[2], time = a[3] }
+	elseif name == "Caught" then
+		caught += 1
+		byKind[a[2]] = (byKind[a[2]] or 0) + 1
+	elseif name == "Msg" and player.Name == "Bot1" then
+		table.insert(seenMsgs, a[1])
+	end
+end
+
+Mock.task.spawn(function()
+	server.load(Mock.serverTree)
+end)
+local bots = {}
+for i = 1, count do
+	bots[i] = Mock.addPlayer("Bot" .. i)
+end
+Mock.localPlayer = bots[1]
+Mock.service("Players").LocalPlayer = bots[1]
+local client = Mock.context(false)
+client.client = true
+if withClient then
+	Mock.task.spawn(function()
+		client.load(Mock.clientTree)
+	end)
+	table.insert(contexts, client)
+end
+
+local ws = Mock.service("Workspace")
+local cam = ws.CurrentCamera
+local MatchMod = server.require(Mock.serverTree:FindFirstChild("Match"))
+local Nav = server.require(Mock.service("ReplicatedStorage").Shared.Nav)
+local MapData = server.require(Mock.service("ReplicatedStorage").Shared.MapData)
+
+local DT = if withClient then 1 / 30 else 1 / 15
+local function run(seconds, fn)
+	local stop = Mock.now + seconds
+	while Mock.now < stop do
+		if fn and fn() then
+			return true
+		end
+		Mock.tick(DT, contexts)
+		if #Mock.errors > 0 then
+			print("ПОМИЛКА:", Mock.errors[1])
+			process.exit(1)
+		end
+		local root = bots[1].Character and bots[1].Character:FindFirstChild("HumanoidRootPart")
+		if root and cam.CameraType ~= rbx.Enum.CameraType.Scriptable then
+			cam.CFrame = root.CFrame * CF.new(0, 2, 0)
+		end
+	end
+	return false
+end
+
+-- 1. стаємо на ворота в лобі
+run(1)
+for i, b in bots do
+	b.Character.HumanoidRootPart.CFrame = CF.new(MapData.LOBBY + V3.new(-12, 3, -38 + i))
+end
+run(1)
+assert(bots[1]:GetAttribute("Pad") == 2, "бот не став на ворота")
+Mock.service("ReplicatedStorage"):FindFirstChild("Remotes"):FindFirstChild("StartNow"):FireServer()
+assert(run(8, function()
+	return MatchMod.current ~= nil
+end), "матч не почався")
+local match = MatchMod.current
+if process.args[3] == "god" then
+	for _, rec in match.records do
+		rec.lives = 999 -- перевіряємо, що карту взагалі можна пройти
+	end
+end
+run(1)
+for _, b in bots do
+	assert(b:GetAttribute("InMatch"), "гравець не в матчі")
+	local _, cy = Nav.toCell(b.Character.HumanoidRootPart.Position)
+	assert(cy >= 27 and cy <= 32, "старт не в приймальні")
+end
+
+local function alive(b)
+	return b:GetAttribute("Alive") and b.Parent and b.Character
+end
+-- бот іде до точки пішки, оминаючи стіни. false = загинув / спіймали
+local function walk(b, goal, reach)
+	local path, i, goalCheck
+	return run(150, function()
+		if not alive(b) or not match.running then
+			return true
+		end
+		local rec = match.records[b]
+		local root = b.Character.HumanoidRootPart
+		if rec.busy or root.Anchored then
+			path = nil
+			return false
+		end
+		local p = V3.new(root.Position.X, 0, root.Position.Z)
+		local flat = V3.new(goal.X, 0, goal.Z)
+		if (p - flat).Magnitude < (reach or 7) then
+			root.AssemblyLinearVelocity = V3.zero
+			return true
+		end
+		if not path then
+			path = match.nav:path(p, flat)
+			assert(path, `немає шляху для бота до {goal}`)
+			i = 1
+		end
+		-- якщо женуться — біжимо
+		local speed = b.Character.Humanoid.WalkSpeed
+		if match.monster and match.monster.state == "chase" and rec.mode ~= "sprint" and rec.stamina > 30 then
+			match:setMode(b, "sprint")
+		elseif rec.mode == "sprint" and match.monster and match.monster.state ~= "chase" then
+			match:setMode(b, "walk")
+		end
+		local t = path[i] or flat
+		local d = t - p
+		if d.Magnitude < 1 then
+			i += 1
+			if i > #path + 1 then
+				path = nil
+			end
+			return false
+		end
+		local np = p + d.Unit * math.min(d.Magnitude, speed * DT)
+		root.CFrame = CF.lookAt(V3.new(np.X, 3, np.Z), V3.new(np.X, 3, np.Z) + d.Unit)
+		root.AssemblyLinearVelocity = d.Unit * speed
+		return false
+	end)
+end
+local function any()
+	for _, b in bots do
+		if alive(b) then
+			return b
+		end
+	end
+	return nil
+end
+local function use(promptParent, prompt, done, goal)
+	-- повторюємо, доки дія справді не відбудеться (бота могли спіймати на півдорозі)
+	for _ = 1, 25 do
+		local b = any()
+		if not b or not match.running then
+			return
+		end
+		walk(b, goal or promptParent.Position)
+		local rec = match.records[b]
+		if alive(b) and match.running and not rec.busy then
+			local deaths = rec.lives
+			run(prompt.HoldDuration or 0)
+			if rec.lives == deaths and not rec.busy and promptParent.Parent then
+				prompt.Triggered:Fire(b)
+			end
+			run(0.2)
+			if not done or done() then
+				return
+			end
+		end
+	end
+	if match.running then
+		error(`бот 25 разів не зміг: {promptParent.Name} {promptParent.Position}, спіймано {caught}, час {match.clock}, стан {match.monster and match.monster.state}, бот {bots[1].Character.HumanoidRootPart.Position}, останнє: {seenMsgs[#seenMsgs]}`)
+	end
+end
+local function collect(name, zone)
+	for _, m in match.items:GetChildren() do
+		if m.Name == name then
+			local handle, prompt
+			for _, d in m:GetDescendants() do
+				if d.ClassName == "ProximityPrompt" then
+					prompt, handle = d, d.Parent
+				end
+			end
+			local cx, cy = Nav.toCell(handle.Position)
+			local r = Nav.roomAt(cx, cy)
+			assert(r, `предмет не в кімнаті {name} {handle.Position} {cx} {cy}`)
+			if not zone or r.zone == zone then
+				use(handle, prompt, function()
+					return m.Parent == nil or name == "Battery" or name == "Medkit"
+				end)
+			end
+		end
+	end
+end
+local function promptOf(p)
+	return p:FindFirstChildOfClass("ProximityPrompt")
+end
+
+if passive then
+	-- бот стоїть зі світлом: монстр мусить його знайти й тричі спіймати
+	match:toggleLight(bots[1])
+	run(900, function()
+		return ending ~= nil
+	end)
+	assert(ending and not ending.won, "монстр не впорався з нерухомим гравцем")
+	print(`OK пасивний: зерно {seed}, спіймано {caught}, час {ending.time}с`)
+	process.exit(0)
+end
+
+match:toggleLight(bots[1])
+-- схованка: зайти й вийти
+local closet = match.map.closets[1]
+use(closet.handle, closet.prompt)
+if match.records[bots[1]].closet then
+	run(4)
+	closet.prompt.Triggered:Fire(bots[1])
+	run(0.2)
+	assert(not match.records[bots[1]].closet, "не вийшов із шафи")
+end
+
+-- двері без ключа не мають відчинятися
+use(match.map.doors.Red.lock, promptOf(match.map.doors.Red.lock))
+assert(match.team.red or not match.doors.Red, "двері відчинились без ключа")
+
+collect("Fuse")
+use(match.map.generator.panel, promptOf(match.map.generator.panel), function()
+	return match.power
+end)
+collect("Key", 1)
+collect("Note", 1)
+collect("Battery", 1)
+collect("Medkit", 1)
+if match.running then
+	assert(match.power, "генератор не запустився")
+	assert(match.team.red, "немає червоного ключа")
+	use(match.map.doors.Red.lock, promptOf(match.map.doors.Red.lock), function()
+		return match.doors.Red
+	end)
+	assert(match.doors.Red or not match.running, "червоні двері")
+	for _, v in match.map.valves do
+		use(v.wheel, promptOf(v.wheel), function()
+			return v.done
+		end)
+	end
+	collect("Key", 2)
+	collect("Note", 2)
+	if match.running then
+		use(match.map.doors.Blue.lock, promptOf(match.map.doors.Blue.lock), function()
+			return match.doors.Blue
+		end)
+	end
+	collect("Note", 3)
+end
+if match.running then
+	local safe = match.map.safe
+	use(safe.pad, match.safePrompt)
+	local b = any()
+	if b then
+		local real = match.code
+		match:tryCode(b, "abcd")
+		match:tryCode(b, 1234)
+		match:tryCode(b, if real == "0000" then "1111" else "0000")
+		assert(not match.team.exit, "сейф відкрився неправильним кодом")
+		walk(b, safe.spot.Position)
+		b = any()
+		for _ = 1, 10 do
+			if b and not match.team.exit then
+				walk(b, safe.spot.Position)
+				local digits = table.concat(match.team.digits)
+				assert(digits == real, "зібрані цифри не збігаються з кодом")
+				match:tryCode(b, digits)
+				b = any()
+			end
+		end
+	end
+	if match.running then
+		assert(match.team.exit, "сейф не відкрився")
+		use(match.map.doors.Bolt.lock, promptOf(match.map.doors.Bolt.lock), function()
+			return match.doors.Bolt
+		end, Nav.toWorld(25, 26))
+		use(match.map.doors.Exit.lock, promptOf(match.map.doors.Exit.lock), function()
+			return match.exitOpening
+		end)
+		assert(match.exitOpening or not match.running, "вихід не почав відчинятися")
+		-- бігаємо, доки не відчиниться
+		local spots = { V3.new(75, 0, 130), V3.new(20, 0, 130), V3.new(20, 0, 52), V3.new(75, 0, 52) }
+		for i = 1, 40 do
+			if match.exitOpen or not match.running then
+				break
+			end
+			for _, bb in bots do
+				if alive(bb) then
+					walk(bb, spots[i % 4 + 1])
+				end
+			end
+		end
+		for _, bb in bots do
+			if alive(bb) then
+				walk(bb, Nav.toWorld(12, 34), 2)
+			end
+		end
+	end
+end
+run(5, function()
+	return ending ~= nil
+end)
+assert(ending, "немає фіналу")
+if ending.won then
+	assert(#ending.names >= 1)
+end
+run(16)
+assert(MatchMod.current == nil, "матч не прибрано")
+assert(not bots[1]:GetAttribute("InMatch"), "гравець застряг у матчі")
+assert(ws:FindFirstChild("Match") == nil, "карта лишилась")
+assert(ws:GetAttribute("Power") == nil)
+for _, w in Mock.warnings do
+	print("ПОПЕРЕДЖЕННЯ:", w)
+end
+assert(#Mock.warnings == 0, "є попередження")
+print(`OK: зерно {seed}, гравців {count}, {if ending.won then "ВТЕКЛИ" else "загинули"}, час {ending.time}с, спіймано: монстр {byKind.monster or 0}, манекени {byKind.mannequin or 0}`)

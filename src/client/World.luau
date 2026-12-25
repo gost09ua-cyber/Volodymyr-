@@ -1,0 +1,238 @@
+--!nonstrict
+-- Атмосфера: темрява, лампи, звуки, події світу і тіло монстра.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local MapData = require(Shared.MapData)
+local Nav = require(Shared.Nav)
+local Net = require(Shared.Net)
+local Sfx = require(script.Parent.Sfx)
+local Fx = require(script.Parent.CameraFx)
+local Hud = require(script.Parent.Hud)
+local Creature = require(script.Parent.Creature)
+local Controls = require(script.Parent.Controls)
+
+local World = {
+	nav = Nav.new(), -- клієнтська копія карти, для скрімерів
+	monsterDist = math.huge,
+	chasing = false,
+	blackoutUntil = 0,
+}
+local player = Players.LocalPlayer
+local C = Color3.fromRGB
+local monsterRoot, monsterBody, monsterPos, monsterRot
+local loops: { [string]: Sound } = {}
+
+for _, d in MapData.Doors do
+	local attr = "Door" .. d.id
+	local function sync()
+		World.nav:setDoor(d, workspace:GetAttribute(attr) == true)
+	end
+	workspace:GetAttributeChangedSignal(attr):Connect(sync)
+	sync()
+end
+
+function World.blackout(seconds)
+	World.blackoutUntil = math.max(World.blackoutUntil, os.clock() + seconds)
+end
+
+local function applyMood()
+	local inMatch = player:GetAttribute("InMatch") == true
+	Lighting.Brightness = 0
+	Lighting.ClockTime = 0
+	Lighting.FogStart = 0
+	if inMatch then
+		Lighting.Ambient = C(10, 10, 14)
+		Lighting.OutdoorAmbient = C(10, 10, 14)
+		Lighting.FogColor = C(4, 5, 6)
+		Lighting.FogEnd = 150
+	else
+		Lighting.Ambient = C(44, 48, 62)
+		Lighting.OutdoorAmbient = C(44, 48, 62)
+		Lighting.FogColor = C(12, 14, 20)
+		Lighting.FogEnd = 260
+	end
+	loops.LobbyMusic.Volume = if inMatch then 0 else 0.25
+	loops.Ambience.Volume = if inMatch then 0.5 else 0.15
+	loops.Drone.Volume = if inMatch then 0.3 else 0.1
+end
+
+local function playerPos()
+	local cam = workspace.CurrentCamera
+	return cam.CFrame.Position
+end
+World.playerPos = playerPos
+
+local EVENTS = {
+	Pickup = function(p) Sfx.at("Button", p, 1, 0.8, 60) end,
+	Keys = function(p) Sfx.at("Keys", p, 1.2, 1, 80) end,
+	Paper = function(p) Sfx.at("Paper", p, 1.2, 1, 60) end,
+	Door = function(p) Sfx.at("DoorCreak", p, 2, 0.8, 220) end,
+	Locked = function(p) Sfx.at("Bang2", p, 0.6, 1.5, 70, 1.2) end,
+	Locker = function(p) Sfx.at("Locker", p, 1, 1, 70) end,
+	Spark = function(p) Sfx.at("Spark", p, 1.5, 1, 160) end,
+	Valve = function(p) Sfx.at("Steam", p, 1.5, 0.9, 220) end,
+	SafeOpen = function(p) Sfx.at("Gate", p, 1, 1.6, 120, 4) end,
+	Tired = function() Sfx.play("Gasp", 0.8) end,
+	WrongCode = function(p)
+		Sfx.at("Siren", p, 1.2, 1.2, 260, 5)
+	end,
+	Power = function(p)
+		Sfx.at("Generator", p, 0.9, 1, 130, 600)
+		Sfx.play("Boom", 0.7)
+		World.blackout(0.8)
+		Fx.shake(0.5)
+	end,
+	Awake = function()
+		Sfx.play("Growl2", 0.5, 0.6)
+		Sfx.play("Boom", 0.5, 0.7)
+		World.blackout(2.5)
+	end,
+	Spotted = function(p)
+		if (p - playerPos()).Magnitude < 110 then
+			Sfx.at("ScreamShort", p, if Sfx.soft then 0.5 else 2, 0.75, 200)
+			Fx.shake(0.35)
+		end
+	end,
+	Mannequin = function(p)
+		if (p - playerPos()).Magnitude < 60 then
+			Sfx.at("Bang2", p, 0.5, 2.2, 60, 0.7)
+		end
+	end,
+	Scream = function(p) Sfx.at("Scream3", p, if Sfx.soft then 0.4 else 1.4, 0.95, 260, 4) end,
+	Final = function(p)
+		Sfx.at("Siren", p, 1.2, 0.9, 400, 11)
+		Sfx.at("Gate", p, 1.5, 0.7, 400, 20)
+		Sfx.scream("Scream2", 0.9, 0.9)
+		Fx.shake(0.8)
+		Hud.bigText("ТІКАЙ", nil, 2)
+	end,
+}
+
+local function updateLamps(now)
+	local final = workspace:GetAttribute("Final") == true
+	local dark = now < World.blackoutUntil
+	for i, lamp in CollectionService:GetTagged("Lamp") do
+		local light = lamp:FindFirstChildOfClass("PointLight")
+		if light then
+			local on = lamp:GetAttribute("On") == true
+			local base = lamp:GetAttribute("Base") or 1
+			local level = if on then 1 else 0
+			if final then
+				level = if math.sin(now * 5 + i) > -0.2 then 1 else 0.1
+			elseif on and lamp:GetAttribute("Broken") then
+				level = if math.noise(now * 5, i * 3.7) > -0.18 then 1 else 0.05
+			end
+			-- поруч із нею світло вмирає
+			if on and monsterPos and not final and (lamp.Position - monsterPos).Magnitude < 38 then
+				level *= if math.noise(now * 11, i) > 0.12 then 0.7 else 0
+			end
+			if dark then
+				level = 0
+			end
+			light.Enabled = level > 0.03
+			light.Brightness = base * level
+			light.Color = if final then C(255, 40, 30) else C(196, 214, 190)
+			lamp.Material = if level > 0.03 then Enum.Material.Neon else Enum.Material.SmoothPlastic
+			lamp.Color = if level > 0.03 then (if final then C(200, 30, 24) else C(170, 186, 166)) else C(52, 54, 50)
+		end
+	end
+end
+
+local stepAcc, growlAt = 0, 0
+local function updateMonster(dt, now)
+	if not monsterRoot or not monsterRoot.Parent then
+		World.monsterDist, World.chasing = math.huge, false
+		monsterPos = nil
+		if monsterBody then
+			monsterBody:destroy()
+			monsterBody = nil
+		end
+		monsterRoot = CollectionService:GetTagged("Monster")[1]
+		return
+	end
+	if not monsterBody then
+		monsterBody = Creature.new("nurse", workspace)
+		monsterPos, monsterRot = monsterRoot.Position, monsterRoot.CFrame.Rotation
+	end
+	-- згладжуємо рух між оновленнями сервера
+	local target = monsterRoot.Position
+	local before = monsterPos
+	if (target - monsterPos).Magnitude > 25 then
+		monsterPos, before = target, target
+	else
+		monsterPos = monsterPos:Lerp(target, 1 - math.exp(-11 * dt))
+	end
+	monsterRot = monsterRot:Lerp(monsterRoot.CFrame.Rotation, 1 - math.exp(-9 * dt))
+	local moved = (monsterPos - before).Magnitude
+	local state = monsterRoot:GetAttribute("State")
+	local chase = state == "chase"
+	monsterBody.jaw += ((if chase then 1 else 0.25) - monsterBody.jaw) * math.min(1, dt * 4)
+	monsterBody:pose(CFrame.new(monsterPos) * monsterRot, dt, moved, if chase then "chase" else "walk")
+
+	World.monsterDist = (monsterPos - playerPos()).Magnitude
+	World.chasing = chase and World.monsterDist < 95
+	stepAcc += moved
+	if stepAcc > (if chase then 5.2 else 4.2) then
+		stepAcc = 0
+		if World.monsterDist < 120 then
+			Sfx.at("Step", monsterPos, if chase then 1.5 else 0.8, if chase then 0.85 else 0.65, 110, 2)
+		end
+	end
+	if now > growlAt then
+		growlAt = now + math.random(7, 15) * (if chase then 0.35 else 1)
+		if World.monsterDist < 120 then
+			local names = if chase then { "Growl1", "ScreamShort" } else { "Breath", "Whisper2", "Growl2" }
+			Sfx.at(names[math.random(#names)], monsterPos + Vector3.new(0, 7, 0), 1.2, 0.8, 110, 9)
+		end
+	end
+end
+
+function World.init()
+	Fx.make("ColorCorrectionEffect", { Name = "Mood", Saturation = -0.3, Contrast = 0.14, TintColor = C(236, 244, 236) }, Lighting)
+	Fx.make("BloomEffect", { Name = "Glow", Intensity = 0.5, Size = 20, Threshold = 1.2 }, Lighting)
+	loops.LobbyMusic = Sfx.loop("LobbyMusic", 0, 0.72)
+	loops.Ambience = Sfx.loop("Ambience", 0)
+	loops.Drone = Sfx.loop("Drone", 0)
+	loops.Heartbeat = Sfx.loop("Heartbeat", 0)
+	loops.ChaseDrone = Sfx.loop("ChaseDrone", 0, 1.3)
+	player:GetAttributeChangedSignal("InMatch"):Connect(applyMood)
+	applyMood()
+
+	Net.onClient("Event", function(name, pos)
+		local fn = EVENTS[name]
+		if fn then
+			fn(pos)
+		end
+	end)
+
+	local lampAcc = 0
+	RunService.Heartbeat:Connect(function(dt)
+		local now = os.clock()
+		updateMonster(dt, now)
+		lampAcc += dt
+		if lampAcc > 0.05 then
+			lampAcc = 0
+			updateLamps(now)
+		end
+		local alive = Controls.playing()
+		local near = if alive then math.clamp(1 - (World.monsterDist - 12) / 62, 0, 1) else 0
+		if World.chasing and alive then
+			near = math.max(near, 0.6)
+		end
+		Fx.danger += (near - Fx.danger) * math.min(1, dt * 3)
+		Controls.flicker = math.clamp(1 - (World.monsterDist - 10) / 34, 0, 1)
+		loops.Heartbeat.Volume = Fx.danger * 1.6
+		loops.Heartbeat.PlaybackSpeed = 0.75 + Fx.danger * 0.75
+		local chaseVol = if World.chasing and alive then 0.9 else 0
+		loops.ChaseDrone.Volume += (chaseVol - loops.ChaseDrone.Volume) * math.min(1, dt * 2)
+		if World.chasing and alive and World.monsterDist < 28 then
+			Fx.shake(dt * 0.95)
+		end
+	end)
+end
+
+return World

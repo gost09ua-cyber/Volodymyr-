@@ -1,0 +1,286 @@
+--!nonstrict
+-- Інтерфейс: завдання, життя, батарейка, повідомлення, сейф, кнопки для телефона, лобі, фінал.
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Shared.Config)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Sfx = require(script.Parent.Sfx)
+local Fx = require(script.Parent.CameraFx)
+
+local Hud = {}
+local player = Players.LocalPlayer
+local make = Fx.make
+local C = Color3.fromRGB
+local PAPER, RED, DIM = C(226, 218, 198), C(200, 36, 28), C(140, 134, 122)
+local FONT, BOLD = Enum.Font.Oswald, Enum.Font.Oswald
+
+local gui, objectives, message, lives, batteryFill, staminaFill, center, matchFrame, lobbyFrame, startButton, safeFrame, ending, spectate, touchFrame
+local msgToken = 0
+
+local function text(props, parent)
+	local base = { BackgroundTransparency = 1, Font = FONT, TextColor3 = PAPER, TextScaled = true, TextStrokeTransparency = 0.5, BorderSizePixel = 0 }
+	for k, v in props do
+		base[k] = v
+	end
+	return make("TextLabel", base, parent)
+end
+
+local function button(props, parent, onClick)
+	local base = { BackgroundColor3 = C(26, 22, 22), BackgroundTransparency = 0.15, Font = BOLD, TextColor3 = PAPER, TextScaled = true, BorderSizePixel = 0, AutoButtonColor = true }
+	for k, v in props do
+		base[k] = v
+	end
+	local b = make("TextButton", base, parent)
+	make("UICorner", { CornerRadius = UDim.new(0.14, 0) }, b)
+	make("UIStroke", { Color = C(90, 30, 26), Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+	make("UIPadding", { PaddingTop = UDim.new(0.12, 0), PaddingBottom = UDim.new(0.12, 0), PaddingLeft = UDim.new(0.06, 0), PaddingRight = UDim.new(0.06, 0) }, b)
+	if onClick then
+		b.Activated:Connect(function()
+			Sfx.play("Button", 0.4)
+			onClick()
+		end)
+	end
+	return b
+end
+
+local function bar(parent, y, color, name)
+	local back = make("Frame", { Name = name, Size = UDim2.fromScale(1, 0.2), Position = UDim2.fromScale(0, y), BackgroundColor3 = C(16, 14, 14), BackgroundTransparency = 0.3, BorderSizePixel = 0 }, parent)
+	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, back)
+	local fill = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = color, BorderSizePixel = 0 }, back)
+	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, fill)
+	text({ Text = name, Size = UDim2.fromScale(0.9, 1), Position = UDim2.fromScale(0.05, 0), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 3 }, back)
+	return fill
+end
+
+local function buildMatch()
+	matchFrame = make("Frame", { Name = "Match", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, gui)
+	objectives = make("Frame", { Name = "Objectives", Size = UDim2.fromScale(0.3, 0.3), Position = UDim2.fromScale(0.02, 0.09), BackgroundTransparency = 1 }, matchFrame)
+	make("UISizeConstraint", { MaxSize = Vector2.new(440, 260) }, objectives)
+	make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0.02, 0) }, objectives)
+
+	local status = make("Frame", { Name = "Status", AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromScale(0.24, 0.13), Position = UDim2.fromScale(0.5, 0.975), BackgroundTransparency = 1 }, matchFrame)
+	make("UISizeConstraint", { MaxSize = Vector2.new(330, 110) }, status)
+	lives = text({ Name = "Lives", Size = UDim2.fromScale(1, 0.42), TextColor3 = RED }, status)
+	batteryFill = bar(status, 0.48, C(150, 140, 70), "БАТАРЕЙКА")
+	staminaFill = bar(status, 0.74, C(70, 110, 130), "СИЛИ")
+
+	if UserInputService.KeyboardEnabled then
+		text({ Name = "Keys", Text = "F — ліхтарик   SHIFT — біг   C — присісти   E — взаємодія", Size = UDim2.fromScale(0.3, 0.025), Position = UDim2.fromScale(0.69, 0.95), TextColor3 = DIM, TextXAlignment = Enum.TextXAlignment.Right }, matchFrame)
+	end
+	spectate = text({ Name = "Spectate", Size = UDim2.fromScale(0.5, 0.05), Position = UDim2.fromScale(0.25, 0.8), Visible = false }, matchFrame)
+end
+
+-- actions: { light, sprint(on), crouch }
+function Hud.touchButtons(actions)
+	touchFrame = make("Frame", { Name = "Touch", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = UserInputService.TouchEnabled }, matchFrame)
+	local function round(label, x, y, fn)
+		local b = button({ Text = label, Size = UDim2.fromScale(0.15, 0.15), SizeConstraint = Enum.SizeConstraint.RelativeYY, Position = UDim2.fromScale(x, y), AnchorPoint = Vector2.new(0.5, 0.5) }, touchFrame, fn)
+		return b
+	end
+	round("СВІТЛО", 0.93, 0.34, actions.light)
+	round("БІГ", 0.93, 0.53, actions.sprintToggle)
+	round("ТИХО", 0.83, 0.43, actions.crouchToggle)
+end
+
+local soundButton
+local function buildLobby()
+	lobbyFrame = make("Frame", { Name = "Lobby", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, gui)
+	text({ Text = Config.Title, Size = UDim2.fromScale(0.4, 0.11), Position = UDim2.fromScale(0.3, 0.07), TextColor3 = RED }, lobbyFrame)
+	text({ Text = "Стань на червоне коло біля лікарні. Команда: 1–6 гравців", Size = UDim2.fromScale(0.5, 0.036), Position = UDim2.fromScale(0.25, 0.18) }, lobbyFrame)
+	local help = make("Frame", { Size = UDim2.fromScale(0.27, 0.36), Position = UDim2.fromScale(0.02, 0.32), BackgroundColor3 = C(12, 10, 10), BackgroundTransparency = 0.35, BorderSizePixel = 0 }, lobbyFrame)
+	make("UICorner", { CornerRadius = UDim.new(0.04, 0) }, help)
+	make("UISizeConstraint", { MaxSize = Vector2.new(420, 330) }, help)
+	text({
+		Text = "ЯК ВИЖИТИ\n• Шукай запобіжники, ключі та записки з кодом\n• Біг чутно. Ліхтарик видно здалеку\n• Ховайся в шафах, але не в неї на очах\n• Манекени рухаються, коли ти відвернувся\n• Увага: гучні звуки, спалахи та скрімери",
+		Size = UDim2.fromScale(0.9, 0.9), Position = UDim2.fromScale(0.05, 0.05), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
+	}, help)
+	startButton = button({ Text = "ПОЧАТИ ЗАРАЗ", Size = UDim2.fromScale(0.24, 0.09), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.9), BackgroundColor3 = C(120, 20, 16), Visible = false }, lobbyFrame, function()
+		Net.fire("StartNow")
+	end)
+	if Config.GoldLightPassId ~= 0 then
+		local gold = button({ Text = "Золотий ліхтарик (за бажанням)", Size = UDim2.fromScale(0.18, 0.05), Position = UDim2.fromScale(0.8, 0.9), TextColor3 = C(255, 196, 70) }, lobbyFrame, function()
+			MarketplaceService:PromptGamePassPurchase(player, Config.GoldLightPassId)
+		end)
+		local function refresh()
+			gold.Visible = not player:GetAttribute("GoldLight")
+		end
+		player:GetAttributeChangedSignal("GoldLight"):Connect(refresh)
+		refresh()
+	end
+end
+
+local function buildSafe()
+	safeFrame = make("Frame", { Name = "Safe", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.62, 0.62), SizeConstraint = Enum.SizeConstraint.RelativeYY, BackgroundColor3 = C(28, 30, 32), BorderSizePixel = 0 }, gui)
+	make("UICorner", { CornerRadius = UDim.new(0.04, 0) }, safeFrame)
+	local entry = ""
+	local display = text({ Text = "_ _ _ _", Size = UDim2.fromScale(0.7, 0.16), Position = UDim2.fromScale(0.05, 0.04), TextColor3 = C(110, 230, 140) }, safeFrame)
+	local function show()
+		local s = ""
+		for i = 1, 4 do
+			s ..= (if i <= #entry then string.sub(entry, i, i) else "_") .. (if i < 4 then " " else "")
+		end
+		display.Text = s
+	end
+	local function close()
+		safeFrame.Visible = false
+		entry = ""
+		show()
+	end
+	local function press(d)
+		if #entry >= 4 then
+			return
+		end
+		entry ..= d
+		show()
+		if #entry == 4 then
+			local code = entry
+			task.delay(0.35, function()
+				if safeFrame.Visible then
+					Net.fire("TryCode", code)
+					close()
+				end
+			end)
+		end
+	end
+	-- Modal звільняє курсор у режимі від першої особи
+	local x = button({ Text = "X", Size = UDim2.fromScale(0.16, 0.14), Position = UDim2.fromScale(0.8, 0.04), Modal = true, BackgroundColor3 = C(110, 24, 20) }, safeFrame, close)
+	x.Name = "Close"
+	for i, d in { "1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0" } do
+		local col, row = (i - 1) % 3, (i - 1) // 3
+		button({ Text = d, Size = UDim2.fromScale(0.27, 0.165), Position = UDim2.fromScale(0.05 + col * 0.315, 0.23 + row * 0.187) }, safeFrame, function()
+			if d == "C" then
+				entry = ""
+				show()
+			else
+				press(d)
+			end
+		end)
+	end
+	UserInputService.InputBegan:Connect(function(input)
+		if not safeFrame.Visible or input.UserInputType ~= Enum.UserInputType.Keyboard then
+			return
+		end
+		local v = input.KeyCode.Value
+		if v >= 48 and v <= 57 then
+			press(tostring(v - 48))
+		elseif v >= 256 and v <= 265 then
+			press(tostring(v - 256)) -- цифровий блок
+		elseif input.KeyCode == Enum.KeyCode.Backspace then
+			entry = string.sub(entry, 1, -2)
+			show()
+		elseif input.KeyCode == Enum.KeyCode.Q then
+			close()
+		end
+	end)
+	Net.onClient("OpenSafe", function()
+		entry = ""
+		show()
+		safeFrame.Visible = true
+	end)
+	Hud.closeSafe = close
+end
+
+local COLORS = { good = C(150, 220, 150), bad = C(235, 60, 48), info = PAPER, note = C(236, 200, 120) }
+function Hud.msg(str, kind, duration)
+	msgToken += 1
+	local mine = msgToken
+	message.Text = str
+	message.TextColor3 = COLORS[kind or "info"] or PAPER
+	message.TextTransparency = 0
+	message.TextStrokeTransparency = 0.4
+	task.delay(duration or 4, function()
+		if mine == msgToken then
+			TweenService:Create(message, TweenInfo.new(0.8), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		end
+	end)
+end
+
+function Hud.bigText(str, color, duration)
+	center.Text = str
+	center.TextColor3 = color or RED
+	center.TextTransparency = 0
+	center.TextStrokeTransparency = 0.3
+	TweenService:Create(center, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, duration or 1.5), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+end
+
+function Hud.setObjectives(list)
+	for _, c in objectives:GetChildren() do
+		if c:IsA("TextLabel") then
+			c:Destroy()
+		end
+	end
+	for i, o in list do
+		text({
+			Text = (if o.done then "[X] " else "[  ] ") .. o.text,
+			Size = UDim2.fromScale(1, 0.12),
+			LayoutOrder = i,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = if o.done then C(110, 150, 104) else PAPER,
+			TextTransparency = if o.done then 0.35 else 0,
+		}, objectives)
+	end
+end
+
+function Hud.setSpectate(name)
+	spectate.Visible = name ~= nil
+	if name then
+		spectate.Text = `Спостерігаєш за: {name}   (клік — наступний)`
+	end
+end
+
+function Hud.showEnding(won, names, seconds)
+	ending.Visible = true
+	ending.BackgroundTransparency = 1
+	TweenService:Create(ending, TweenInfo.new(1.5), { BackgroundTransparency = 0.12 }):Play()
+	ending.Title.Text = if won then "ВИ ВТЕКЛИ" else "ВОНА ЗАБРАЛА ВСІХ"
+	ending.Title.TextColor3 = if won then C(190, 215, 240) else RED
+	local time = string.format("%d:%02d", seconds // 60, seconds % 60)
+	ending.Info.Text = if won then `Вижили: {table.concat(names, ", ")}\nЧас: {time}` else `Ви протримались {time}\nСпробуйте ще раз...`
+end
+
+local function refreshPlayer()
+	local inMatch = player:GetAttribute("InMatch") == true
+	matchFrame.Visible = inMatch
+	lobbyFrame.Visible = not inMatch
+	if not inMatch then
+		ending.Visible = false
+		Hud.closeSafe()
+	end
+	local n = player:GetAttribute("Lives") or 0
+	lives.Text = if n > 0 then string.rep("♥ ", n) else "ЗАГИНУВ"
+	batteryFill.Size = UDim2.fromScale(math.clamp((player:GetAttribute("Battery") or 0) / 100, 0, 1), 1)
+	staminaFill.Size = UDim2.fromScale(math.clamp((player:GetAttribute("Stamina") or 0) / 100, 0, 1), 1)
+	startButton.Visible = player:GetAttribute("Pad") ~= nil
+	if touchFrame then
+		touchFrame.Visible = UserInputService.TouchEnabled and player:GetAttribute("Alive") == true
+	end
+end
+
+function Hud.init()
+	gui = make("ScreenGui", { Name = "Hud", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 10, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
+	buildMatch()
+	buildLobby()
+	buildSafe()
+	message = text({ Name = "Message", Text = "", Size = UDim2.fromScale(0.6, 0.045), Position = UDim2.fromScale(0.2, 0.7) }, gui)
+	center = text({ Name = "Center", Text = "", Size = UDim2.fromScale(0.8, 0.2), Position = UDim2.fromScale(0.1, 0.36), TextTransparency = 1, TextStrokeTransparency = 1 }, gui)
+	ending = make("Frame", { Name = "Ending", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C(0, 0, 0), BorderSizePixel = 0, Visible = false, ZIndex = 8 }, gui)
+	text({ Name = "Title", Size = UDim2.fromScale(0.8, 0.2), Position = UDim2.fromScale(0.1, 0.27) }, ending)
+	text({ Name = "Info", Size = UDim2.fromScale(0.6, 0.13), Position = UDim2.fromScale(0.2, 0.5) }, ending)
+
+	soundButton = button({ Name = "Fear", Text = "СТРАХ: МАКС", Size = UDim2.fromScale(0.11, 0.045), AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(0.985, 0.09) }, gui, function()
+		Sfx.soft = not Sfx.soft
+		soundButton.Text = if Sfx.soft then "СТРАХ: М'ЯКИЙ" else "СТРАХ: МАКС"
+	end)
+	player.AttributeChanged:Connect(refreshPlayer)
+	refreshPlayer()
+
+	Net.onClient("Msg", Hud.msg)
+	Net.onClient("State", function(state)
+		Hud.setObjectives(state.objectives)
+	end)
+end
+
+return Hud

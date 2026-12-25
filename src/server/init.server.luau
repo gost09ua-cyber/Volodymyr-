@@ -1,0 +1,172 @@
+--!nonstrict
+-- ЄДИНИЙ серверний скрипт. Публічний сервер = лобі; зарезервований сервер = один матч.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TeleportService = game:GetService("TeleportService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Lobby = require(script.Lobby)
+local Match = require(script.Match)
+
+local IS_MATCH_SERVER = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
+
+Lobby.build()
+
+local function toLobby(players)
+	for _, player in players do
+		if player.Parent then
+			task.spawn(function()
+				player:LoadCharacter()
+			end)
+		end
+	end
+end
+
+local function localMatch(players)
+	if Match.current then
+		return false, "Зараз уже хтось грає на цьому сервері. Зачекай трохи"
+	end
+	local match = Match.new(toLobby)
+	for _, player in players do
+		if player.Parent then
+			match:add(player)
+		end
+	end
+	if not next(match.records) then
+		match:checkEnd()
+	end
+	return true
+end
+
+local function launch(players)
+	if RunService:IsStudio() then
+		return localMatch(players) -- у Studio телепорт не працює
+	end
+	local options = Instance.new("TeleportOptions")
+	options.ShouldReserveServer = true
+	options:SetTeleportData({ party = #players })
+	for attempt = 1, 3 do
+		local present = {}
+		for _, p in players do
+			if p.Parent then
+				table.insert(present, p)
+			end
+		end
+		if #present == 0 then
+			return true
+		end
+		local ok, err = pcall(function()
+			TeleportService:TeleportAsync(game.PlaceId, present, options)
+		end)
+		if ok then
+			return true
+		end
+		warn("[Лобі] телепорт не вдався:", err)
+		task.wait(attempt)
+	end
+	return localMatch(players) -- запасний варіант: граємо просто тут
+end
+
+-- запити клієнтів
+Net.onServer("ToggleLight", 5, 6, function(player)
+	if Match.current then
+		Match.current:toggleLight(player)
+	end
+end)
+Net.onServer("SetMode", 10, 12, function(player, mode)
+	if Match.current then
+		Match.current:setMode(player, mode)
+	end
+end)
+Net.onServer("TryCode", 0.5, 2, function(player, code)
+	if Match.current then
+		Match.current:tryCode(player, code)
+	end
+end)
+
+-- єдина необов'язкова покупка: колір ліхтарика
+local function checkPass(player)
+	if Config.GoldLightPassId == 0 then
+		return
+	end
+	local ok, owns = pcall(function()
+		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, Config.GoldLightPassId)
+	end)
+	if ok and owns then
+		player:SetAttribute("GoldLight", true)
+	end
+end
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, bought)
+	if bought and passId == Config.GoldLightPassId then
+		player:SetAttribute("GoldLight", true)
+	end
+end)
+
+local function onPlayer(player)
+	task.spawn(checkPass, player)
+end
+Players.PlayerAdded:Connect(onPlayer)
+for _, p in Players:GetPlayers() do
+	onPlayer(p)
+end
+Players.PlayerRemoving:Connect(function(player)
+	if Match.current then
+		Match.current:remove(player)
+	end
+end)
+
+if IS_MATCH_SERVER then
+	-- чекаємо всю команду (але не вічно) і починаємо
+	workspace:SetAttribute("MatchServer", true)
+	local first = Players:GetPlayers()[1] or Players.PlayerAdded:Wait()
+	local data = first:GetJoinData().TeleportData
+	local expected = if type(data) == "table" and type(data.party) == "number" then data.party else 1
+	local deadline = os.clock() + 25
+	while #Players:GetPlayers() < expected and os.clock() < deadline do
+		task.wait(0.5)
+	end
+	for _, p in Players:GetPlayers() do
+		if not p.Character then
+			p.CharacterAdded:Wait()
+		end
+	end
+	local finished = false
+	local function backToLobby()
+		finished = true
+		for attempt = 1, 5 do
+			local left = Players:GetPlayers()
+			if #left == 0 then
+				return
+			end
+			local ok, err = pcall(function()
+				TeleportService:TeleportAsync(game.PlaceId, left)
+			end)
+			if not ok then
+				warn("[Матч] повернення в лобі:", err)
+			end
+			task.wait(8 * attempt)
+		end
+	end
+	local match = Match.new(backToLobby)
+	for _, p in Players:GetPlayers() do
+		match:add(p)
+	end
+	-- хто завантажувався довше — теж заходить
+	Players.PlayerAdded:Connect(function(p)
+		if finished or not match.running or match.clock > 90 then
+			pcall(function()
+				TeleportService:TeleportAsync(game.PlaceId, { p })
+			end)
+			return
+		end
+		if not p.Character then
+			p.CharacterAdded:Wait()
+		end
+		match:add(p)
+	end)
+else
+	Lobby.start(launch)
+end
