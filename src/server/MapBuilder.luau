@@ -219,7 +219,7 @@ local function buildDoor(folder, d)
 	return { id = d.id, model = m, slab = slab, lock = lock, data = d }
 end
 
-function MapBuilder.build(parent)
+function MapBuilder.build(parent, valveCount, fuseCount)
 	local nav = Nav.new()
 	for _, d in MapData.Doors do
 		nav:setDoor(d, false)
@@ -269,7 +269,7 @@ function MapBuilder.build(parent)
 	end
 	shuffle(valveRooms)
 	local isValveRoom = {}
-	for i = 1, 3 do
+	for i = 1, valveCount do
 		isValveRoom[valveRooms[i].id] = true
 	end
 
@@ -283,7 +283,7 @@ function MapBuilder.build(parent)
 			return slot
 		end
 		if r.kind == "generator" then
-			out.generator = Props.generator(furniture, pop().base)
+			out.generator = Props.generator(furniture, pop().base, fuseCount)
 		elseif r.kind == "reception" then
 			-- сейф на стіні навпроти старту: його видно з першої секунди
 			local start, best = center(MapData.Start), 1
@@ -298,9 +298,13 @@ function MapBuilder.build(parent)
 			local slot = table.remove(slots, best)
 			claim(slot)
 			out.safe = Props.safe(furniture, slot.base)
+		elseif r.id == "Палата 13" then
+			out.board = Props.board(furniture, pop().base)
 		end
 		if isValveRoom[r.id] then
-			table.insert(out.valves, Props.valve(furniture, pop().base))
+			local valve = Props.valve(furniture, pop().base)
+			valve.room = r.id
+			table.insert(out.valves, valve)
 		end
 		local closetSlot = pop()
 		if closetSlot then
@@ -356,6 +360,7 @@ function MapBuilder.build(parent)
 	local moon = part(folder, "Moon", Vector3.new(CELL * 2, 11, 0.4), CFrame.new(center(MapData.Porch, 5.5) + Vector3.new(0, 0, CELL / 2 - 0.2)), C(150, 180, 220), M.Neon)
 	Props.light(moon, C(160, 190, 235), 40, 1.5)
 
+	shuffle(out.valves)
 	for _, z in out.spots do
 		shuffle(z)
 	end

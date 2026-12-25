@@ -1,5 +1,5 @@
 --!nonstrict
--- Мапа вгорі праворуч: ти, друзі, замкнені двері й куди йти. M (або дотик) — збільшити.
+-- Мапа вгорі праворуч (з'являється, коли команда знайде план лікарні): ти, друзі, замкнені двері й куди йти. M (або дотик) — збільшити.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -13,19 +13,22 @@ local Fx = require(script.Parent.CameraFx)
 local Hud = require(script.Parent.Hud)
 local World = require(script.Parent.World)
 
-local Map = { goals = {} }
+local Map = { goals = {}, steps = 0 }
 local player = Players.LocalPlayer
 local make = Fx.make
 local C = Color3.fromRGB
 local W, H, CELL = MapData.W, MapData.H + 1, MapData.CELL
 local KIND = {
 	fuse = C(255, 190, 70), power = C(255, 190, 70), red = C(255, 60, 50), blue = C(80, 140, 255),
-	note = C(240, 230, 200), valve = C(90, 220, 110), safe = C(90, 220, 170), exit = C(150, 220, 255),
+	note = C(240, 230, 200), valve = C(90, 220, 110), safe = C(90, 220, 170), tag = C(255, 130, 180), board = C(255, 130, 180), exit = C(150, 220, 255),
 }
 local DOOR = { Red = C(220, 40, 34), Blue = C(50, 110, 255), Bolt = C(150, 130, 80), Exit = C(150, 220, 255) }
 
 local frame, canvas, you, place, danger
-local friends, marks = {}, {}
+local friends, marks, pins, names = {}, {}, {}, {}
+local function found()
+	return workspace:GetAttribute("MapFound") == true
+end
 local big = false
 
 local function rect(r, color, transparency, z)
@@ -56,13 +59,26 @@ local function layout()
 		frame.AnchorPoint = Vector2.new(1, 0)
 		-- на телефоні праворуч живуть кнопки, тому мапа трохи лівіше
 		frame.Position = if touch then UDim2.fromScale(0.86, 0.02) else UDim2.fromScale(0.985, 0.15)
-		frame.Size = UDim2.fromScale(0.42, 0.27)
+		frame.Size = UDim2.fromScale(0.36, 0.21)
 		place.Size = UDim2.fromScale(1, 0.12)
 	end
 end
-function Map.toggle()
-	big = not big
+-- назви кімнат видно лише на великій мапі, на малій вони були б нечитабельні
+local function refreshBig()
 	layout()
+	for _, n in names do
+		n.Visible = big
+	end
+	for _, p in pins do
+		p.Label.Visible = big
+	end
+	frame.Visible = found()
+end
+function Map.toggle()
+	if found() then
+		big = not big
+		refreshBig()
+	end
 end
 
 local function setGoals(list)
@@ -79,10 +95,23 @@ local function setGoals(list)
 		used[key] = n + 1
 		local d = dot(0.05, KIND[g.kind] or C(255, 255, 255), 6)
 		d.Position = toMap(g.x + n * 9, g.z)
-		if g.kind == "safe" then
-			make("TextLabel", { Text = "СЕЙФ", BackgroundTransparency = 1, Font = Enum.Font.Oswald, TextScaled = true, TextColor3 = C(120, 255, 180), TextStrokeTransparency = 0.2, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(5, 1.5), ZIndex = 6 }, d)
-		end
 		table.insert(marks, d)
+	end
+end
+
+-- генератор, газ, дошка й сейф: квадратики з підписами
+local function setPlaces(list)
+	for _, p in pins do
+		p:Destroy()
+	end
+	table.clear(pins)
+	for _, g in list do
+		local color = if g.done then C(90, 90, 90) else KIND[g.kind]
+		local p = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromScale(0.042, 0.042), SizeConstraint = Enum.SizeConstraint.RelativeYY, Position = toMap(g.x, g.z), BackgroundColor3 = color, BorderSizePixel = 0, Rotation = 45, ZIndex = 5 }, canvas)
+		make("UIStroke", { Color = C(0, 0, 0), Thickness = 1 }, p)
+		local label = make("TextLabel", { Name = "Label", Text = g.name, Rotation = -45, BackgroundTransparency = 1, Font = Enum.Font.Oswald, TextScaled = true, TextColor3 = color, TextStrokeTransparency = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(-0.35, -0.35), Size = UDim2.fromScale(6, 1.1), ZIndex = 10, Visible = big }, p)
+		label.TextStrokeColor3 = C(0, 0, 0)
+		table.insert(pins, p)
 	end
 end
 
@@ -100,6 +129,13 @@ function Map.init()
 		for _, r in group do
 			local f = rect(r, if r.kind == "corridor" then C(70, 74, 80) else C(104, 100, 90), 0)
 			table.insert(zones[r.zone], f)
+			if r.kind ~= "corridor" then
+				local n = make("TextLabel", { Name = "RoomName", Text = r.id, BackgroundTransparency = 1, Font = Enum.Font.Oswald, TextScaled = true, TextWrapped = true, TextColor3 = C(20, 16, 12), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromScale(0.94, 0.34), ZIndex = 4, Visible = false }, f)
+				if r.zone > 1 then
+					n.TextColor3 = C(200, 192, 176)
+				end
+				table.insert(names, n)
+			end
 		end
 	end
 	for _, r in MapData.Openings do
@@ -114,8 +150,13 @@ function Map.init()
 			f.BackgroundTransparency = if workspace:GetAttribute("Door" .. id) then 0.75 else 0
 		end
 		for zone, id in { [2] = "Red", [3] = "Blue" } do
+			local open = workspace:GetAttribute("Door" .. id)
 			for _, f in zones[zone] do
-				f.BackgroundTransparency = if workspace:GetAttribute("Door" .. id) then 0 else 0.7
+				f.BackgroundTransparency = if open then 0 else 0.7
+				local n = f:FindFirstChild("RoomName")
+				if n then
+					n.TextColor3 = if open then C(20, 16, 12) else C(200, 192, 176)
+				end
 			end
 		end
 	end
@@ -130,7 +171,8 @@ function Map.init()
 	you = make("Frame", { Name = "You", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromScale(0.06, 0.06), SizeConstraint = Enum.SizeConstraint.RelativeYY, BackgroundColor3 = C(255, 255, 255), BorderSizePixel = 0, ZIndex = 9 }, canvas)
 	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, you)
 	make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromScale(0.32, 1), BackgroundColor3 = C(255, 255, 255), BorderSizePixel = 0, ZIndex = 9 }, you)
-	layout()
+	refreshBig()
+	workspace:GetAttributeChangedSignal("MapFound"):Connect(refreshBig)
 	frame.Activated:Connect(Map.toggle)
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if not processed and input.KeyCode == Enum.KeyCode.M then
@@ -138,12 +180,14 @@ function Map.init()
 		end
 	end)
 	Net.onClient("State", function(state)
+		Map.steps = state.steps or 0
 		setGoals(state.goals or {})
+		setPlaces(state.places or {})
 	end)
 	player:GetAttributeChangedSignal("InMatch"):Connect(function()
 		if player:GetAttribute("InMatch") then
 			big = false
-			layout()
+			refreshBig()
 		end
 	end)
 

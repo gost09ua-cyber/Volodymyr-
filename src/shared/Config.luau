@@ -25,18 +25,19 @@ local Config = {
 			Avoid = 0.85, -- як часто обходить кімнати поруч із гравцем
 			Lose = 2, -- за скільки секунд губить слід
 			Scares = 1.5, -- пауза між скрімерами (множник)
-			ShowMonster = true, Goals = true,
+			ShowMonster = true,
+			Goals = 9, -- скільки місць із предметами мапа показує одночасно (0 = жодного)
 			PullOut = false, -- чи може витягти з шафи, якщо залізти в неї на очах
 		},
 		{
 			Name = "СТРАШНО", Info = "3 життя. Можна втекти, сховатися і перехитрити",
 			Lives = 3, Delay = 75, Reaction = 1.7, Sight = 1, Speed = 1, Rest = 1,
-			Near = 0.14, Avoid = 0.5, Lose = 3, Scares = 1, ShowMonster = false, Goals = true, PullOut = false,
+			Near = 0.14, Avoid = 0.5, Lose = 3, Scares = 1, ShowMonster = false, Goals = 2, PullOut = false,
 		},
 		{
 			Name = "КОШМАР", Info = "2 життя. Вона швидка, а мапа не підказує",
 			Lives = 2, Delay = 35, Reaction = 0.6, Sight = 1.35, Speed = 1.08, Rest = 0.6,
-			Near = 0.4, Avoid = 0, Lose = 4.5, Scares = 0.75, ShowMonster = false, Goals = false, PullOut = true,
+			Near = 0.4, Avoid = 0, Lose = 4.5, Scares = 0.6, ShowMonster = false, Goals = 0, PullOut = true,
 		},
 	},
 
@@ -63,21 +64,31 @@ local Config = {
 	CatchDistance = 4.6,
 
 	-- Манекени (рухаються, лише коли на них ніхто не дивиться)
-	MannequinCount = 2,
 	MannequinSpeed = 12,
 
-	-- Завдання
-	Fuses = 3,
-	Valves = 3,
-	ExitOpenTime = 20,
+	-- ДОВЖИНА ГРИ: скільки роботи для команди з 1, 2, 3, 4, 5 і 6 гравців.
+	-- Час очікування не можна розділити на всіх, тому велика команда теж не пробіжить гру за дві хвилини.
+	Plan = {
+		Fuses = { 4, 5, 6, 7, 8, 9 }, -- запобіжники
+		WarmUp = { 40, 45, 50, 55, 60, 60 }, -- секунд розганяється генератор (хтось має бути поруч)
+		Valves = { 3, 3, 4, 4, 5, 5 }, -- вентилі (не більше 5), відкриваються по одному
+		Pressure = { 25, 30, 35, 40, 45, 45 }, -- секунд спадає тиск між вентилями
+		Tags = { 6, 7, 8, 9, 10, 12 }, -- бирки пацієнтів (не більше 12)
+		ExitOpen = { 25, 28, 32, 36, 40, 45 }, -- секунд відчиняються ворота у фіналі
+		Batteries = { 4, 5, 5, 6, 6, 7 }, -- на кожну частину лікарні
+		Mannequins = { 2, 2, 3, 3, 4, 4 },
+	},
+	SearchTime = 2, -- скільки тримати E, щоб обшукати меблі
+	GeneratorRadius = 45, -- як близько треба бути, поки генератор розганяється
 
 	-- Скрімери (секунди між ними)
-	ScareMin = 11,
-	ScareMax = 24,
-	StrongScareCooldown = 28, -- найменша пауза між сильними скрімерами за таймером
-	RoomScareChance = 0.4, -- шанс, що в новій кімнаті щось чекає
-	TrapScareCooldown = 14, -- пауза для скрімерів-пасток (після ключа, записки, дверей)
-	ClosetPeekChance = 0.55, -- як часто вона зазирає в шафу
+	ScareMin = 40,
+	ScareMax = 75,
+	StrongScareCooldown = 100, -- найменша пауза між сильними скрімерами
+	RoomScareChance = 0.2, -- шанс, що в новій кімнаті щось чекає
+	TrapScareCooldown = 90, -- пауза для скрімерів-пасток (після ключа, записки, дверей)
+	FalseAlarmChance = 0.35, -- як часто після моторошної тиші спершу НІЧОГО не стається
+	ClosetPeekChance = 0.25, -- як часто вона зазирає в шафу
 }
 
 return Config

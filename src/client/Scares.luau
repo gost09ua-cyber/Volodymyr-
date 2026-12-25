@@ -15,7 +15,7 @@ local Controls = require(script.Parent.Controls)
 local World = require(script.Parent.World)
 local Story = require(script.Parent.Story)
 
-local Scares = { strong = {}, soft = {}, recent = {} }
+local Scares = { strong = {}, soft = {} }
 local player = Players.LocalPlayer
 local running = false -- один скрімер за раз
 local caughtNow = false
@@ -542,18 +542,45 @@ local function runScare(fn)
 	return success and result
 end
 
+-- ТИША ПЕРЕД СКРІМЕРОМ: гул зникає, ліхтарик блимає, позаду хтось ступає щораз ближче.
+-- Інколи після цього нічого не стається... і лякає трохи пізніше, коли людина видихнула.
+local function calmEnough()
+	return ok() and not World.chasing and not player:GetAttribute("Hidden") and not workspace:GetAttribute("Final")
+end
+local function tension()
+	World.hush = 1
+	local gap = 0.9 + math.random() * 0.6
+	for i = 1, 5 do
+		task.wait(gap)
+		if not calmEnough() then
+			World.hush = 0
+			return false
+		end
+		local e = eye()
+		Sfx.at("Step", floorPos(e.Position) - flat(e.LookVector) * (19 - i * 3), 0.5 + i * 0.12, 0.6, 60, 2)
+	end
+	task.wait(1.2)
+	World.hush = 0
+	if math.random() < Config.FalseAlarmChance then
+		task.wait(3 + math.random() * 6)
+	end
+	return calmEnough()
+end
+
+local recent = {} -- окремо для сильних і слабких: повтор лише тоді, коли показали майже всі
 local function pickFrom(pool)
 	local names = {}
 	for name in pool do
 		table.insert(names, name)
 	end
-	-- не повторюємо чотири останні, щоб ніколи не можна було вгадати
-	for _ = 1, 9 do
+	recent[pool] = recent[pool] or {}
+	local seen = recent[pool]
+	for _ = 1, 24 do
 		local name = names[math.random(#names)]
-		if not table.find(Scares.recent, name) and runScare(pool[name]) then
-			table.insert(Scares.recent, name)
-			if #Scares.recent > 4 then
-				table.remove(Scares.recent, 1)
+		if not table.find(seen, name) and runScare(pool[name]) then
+			table.insert(seen, name)
+			if #seen > #names - 3 then
+				table.remove(seen, 1)
 			end
 			return true
 		end
@@ -584,7 +611,7 @@ function Scares.init()
 
 	local calmUntil, strongAt, trapAt, trapReady = 0, 0, nil, 0
 	-- пастки: лякаємо саме тоді, коли людина зраділа знахідці
-	local TRAPS = { Keys = 0.8, Paper = 0.6, Valve = 0.5, WrongCode = 0.8, Door = 0.6, Pickup = 0.3 }
+	local TRAPS = { Keys = 0.5, Paper = 0.25, Valve = 0.35, WrongCode = 0.8, Door = 0.4 }
 	World.onEvent = function(name, pos)
 		local chance = TRAPS[name]
 		local now = os.clock()
@@ -601,9 +628,9 @@ function Scares.init()
 			local now = os.clock()
 			local playing = ok()
 			if playing and not wasPlaying then
-				calmUntil = now + 14 -- спершу дай людині видихнути
-				strongAt = now + 26
-				trapAt, trapReady = nil, now + 8
+				calmUntil = now + 35 -- спершу дай людині видихнути
+				strongAt = now + 70
+				trapAt, trapReady = nil, now + 45
 				if player:GetAttribute("Lives") == player:GetAttribute("MaxLives") then
 					table.clear(visited)
 				end
@@ -619,6 +646,13 @@ function Scares.init()
 					end
 				end
 				wasHidden = hidden
+				local level = Config.Difficulty[workspace:GetAttribute("Difficulty") or Config.DefaultDifficulty]
+				local pause = Config.StrongScareCooldown * level.Scares
+				if World.chasing then
+					-- справжня погоня страшніша за будь-який скрімер: після неї даємо спокій
+					calmUntil = math.max(calmUntil, now + 20)
+					strongAt = math.max(strongAt, now + 45)
+				end
 				-- не заважаємо справжній погоні
 				if not hidden and not World.chasing and not workspace:GetAttribute("Final") then
 					local cx, cy = Nav.toCell(eye().Position)
@@ -633,19 +667,19 @@ function Scares.init()
 					if trapAt and now > trapAt then
 						trapAt = nil
 						if pickFrom(Scares.strong) then
-							strongAt = os.clock() + Config.StrongScareCooldown * 0.6
-							calmUntil = math.max(calmUntil, os.clock() + 8)
+							strongAt = os.clock() + pause
+							calmUntil = math.max(calmUntil, os.clock() + 25)
 						end
 					elseif now > calmUntil then
-						local power = workspace:GetAttribute("Power") == true
-						if now > strongAt and math.random() < (if power then 0.75 else 0.6) and pickFrom(Scares.strong) then
-							strongAt = os.clock() + Config.StrongScareCooldown
+						if now > strongAt then
+							if tension() and pickFrom(Scares.strong) then
+								strongAt = os.clock() + pause
+							end
 						else
 							pickFrom(Scares.soft)
 						end
 						local span = math.random(Config.ScareMin, Config.ScareMax)
-						local level = Config.Difficulty[workspace:GetAttribute("Difficulty") or Config.DefaultDifficulty]
-						calmUntil = os.clock() + span * level.Scares * (if power then 0.8 else 1)
+						calmUntil = os.clock() + span * level.Scares
 					end
 				end
 			end

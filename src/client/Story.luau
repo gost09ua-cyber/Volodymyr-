@@ -144,11 +144,14 @@ function Story.hint(str, once)
 end
 
 local WHY = {
-	fuse = "Запобіжник лежить %s. Він світиться жовтим",
+	fuse = "Запобіжник захований %s. Обшукуй меблі",
 	power = "Запобіжники в тебе. Неси їх %s",
-	red = "Червоний ключ тобі потрібен. Дорога: %s",
-	blue = "Синій ключ відкриє шлях далі. Дорога: %s",
+	red = "Червоний ключ: %s",
+	blue = "Синій ключ: %s",
 	note = "Записка з цифрою коду %s",
+	map = "Мапа лежить %s і світиться блакитним",
+	tag = "Бирка пацієнта %s. Обшукуй меблі",
+	board = "Бирки в тебе. Неси їх %s",
 	valve = "Дорога %s. Тримай E, доки не закриється",
 	safe = "Код зібрано! Дорога %s",
 	exit = "Усе готово. Біжи %s!",
@@ -178,8 +181,14 @@ local function watchHints()
 			elseif not player:GetAttribute("Light") then
 				said = Story.hint(if keyboard then "Натисни F, щоб увімкнути ліхтарик" else "Торкнись «СВІТЛО», щоб увімкнути ліхтарик", "light")
 			end
-			if not said then
+			if not said and not workspace:GetAttribute("MapFound") then
+				said = Story.hint("Спершу знайди мапу: вона світиться блакитним на меблях у сусідній кімнаті", "findmap")
+			end
+			if not said and workspace:GetAttribute("MapFound") then
 				said = Story.hint(if keyboard then "Мапа праворуч показує, куди йти. M — збільшити" else "Мапа вгорі показує, куди йти. Торкнись, щоб збільшити", "map")
+			end
+			if not said then
+				said = Story.hint(if keyboard then "Речі сховані в меблях. Підійди до стола чи полиці й тримай E" else "Речі сховані в меблях. Підійди до стола чи полиці й тримай кнопку", "search")
 			end
 			if not said and (player:GetAttribute("Battery") or 100) < 30 then
 				said = Story.hint("Батарейка сідає. Шукай зелені батарейки на столах і полицях", "battery")
@@ -188,8 +197,8 @@ local function watchHints()
 				said = Story.hint("Біг чутно здалеку. Ходи пішки, а біжи тільки тоді, коли женуться", "noise")
 			end
 			-- давно нічого не знаходиш: підказуємо наступний крок
-			if #Map.goals ~= count then
-				count, since = #Map.goals, now
+			if Map.steps ~= count then
+				count, since = Map.steps, now
 			elseif not said and now - since > 70 and Map.goals[1] then
 				local g = Map.goals[1]
 				said = Story.hint(string.format(WHY[g.kind] or "Йди %s", g.where))

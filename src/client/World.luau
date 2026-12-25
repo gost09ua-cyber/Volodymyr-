@@ -21,6 +21,7 @@ local World = {
 	chasing = false,
 	state = "none", -- стан істоти: patrol | alert | investigate | search | chase
 	blackoutUntil = 0,
+	hush = 0, -- 1 = моторошна тиша перед скрімером: гул стихає, ліхтарик блимає
 	onEvent = nil :: any, -- сюди скрімери підписуються на події світу
 }
 local player = Players.LocalPlayer
@@ -73,7 +74,11 @@ local function playerPos()
 end
 World.playerPos = playerPos
 
+local hushNow = 0
 local EVENTS = {
+	Found = function(p) Sfx.at("DoorCreak", p, 0.5, 2.2, 40, 1.5) end,
+	Empty = function(p) Sfx.at("DoorCreak", p, 0.35, 2.6, 30, 1) end,
+	ValveReady = function(p) Sfx.at("Steam", p, 1, 1.5, 160, 3) end,
 	Pickup = function(p) Sfx.at("Button", p, 1, 0.8, 60) end,
 	Keys = function(p) Sfx.at("Keys", p, 1.2, 1, 80) end,
 	Paper = function(p) Sfx.at("Paper", p, 1.2, 1, 60) end,
@@ -247,7 +252,12 @@ function World.init()
 			near = math.max(near, 0.6)
 		end
 		Fx.danger += (near - Fx.danger) * math.min(1, dt * 3)
-		Controls.flicker = math.clamp(1 - (World.monsterDist - 10) / 34, 0, 1)
+		hushNow += (World.hush - hushNow) * math.min(1, dt * 1.5)
+		Controls.flicker = math.max(math.clamp(1 - (World.monsterDist - 10) / 34, 0, 1), hushNow * 0.75)
+		if player:GetAttribute("InMatch") then
+			loops.Ambience.Volume = 0.5 * (1 - hushNow)
+			loops.Drone.Volume = 0.3 * (1 - hushNow)
+		end
 		loops.Heartbeat.Volume = Fx.danger * 1.6
 		loops.Heartbeat.PlaybackSpeed = 0.75 + Fx.danger * 0.75
 		local chaseVol = if World.chasing and alive then 0.9 else 0

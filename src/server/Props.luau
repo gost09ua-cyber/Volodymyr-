@@ -400,14 +400,14 @@ function Props.note(parent, cf, digit, order)
 end
 
 -- ===== ОБ'ЄКТИ ЗАВДАНЬ =====
-function Props.generator(parent, b)
+function Props.generator(parent, b, fuses)
 	local m = model(parent, "Generator")
 	part(m, "Body", Vector3.new(5, 3.4, 2.6), at(b, 0, 1.9, 1.6), C(84, 90, 62), M.CorrodedMetal)
 	part(m, "Pipe", Vector3.new(5.8, 0.6, 0.6), at(b, 0, 6.5, 0.8) * CFrame.Angles(0, 0, math.pi / 2), RUST, M.CorrodedMetal, { Shape = Enum.PartType.Cylinder })
 	local panel = part(m, "Panel", Vector3.new(3.2, 1.8, 0.2), at(b, -0.4, 2.4, 3), DARK, M.Metal)
 	local slots = {}
-	for i = 1, 3 do
-		slots[i] = part(m, "Slot", Vector3.new(0.5, 1.1, 0.15), at(b, -1.4 + (i - 1), 2.4, 3.12), C(50, 14, 10), M.SmoothPlastic)
+	for i = 1, fuses do
+		slots[i] = part(m, "Slot", Vector3.new(1.5 / fuses, 1.1, 0.15), at(b, -0.4 + ((i - 0.5) / fuses - 0.5) * 2.9, 2.4, 3.12), C(50, 14, 10), M.SmoothPlastic)
 	end
 	return { model = m, panel = panel, slots = slots }
 end
@@ -420,6 +420,45 @@ function Props.valve(parent, b)
 	local lamp = part(m, "Indicator", Vector3.new(0.5, 0.5, 0.3), at(b, 0, 5.8, 1.1), C(255, 30, 20), M.Neon)
 	local l = Props.light(lamp, C(255, 30, 20), 8, 0.8)
 	return { model = m, wheel = wheel, lamp = lamp, light = l }
+end
+
+-- план лікарні: знайдеш його — і в усієї команди з'являється мапа
+function Props.map(parent, cf)
+	local m = model(parent, "HospitalMap")
+	local paper = part(m, "Paper", Vector3.new(2, 0.06, 1.5), cf * CFrame.new(0, 0.06, 0) * CFrame.Angles(0, 0.2, 0), C(150, 190, 220), M.SmoothPlastic, { CanCollide = false })
+	Props.text(paper, Enum.NormalId.Top, "МАПА", C(20, 40, 90))
+	Props.light(paper, C(120, 190, 255), 12, 1.4)
+	return m, paper
+end
+
+-- бирка пацієнта на шнурку
+function Props.tag(parent, cf)
+	local m = model(parent, "Tag")
+	local plate = part(m, "Plate", Vector3.new(0.9, 0.08, 0.6), cf * CFrame.new(0, 0.1, 0), C(196, 190, 170), M.Metal, { CanCollide = false })
+	part(m, "Cord", Vector3.new(0.9, 0.04, 0.06), cf * CFrame.new(-0.7, 0.08, 0) * CFrame.Angles(0, 0.4, 0), C(90, 20, 16), M.Fabric, { CanCollide = false })
+	Props.light(plate, C(255, 120, 170), 6, 0.8)
+	return m, plate
+end
+
+-- дошка з дванадцятьма гачками в палаті 13
+function Props.board(parent, b)
+	local m = model(parent, "TagBoard")
+	local wood = part(m, "Wood", Vector3.new(5, 3.6, 0.25), at(b, 0, 4.6, 0.25), C(58, 40, 28), M.WoodPlanks)
+	local title = part(m, "Title", Vector3.new(5, 0.8, 0.12), at(b, 0, 6.9, 0.25), C(20, 18, 18), M.Metal)
+	local _, gui = Props.text(title, Enum.NormalId.Front, "ПАЛАТА 13", C(255, 150, 180))
+	gui.LightInfluence = 0
+	local hooks = {}
+	for i = 1, 12 do
+		local x, y = -1.8 + (i - 1) % 4 * 1.2, 5.7 - (i - 1) // 4 * 1.1
+		part(m, "Hook", Vector3.new(0.1, 0.1, 0.3), at(b, x, y + 0.35, 0.5), METAL, M.Metal, { CanCollide = false })
+		hooks[i] = at(b, x, y, 0.45)
+	end
+	Props.light(wood, C(255, 120, 160), 10, 0.7)
+	local function hang(i, name)
+		local plate = part(m, "Hung", Vector3.new(0.95, 0.6, 0.06), hooks[i], C(196, 190, 170), M.Metal, { CanCollide = false })
+		Props.text(plate, Enum.NormalId.Front, name, C(120, 16, 16))
+	end
+	return { model = m, wood = wood, hang = hang }
 end
 
 function Props.safe(parent, b)

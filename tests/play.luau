@@ -198,6 +198,32 @@ local function collect(name, zone)
 		end
 	end
 end
+-- важливі речі спершу треба знайти: обшукати меблі, потім узяти
+local function seek(kind)
+	while match.running do
+		local e
+		for _, x in match.lost do
+			if x.kind == kind then
+				e = x
+			end
+		end
+		if not e then
+			return
+		end
+		if not e.prompt then
+			local s = e.spot
+			local cx, cy = Nav.toCell(s.cf.Position)
+			assert(Nav.roomAt(cx, cy), "схованка не в кімнаті")
+			use(s.handle, s.prompt, function()
+				return e.prompt ~= nil
+			end)
+		else
+			use(e.handle, e.prompt, function()
+				return not table.find(match.lost, e)
+			end)
+		end
+	end
+end
 local function promptOf(p)
 	return p:FindFirstChildOfClass("ProximityPrompt")
 end
@@ -205,7 +231,7 @@ end
 if passive then
 	-- бот стоїть зі світлом: монстр мусить його знайти й тричі спіймати
 	match:toggleLight(bots[1])
-	run(900, function()
+	run(1800, function()
 		return ending ~= nil
 	end)
 	assert(ending and not ending.won, "монстр не впорався з нерухомим гравцем")
@@ -228,34 +254,66 @@ end
 use(match.map.doors.Red.lock, promptOf(match.map.doors.Red.lock))
 assert(match.team.red or not match.doors.Red, "двері відчинились без ключа")
 
-collect("Fuse")
-use(match.map.generator.panel, promptOf(match.map.generator.panel), function()
-	return match.power
+assert(not match.mapFound and not ws:GetAttribute("MapFound"))
+collect("HospitalMap")
+assert(match.mapFound or not match.running, "мапу не знайдено")
+-- звичайне обшукування порожніх меблів
+for _, spot in match.map.spots[1] do
+	if not spot.entry and spot.prompt then
+		use(spot.handle, spot.prompt, function()
+			return spot.searched
+		end)
+		break
+	end
+end
+seek("fuse")
+local gen = match.map.generator
+use(gen.panel, promptOf(gen.panel), function()
+	return match.warm or match.power
 end)
-collect("Key", 1)
-collect("Note", 1)
+assert(not match.power, "генератор увімкнувся без розгону")
+for _ = 1, 40 do
+	local b = any()
+	if not b or match.power or not match.running then
+		break
+	end
+	walk(b, gen.panel.Position, 12)
+	run(8, function()
+		return match.power
+	end)
+end
 collect("Battery", 1)
-collect("Medkit", 1)
 if match.running then
 	assert(match.power, "генератор не запустився")
-	assert(match.team.red, "немає червоного ключа")
+	seek("red")
+	seek("note")
 	use(match.map.doors.Red.lock, promptOf(match.map.doors.Red.lock), function()
 		return match.doors.Red
 	end)
 	assert(match.doors.Red or not match.running, "червоні двері")
-	for _, v in match.map.valves do
-		use(v.wheel, promptOf(v.wheel), function()
+	seek("tag")
+	seek("note")
+	for i, v in match.map.valves do
+		run(60, function()
+			return match.valve >= i or not match.running
+		end)
+		assert(match.valve == i or not match.running, "вентиль не по черзі")
+		use(v.wheel, v.prompt, function()
 			return v.done
 		end)
 	end
-	collect("Key", 2)
-	collect("Note", 2)
+	seek("blue")
 	if match.running then
 		use(match.map.doors.Blue.lock, promptOf(match.map.doors.Blue.lock), function()
 			return match.doors.Blue
 		end)
 	end
-	collect("Note", 3)
+	seek("note")
+	seek("tag")
+	local board = match.map.board.wood
+	use(board, promptOf(board), function()
+		return match.team.hung == match.plan.Tags
+	end)
 end
 if match.running then
 	local safe = match.map.safe

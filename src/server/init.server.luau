@@ -29,7 +29,7 @@ local function localMatch(players, diff)
 	if Match.current then
 		return false, "Зараз уже хтось грає на цьому сервері. Зачекай трохи"
 	end
-	local match = Match.new(toLobby, diff)
+	local match = Match.new(toLobby, diff, #players)
 	for _, player in players do
 		if player.Parent then
 			match:add(player)
@@ -150,7 +150,7 @@ if IS_MATCH_SERVER then
 			task.wait(8 * attempt)
 		end
 	end
-	local match = Match.new(backToLobby, if type(data) == "table" then data.diff else nil)
+	local match = Match.new(backToLobby, if type(data) == "table" then data.diff else nil, #Players:GetPlayers())
 	for _, p in Players:GetPlayers() do
 		match:add(p)
 	end

@@ -16,9 +16,9 @@ for _, r in MapData.Rooms do
 	end
 end
 
-function Mannequins.new(nav, parent, hooks)
+function Mannequins.new(nav, parent, hooks, count)
 	local self = setmetatable({ nav = nav, hooks = hooks, list = {}, now = 0, tick = 0 }, Mannequins)
-	for i = 1, Config.MannequinCount do
+	for i = 1, count do
 		local pos = Nav.toWorld(HOME.x + i, HOME.y + 1)
 		local model, root = Props.mannequin(parent, CFrame.new(pos), true)
 		self.list[i] = { model = model, root = root, home = pos, pos = pos, rest = 0, moving = false }
