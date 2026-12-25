@@ -277,6 +277,7 @@ function Hud.showEnding(won, names, seconds)
 	ending.Info.Text = if won then `Вижили: {table.concat(names, ", ")}\nЧас: {time}` else `Час: {time}\nСпробуйте ще раз...`
 end
 
+local mapOpen = false
 local function refreshPlayer()
 	local inMatch = player:GetAttribute("InMatch") == true
 	matchFrame.Visible = inMatch
@@ -300,8 +301,15 @@ local function refreshPlayer()
 	end
 	lobbyHint.Visible = not onPad -- не закриваємо табло над воротами
 	if touchFrame then
-		touchFrame.Visible = PHONE and player:GetAttribute("Alive") == true
+		touchFrame.Visible = PHONE and not mapOpen and player:GetAttribute("Alive") == true
 	end
+end
+
+-- велика мапа: ховаємо завдання й кнопки, щоб не налазили одне на одне
+function Hud.setMapOpen(open)
+	mapOpen = open
+	objectives.Visible = not open
+	refreshPlayer()
 end
 
 function Hud.init()

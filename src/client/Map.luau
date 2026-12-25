@@ -87,6 +87,8 @@ local function refreshBig()
 		p.Label.Visible = big
 	end
 	frame.Visible = found()
+	frame.BackgroundTransparency = if big then 0.06 else 0.25
+	Hud.setMapOpen(big and found())
 end
 function Map.toggle()
 	if found() then
