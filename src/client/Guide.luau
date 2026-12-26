@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Shared.Config)
 local MapData = require(ReplicatedStorage.Shared.MapData)
 local Fx = require(script.Parent.CameraFx)
 local Hud = require(script.Parent.Hud)
@@ -33,6 +34,14 @@ function Guide.init()
 	make("TextLabel", { Name = "Label", Text = "", BackgroundTransparency = 1, Font = Enum.Font.Oswald, TextScaled = true, TextColor3 = C(255, 222, 150), Size = UDim2.fromScale(0.8, 0.76), Position = UDim2.fromScale(0.16, 0.12) }, banner)
 	local marker = make("Frame", { Name = "Marker", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromScale(0.1, 0.1), SizeConstraint = Enum.SizeConstraint.RelativeYY, BackgroundTransparency = 1, Visible = false }, parent)
 	make("TextLabel", { Name = "Far", Text = "", BackgroundTransparency = 1, Font = Enum.Font.Oswald, TextScaled = true, TextColor3 = C(255, 255, 255), TextStrokeTransparency = 0.2, Size = UDim2.fromScale(2, 0.34), Position = UDim2.fromScale(-0.5, 0.86) }, marker)
+
+	-- гра чи ніч щойно почалась: час «застрягли» рахуємо заново
+	local fresh = 0
+	local function restart()
+		fresh = os.clock()
+	end
+	player:GetAttributeChangedSignal("InMatch"):Connect(restart)
+	workspace:GetAttributeChangedSignal("Calm"):Connect(restart)
 
 	local shown, icon, bannerIcon = nil, nil, nil
 	RunService.Heartbeat:Connect(function()
@@ -65,6 +74,10 @@ function Guide.init()
 		end
 		local far = (Vector3.new(goal.X, pos.Y, goal.Z) - pos).Magnitude
 		local helps = g.main or os.clock() - Map.since > STUCK
+		local diff = Config.Difficulty[workspace:GetAttribute("Difficulty") or Config.DefaultDifficulty]
+		if diff.Stuck and not workspace:GetAttribute("Calm") then
+			helps = os.clock() - math.max(Map.since, fresh) > diff.Stuck -- «СТРАШНО»: спершу шукаєте самі
+		end
 		marker.Visible = helps and not player:GetAttribute("Hidden") and player:GetAttribute("Alive") == true and far > (if g.main or other then 12 else 16)
 		if not marker.Visible then
 			return

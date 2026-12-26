@@ -70,6 +70,8 @@
 
  Усі тексти лежать у `src/shared/Story.luau`.
 
+Значок, що веде до цілі просто в кімнатах: на «ЛЕГКО» видно одразу, на «СТРАШНО» — лише коли команда `Stuck` секунд (90) нічого не зробила, на «КОШМАР» його немає.
+
 ## Статуси й таблиця найкращих
 
 Над головою в лобі видно статус: **Новачок** → **Стажер** (утік на «ЛЕГКО») → **Репортер** («СТРАШНО») → **Легенда палати 13** («КОШМАР»). За втечу дають 1, 3 або 10 балів (`Points` у `Config.Difficulty`), десятка найкращих висить на стенді у дворі й оновлюється щохвилини. Перемоги й налаштування зберігаються назавжди (`src/server/Stats.luau`). У Studio це працює лише з увімкненим Game Settings → Security → Enable Studio Access to API Services, і тоді пише в окрему таблицю.
@@ -95,7 +97,7 @@
 ```sh
 rojo build -o Palata13.rbxl      # зібрати файл гри з src/
 LUNE=lune tests/run.sh 1 20      # боти проходять гру в емуляторі, без Studio
-lune run tests/extra scares      # також: teleport | reserved | leave | closet | closet bed | floors | show | stats | retry | bag | turns | dolls | buttons | admin
+lune run tests/extra scares      # також: teleport | reserved | leave | closet | closet bed | floors | show | stats | retry | guide | bag | turns | dolls | buttons | admin
 lune run tests/team 5 6          # скільки триває гра для команди з 6
 python3 tests/lang.py            # переклади
 ```

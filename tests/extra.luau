@@ -1,5 +1,5 @@
 --!nocheck
--- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | dolls | buttons | admin | bag | turns | show | stats | retry
+-- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | dolls | buttons | admin | bag | turns | show | stats | retry | guide
 local process = require("@lune/process")
 local Mock = require("./mock")
 local V3 = require("@lune/roblox").Vector3
@@ -178,6 +178,64 @@ elseif what == "bag" then
 	assert(hud.Bag.Visible)
 	hud.Tools.Settings.Activated:Fire()
 	assert(hud.Settings.Visible and not hud.Bag.Visible, "два вікна одразу")
+elseif what == "guide" then
+	-- значок у кімнатах: «ЛЕГКО» — одразу, «СТРАШНО» — лише коли команда застрягла, «КОШМАР» — ніколи
+	local p = Mock.addPlayer("Anna")
+	run(1)
+	Mock.localPlayer = p
+	Mock.service("Players").LocalPlayer = p
+	local client = Mock.context(false)
+	client.client = true
+	Mock.task.spawn(function()
+		client.load(Mock.clientTree)
+	end)
+	table.insert(contexts, client)
+	run(1)
+	local ws = Mock.service("Workspace")
+	local gui
+	for _, d in p.PlayerGui:GetDescendants() do
+		if d.Name == "Marker" and d:FindFirstChild("Far") then
+			gui = d
+		end
+	end
+	assert(gui, "немає значка")
+	local now = gui.Parent:FindFirstChild("Now")
+	for level, expect in { "одразу", "застрягли", "ніколи" } do
+		local m = Match.new(function() end, level)
+		m:add(p)
+		if m.calm then
+			run(2)
+			assert(gui.Visible or level == 3, "під час зйомки значок має вести до кадру")
+		end
+		run(520, function()
+			return not m.calm
+		end)
+		assert(not m.calm, "ніч не настала")
+		m.records[p].safeUntil = math.huge
+		m.records[p].lives = 999
+		m.mapFound = true
+		ws:SetAttribute("MapFound", true)
+		m.team.fuses = 1 -- точна мета: до генератора
+		local function step()
+			m.steps += 1
+			m:pushState()
+		end
+		step()
+		ws.CurrentCamera.CFrame = Mock.CFrame.new(m.nav.toWorld(2, 2) + Mock.CFrame.new(0, 5, 0).Position)
+		run(3)
+		assert(now.Visible == (level < 3), "рядок «куди зараз»")
+		assert(gui.Visible == (level == 1), expect .. ": одразу після кроку")
+		run(80)
+		assert(gui.Visible == (level == 1), expect .. ": ще рано")
+		run(12)
+		assert(gui.Visible == (level < 3), expect .. ": застрягли")
+		step()
+		run(1)
+		assert(gui.Visible == (level == 1), expect .. ": знову просунулись")
+		m:destroy()
+		p:SetAttribute("InMatch", nil)
+		run(2)
+	end
 elseif what == "retry" then
 	-- справжній сервер: сховище мовчить саме під час втечі, а перемога однаково зберігається, коли гравець виходить
 	local Stats = server.require(Mock.serverTree:FindFirstChild("Stats"))

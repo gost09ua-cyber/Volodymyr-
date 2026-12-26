@@ -50,6 +50,7 @@ local Config = {
 			Points = 3,
 			Lives = 3, Release = 15, Delay = 300, Hunt = 18, Tires = true, Reaction = 2.2, Sight = 0.88, Speed = 0.93, Rest = 1.3,
 			Near = 0.1, Avoid = 0.6, Lose = 2.5, Scares = 1, ShowMonster = false, Goals = 2, PullOut = false,
+			Stuck = 90, -- значок просто в кімнатах з'являється, лише коли команда стільки секунд нічого не зробила
 			Doll = { Speed = 7, Range = 42, Wake = 1.8, Grace = 3, Rest = 90, Hurt = true },
 		},
 		{
