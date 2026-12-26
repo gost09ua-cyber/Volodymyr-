@@ -204,6 +204,8 @@ GENERATOR ZEPSUTY! Znajdźcie nowe bezpieczniki
 Sejf nie ma prądu. Najpierw uruchom generator
 Ty wybierasz poziom trudności
 Poziom trudności wybiera pierwsza osoba w windzie
+Wysiądźcie z busa
+Dojdźcie do szpitala
 Plakietki
 Gaz
 CZĘŚĆ 1: NOCNA AUDYCJA
@@ -271,5 +273,8 @@ GDZIE MOJA TWARZ?
 PATRZ NA NICH
 ZOSTAŃ Z NAMI
 Zepsułam generator. W ciemności on śpi. Nie budźcie go.
+Jesteśmy na miejscu. Szpital jest tuż za bramą. Ja czekam tutaj, przy monitorach.
+Dziwne. Na bramie pali się świeca. Od dwudziestu lat nikogo tu nie ma.
+NOCNA AUDYCJA
 CICHA PRZYSTAŃ
 ]==]

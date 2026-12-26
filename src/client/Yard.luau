@@ -15,9 +15,11 @@ local Hud = require(script.Parent.Hud)
 local World = require(script.Parent.World)
 local Creature = require(script.Parent.Creature)
 
-local Yard = { loops = 0 } -- loops: скільки разів ліс уже завернув гравця назад
+-- loops: скільки разів ліс уже завернув гравця назад; trip: команда приїхала до лікарні в самій грі (Arrive.luau)
+local Yard = { loops = 0, trip = false }
 local player = Players.LocalPlayer
-local O = MapData.LOBBY
+local O = MapData.LOBBY -- від цієї точки рахується все; на початку гри вона переїжджає до справжньої лікарні
+local homes = {} -- де висіло те, що хитається
 local C, V, A = Color3.fromRGB, Vector3.new, CFrame.Angles
 local FLASH = C(205, 215, 255)
 local GLASS = O + V(0, 3, -114) -- скляні двері в кінці зали
@@ -112,14 +114,13 @@ function Yard.intro()
 end
 
 -- ===== погода: у залі темніше, у лісі туман густішає =====
+-- hall: під дахом; deep: 0 біля воріт, 1 у глибині лісу; dry: наскільки відсунути дощ, щоб не лило крізь дах
 local rain: any
-local function weather(p, dt)
+local function weather(p, dt, hall, deep, dry)
 	local mood = World.haze
 	if not mood then
 		return
 	end
-	local hall = inHall(p)
-	local deep = math.clamp((p.Z - 84) / 60, 0, 1) -- 0 біля воріт, 1 у глибині лісу
 	local k = math.min(1, dt * 3)
 	mood.Density += ((if hall then 0.2 else 0.36 + deep * 0.3) - mood.Density) * k
 	mood.Haze += ((if hall then 0 else 1.6 + deep * 1.2) - mood.Haze) * k
@@ -138,7 +139,7 @@ local function weather(p, dt)
 	end
 	rain.Drops.Enabled = not hall
 	-- над самою лікарнею дощу не сиплемо: інакше краплі падали б крізь дах у залу
-	rain.CFrame = CFrame.new(O + V(p.X, p.Y + 34, math.max(p.Z - 6, -18)))
+	rain.CFrame = CFrame.new(O + V(p.X, p.Y + 34, math.max(p.Z - 6, -18) + (dry or 0)))
 end
 
 -- ===== вікна лікарні живуть своїм життям =====
@@ -172,8 +173,8 @@ end
 local SPOTS = { V(0.9, 21.6, -62.6), V(-1.1, 21.6, -62.4), V(2.4, 21.6, -58), V(-4.6, 21.6, -57.6) }
 local shade: any, shadeAt, shadeSpot, shadeUntil = nil, 0, SPOTS[1], 0
 local struck = false -- мить, коли тінь видно у спалаху блискавки
-local function watcher(p, now, dt)
-	if p.Z < -30 or p.Z > 120 then
+local function watcher(p, now, dt, seen, near)
+	if not seen then
 		if shade then
 			shade:destroy()
 			shade = nil
@@ -190,12 +191,90 @@ local function watcher(p, now, dt)
 		shadeUntil, shadeAt = now + math.random(11, 24), now + 0.45
 		shadeSpot = SPOTS[math.random(#SPOTS)]
 	end
-	local near = p.Z < -2 and math.abs(p.X) < 40
 	redLight = if now < shadeAt then 0 else 1
 	if now > shadeAt and not struck then
 		local at = O + (if near then V(0, -80, 0) else shadeSpot)
 		local eye = O + p
 		shade:pose(CFrame.lookAt(at, V(eye.X, at.Y, eye.Z)), dt, 0, "idle")
+	end
+end
+
+-- ===== гроза: блискавка освітлює двір, грім доходить пізніше. Інколи в спалаху видно ще когось =====
+local stormAt, flash = os.clock() + 20, 0
+local function storm(now, hall)
+	if now > stormAt then
+		stormAt = now + math.random(28, 55)
+		flash = if hall then 0 else 1
+		if flash > 0 and shade and not Sfx.soft and math.random() < 0.5 then
+			local cam = workspace.CurrentCamera.CFrame
+			local flat = V(cam.LookVector.X, 0, cam.LookVector.Z)
+			if flat.Magnitude > 0.1 then
+				local at = V(cam.X, 0, cam.Z) + flat.Unit * 46 + V(math.random(-8, 8), 0, 0)
+				struck = true
+				shade:pose(CFrame.lookAt(at, V(cam.X, at.Y, cam.Z)), 0, 0, "reach")
+				task.delay(0.55, function()
+					struck = false
+				end)
+			end
+		end
+		task.delay(1.4, function()
+			if inYard() or Yard.trip then
+				Sfx.play("Thunder", if hall then 0.4 else 0.7, 0.8, 8)
+			end
+		end)
+	end
+	local mood = Lighting:FindFirstChild("Mood")
+	if flash > 0 and mood then
+		flash = math.max(0, flash - 0.03)
+		local k = if flash > 0.75 or (flash < 0.55 and flash > 0.35) then 0.3 else 0
+		mood.Brightness = if Sfx.soft then k * 0.3 else k
+		mood.TintColor = if k > 0 then FLASH else C(236, 244, 236)
+	end
+end
+
+-- небо над лікарнею: погода, вікна, тінь і гроза разом. Приїзд (Arrive.luau) користується цим самим
+function Yard.sky(p, now, dt, o)
+	weather(p, dt, o.hall, o.deep, o.dry)
+	windows(now)
+	watcher(p, now, dt, o.seen, o.near)
+	storm(now, o.hall)
+end
+function Yard.clear()
+	flash = 0
+	if rain then
+		rain.Drops.Enabled = false
+	end
+	if shade then
+		shade:destroy()
+		shade = nil
+	end
+end
+function Yard.from(origin)
+	O = origin
+end
+
+-- лампи блимають, підвішене хитається на вітрі, стулки воріт риплять
+function Yard.sway(folder, now, gates)
+	for i, lamp in CollectionService:GetTagged("YardLamp") do
+		local l = lamp:FindFirstChildOfClass("PointLight")
+		if l then
+			local n = math.noise(now * 5, i * 7.3)
+			l.Brightness = (if n > 0.42 then 0.15 else 1 + n * 0.3) * (lamp:GetAttribute("Base") or 1.5)
+		end
+	end
+	for i, m in CollectionService:GetTagged("YardSway") do
+		homes[m] = homes[m] or m:GetPivot()
+		local k = 0.05 + math.max(0, math.noise(now * 0.4, i)) * 0.14
+		m:PivotTo(homes[m] * A(math.sin(now * 1.5 + i) * k, 0, math.sin(now * 1.1 + i * 2) * k))
+	end
+	if gates then
+		for name, side in { GateL = -1, GateR = 1 } do
+			local leaf = folder:FindFirstChild(name)
+			if leaf then
+				homes[leaf] = homes[leaf] or leaf:GetPivot()
+				leaf:PivotTo(homes[leaf] * A(0, side * math.sin(now * 0.6 + side) * 0.05, 0))
+			end
+		end
 	end
 end
 
@@ -331,12 +410,8 @@ local function ride(folder)
 	Fx.fade(1, 0.8)
 end
 
--- «сніг» на екрані телевізора в залі
-local function static(folder)
-	local screen = folder:FindFirstChild("TvScreen")
-	if not screen then
-		return
-	end
+-- «сніг» на екрані старого телевізора; on каже, чи його зараз хтось бачить
+function Yard.snow(screen, on)
 	local gui = Fx.make("SurfaceGui", { Name = "Snow", Face = Enum.NormalId.Front, CanvasSize = Vector2.new(200, 160), LightInfluence = 0, ClipsDescendants = true }, screen)
 	local bars = {}
 	for i = 1, 26 do
@@ -344,7 +419,7 @@ local function static(folder)
 	end
 	task.spawn(function()
 		while screen.Parent do
-			if inYard() and inHall(here()) then
+			if on() then
 				for _, b in bars do
 					b.Position = UDim2.fromScale(math.random() * 1.1 - 0.2, math.random())
 					b.Size = UDim2.fromScale(0.1 + math.random() * 0.6, 0.01 + math.random() * 0.05)
@@ -374,10 +449,9 @@ end
 
 function Yard.init()
 	local folder, cross
-	local sirenAt, crowAt, stormAt, creakAt, teaseAt, chairAt = 0, os.clock() + 12, os.clock() + 20, 0, 0, 0
-	local flash, entered = 0, false
+	local sirenAt, crowAt, creakAt, teaseAt, chairAt = 0, os.clock() + 12, 0, 0, 0
+	local entered = false
 	local loops: any = {}
-	local homes = {}
 
 	task.spawn(function()
 		local lobby = workspace:WaitForChild("Lobby")
@@ -386,7 +460,11 @@ function Yard.init()
 		end
 		folder = lobby
 		cross = portrait(folder)
-		static(folder)
+		if folder:FindFirstChild("TvScreen") then
+			Yard.snow(folder.TvScreen, function()
+				return inYard() and inHall(here())
+			end)
+		end
 		player:GetAttributeChangedSignal("Ride"):Connect(function()
 			ride(folder)
 		end)
@@ -428,20 +506,19 @@ function Yard.init()
 		loops.rain.Volume = if not yard then 0 elseif hall then 0.1 else 0.3
 		loops.buzz.Volume = if hall then 0.12 else 0
 		if not yard then
-			flash = 0
-			if rain then
-				rain.Drops.Enabled = false
-			end
-			if shade then
-				shade:destroy()
-				shade = nil
+			if not Yard.trip then
+				Yard.clear()
 			end
 			return
 		end
 		Hud.showHelp(hall or p.Z < -113) -- у залі й у ліфтах
-		weather(p, dt)
-		windows(now)
-		watcher(p, now, dt)
+		Yard.sky(p, now, dt, {
+			hall = hall,
+			deep = math.clamp((p.Z - 84) / 60, 0, 1),
+			seen = p.Z > -30 and p.Z < 120,
+			near = p.Z < -2 and math.abs(p.X) < 40,
+		})
+		Yard.sway(folder, now, p.Z > 0 and p.Z < 150)
 		local char = player.Character
 		local root = char and char:FindFirstChild("HumanoidRootPart")
 		if root and Yard.wrap(root) then
@@ -454,13 +531,6 @@ function Yard.init()
 			local l = g:FindFirstChildOfClass("PointLight")
 			if l then
 				l.Brightness = 1.6 + math.noise(now * 2, i) * 1.4
-			end
-		end
-		for i, lamp in CollectionService:GetTagged("YardLamp") do
-			local l = lamp:FindFirstChildOfClass("PointLight")
-			if l then
-				local n = math.noise(now * 5, i * 7.3)
-				l.Brightness = (if n > 0.42 then 0.15 else 1 + n * 0.3) * (lamp:GetAttribute("Base") or 1.5)
 			end
 		end
 		-- ліхтарі дороги світять лише поруч із гравцем: спалахують попереду, гаснуть за спиною
@@ -479,21 +549,6 @@ function Yard.init()
 			local on = math.noise(now * 3.1, 4.4) < 0.3 or math.noise(now * 30, 1.7) > 0
 			s:FindFirstChildOfClass("PointLight").Brightness = if on then s:GetAttribute("Base") else 0.05
 			s:FindFirstChildOfClass("SurfaceGui"):FindFirstChildOfClass("TextLabel").TextTransparency = if on then 0 else 0.75
-		end
-		-- хитається на вітрі: ліхтар на ґанку, вивіска в залі, стулки воріт
-		for i, m in CollectionService:GetTagged("YardSway") do
-			homes[m] = homes[m] or m:GetPivot()
-			local k = 0.05 + math.max(0, math.noise(now * 0.4, i)) * 0.14
-			m:PivotTo(homes[m] * A(math.sin(now * 1.5 + i) * k, 0, math.sin(now * 1.1 + i * 2) * k))
-		end
-		if p.Z > 0 and p.Z < 150 then
-			for name, side in { GateL = -1, GateR = 1 } do
-				local leaf = folder:FindFirstChild(name)
-				if leaf then
-					homes[leaf] = homes[leaf] or leaf:GetPivot()
-					leaf:PivotTo(homes[leaf] * A(0, side * math.sin(now * 0.6 + side) * 0.05, 0))
-				end
-			end
 		end
 		if now > sirenAt then
 			sirenAt = now + 0.08
@@ -549,35 +604,6 @@ function Yard.init()
 				Sfx.at("Whisper2", O + V(0, 16, -111), 1, 1, 50, 5)
 			end
 			cross.Visible = close
-		end
-		-- блискавка освітлює двір, грім доходить пізніше. Інколи в спалаху видно ще когось
-		if now > stormAt then
-			stormAt = now + math.random(28, 55)
-			flash = if hall then 0 else 1
-			if flash > 0 and shade and not Sfx.soft and math.random() < 0.5 then
-				local cam = workspace.CurrentCamera.CFrame
-				local flat = V(cam.LookVector.X, 0, cam.LookVector.Z)
-				if flat.Magnitude > 0.1 then
-					local at = V(cam.X, O.Y, cam.Z) + flat.Unit * 46 + V(math.random(-8, 8), 0, 0)
-					struck = true
-					shade:pose(CFrame.lookAt(at, V(cam.X, at.Y, cam.Z)), 0, 0, "reach")
-					task.delay(0.55, function()
-						struck = false
-					end)
-				end
-			end
-			task.delay(1.4, function()
-				if inYard() then
-					Sfx.play("Thunder", if inHall(here()) then 0.4 else 0.7, 0.8, 8)
-				end
-			end)
-		end
-		local mood = Lighting:FindFirstChild("Mood")
-		if flash > 0 and mood then
-			flash = math.max(0, flash - 0.03)
-			local k = if flash > 0.75 or (flash < 0.55 and flash > 0.35) then 0.3 else 0
-			mood.Brightness = if Sfx.soft then k * 0.3 else k
-			mood.TintColor = if k > 0 then FLASH else C(236, 244, 236)
 		end
 		-- гойдалка рипить у такт
 		if now > creakAt then

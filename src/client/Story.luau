@@ -164,6 +164,10 @@ local function watchHints()
 			since, nextAt = now, now + 4
 		end
 		wasPlaying = playing
+		if workspace:GetAttribute("Arrive") then
+			nextAt = now + 5 -- від фургона до дверей ведуть дорога, свічка й значок
+			continue
+		end
 		if playing and now > nextAt then
 			local said = false
 			local lit = player:GetAttribute("Light") or player:GetAttribute("Film")

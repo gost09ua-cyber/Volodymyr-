@@ -60,6 +60,8 @@ local ROWS = {
 	{ y = 29, h = 8, "dark", "boards", "dark", "shutter", "dark", "boards", "warm", "dark" },
 	{ y = 41.4, h = 7.4, "shutter", "dark", "warm", "boards", "dark", "tv", "dark", "boards" },
 }
+-- та сама лікарня в самій грі: струму ще немає, тож світле в лобі тут темне (крім червоного вікна)
+local DARK = { hall = "dark", warm = "dark", tv = "boards" }
 local PANE = {
 	warm = { C(134, 86, 38), M.Neon, C(255, 170, 80) },
 	tv = { C(58, 84, 112), M.Neon, C(130, 180, 255) },
@@ -101,7 +103,7 @@ local function wedge(folder, name, size, cf, color, material)
 	w.Parent = folder
 end
 
-local function facade(folder)
+local function facade(folder, old)
 	local edge = { 0, 22, 35.4, 48 }
 	for row, r in ROWS do
 		local holes = {}
@@ -110,7 +112,7 @@ local function facade(folder)
 				table.insert(holes, { -7, 7, 3, 17 }) -- вхід
 			end
 			table.insert(holes, { x - WIN / 2, x + WIN / 2, r.y - r.h / 2, r.y + r.h / 2 })
-			window(folder, x, r.y, r.h, r[i])
+			window(folder, x, r.y, r.h, old and DARK[r[i]] or r[i])
 		end
 		wall(folder, "Facade", -72, 72, edge[row], edge[row + 1], -65, 2, holes, PLASTER, M.Plaster)
 	end
@@ -140,7 +142,7 @@ local function facade(folder)
 			wedge(folder, "TowerRoof", V(25, 13, 10.5), at(s * 83, 68.1, -68) * A(0, k * math.pi, 0) * CFrame.new(0, 0, -5.25), C(34, 32, 34), M.Slate)
 		end
 		for k = 0, 3 do
-			local lit = s == 1 and k == 3
+			local lit = not old and s == 1 and k == 3
 			local pane = part(folder, "Pane", V(5, 8, 0.4), at(s * 83, 11 + k * 14, -58.9), if lit then PANE.warm[1] else C(8, 10, 14), if lit then M.Neon else M.Glass, SOFT)
 			part(folder, "Sill", V(7, 0.6, 1.2), at(s * 83, 6.7 + k * 14, -58.7), STONE, M.Limestone)
 			part(folder, "WinHead", V(7, 0.8, 1), at(s * 83, 15.4 + k * 14, -58.7), STONE, M.Limestone)
@@ -158,10 +160,19 @@ local function facade(folder)
 	end
 end
 
--- середина: сходи, ґанок із балконом, червоне вікно, вивіска, годинник, що став о 3:13
-local function middle(folder)
+-- лампочка ґанку. old: поки немає струму, вона темна
+local function bulbAt(parent, size, cf, range, power, old, extra)
+	local b = part(parent, "Bulb", size, cf, if old then C(36, 34, 30) else LAMP, if old then M.Glass else M.Neon, extra)
+	Props.light(b, C(255, 170, 90), range, power, extra ~= nil).Enabled = not old
+	return tag(b, "YardLamp", power)
+end
+
+-- середина: сходи, ґанок із балконом, червоне вікно, вивіска, годинник, що став о 3:13.
+-- old: у самій грі двері зачинені, сходів і неонової вивіски немає
+local function middle(folder, old)
 	local wet = { MaterialVariant = "Concrete Wet MV" }
-	for k = 1, 4 do
+	local out = { doors = {}, bulbs = {} }
+	for k = 1, if old then 0 else 4 do
 		local z = -48.4 - k * 1.7
 		part(folder, "Stair", V(26, 0.75 * k, 64 + z), at(0, 0.375 * k, (z - 64) / 2), C(98, 96, 90), M.Concrete, wet)
 	end
@@ -169,9 +180,7 @@ local function middle(folder)
 		part(folder, "Cheek", V(2, 4.4, 15), at(s * 14, 2.2, -56.5), STONE, M.Limestone)
 		part(folder, "CheekCap", V(2.6, 0.5, 15.6), at(s * 14, 4.6, -56.5), C(124, 120, 112), M.Limestone)
 		part(folder, "LampFoot", V(1, 3.4, 1), at(s * 14, 6.5, -50.6), IRON, M.Metal)
-		local bulb = part(folder, "Bulb", V(1.3, 1.7, 1.3), at(s * 14, 9, -50.6), LAMP, M.Neon)
-		Props.light(bulb, C(255, 170, 90), 22, 0.7)
-		tag(bulb, "YardLamp", 0.7)
+		table.insert(out.bulbs, bulbAt(folder, V(1.3, 1.7, 1.3), at(s * 14, 9, -50.6), 22, 0.7, old))
 		for _, x in { 8.7, 12.2 } do
 			column(folder, "PorchColumn", 0.95, 16.5, at(s * x, 3, -56.6), C(126, 122, 112), M.Limestone)
 			part(folder, "ColumnFoot", V(2.6, 0.7, 2.6), at(s * x, 3.35, -56.6), STONE, M.Limestone)
@@ -205,27 +214,35 @@ local function middle(folder)
 		wedge(folder, "Pediment", V(3.6, 6.4, 13), at(s * -6.5, 53.2, -63) * A(0, s * math.pi / 2, 0), C(108, 104, 96), M.Plaster)
 	end
 	part(folder, "BayCornice", V(26.4, 1, 4.4), at(0, 49.6, -62.6), STONE, M.Limestone)
-	-- вивіска: літери миготять, як стара неонова трубка
-	local sign = part(folder, "Sign", V(23, 5.6, 0.5), at(0, 39.2, -62.1), C(18, 15, 15), M.Metal)
-	local _, glow = Props.text(sign, Enum.NormalId.Back, Config.Title, C(255, 44, 30))
-	glow.LightInfluence, glow.Brightness = 0, 2.4
-	Props.light(sign, C(255, 14, 8), 20, 0.4)
-	tag(sign, "YardSign", 0.4)
-	for _, x in { -9, 9 } do
-		part(folder, "SignArm", V(0.4, 1.8, 0.4), at(x, 42.2, -62.1), IRON, M.Metal, SOFT)
+	if not old then
+		-- вивіска: літери миготять, як стара неонова трубка
+		local sign = part(folder, "Sign", V(23, 5.6, 0.5), at(0, 39.2, -62.1), C(18, 15, 15), M.Metal)
+		local _, glow = Props.text(sign, Enum.NormalId.Back, Config.Title, C(255, 44, 30))
+		glow.LightInfluence, glow.Brightness = 0, 2.4
+		Props.light(sign, C(255, 14, 8), 20, 0.4)
+		tag(sign, "YardSign", 0.4)
+		for _, x in { -9, 9 } do
+			part(folder, "SignArm", V(0.4, 1.8, 0.4), at(x, 42.2, -62.1), IRON, M.Metal, SOFT)
+		end
 	end
 	part(folder, "ClockRim", V(0.6, 6, 6), at(0, 46, -62.2) * A(0, math.pi / 2, 0), IRON, M.Metal, { Shape = Enum.PartType.Cylinder })
-	local face = part(folder, "ClockFace", V(0.7, 5.2, 5.2), at(0, 46, -62.1) * A(0, math.pi / 2, 0), C(150, 138, 104), M.Neon, { Shape = Enum.PartType.Cylinder })
-	Props.light(face, C(255, 220, 150), 12, 0.6)
+	local face = part(folder, "ClockFace", V(0.7, 5.2, 5.2), at(0, 46, -62.1) * A(0, math.pi / 2, 0), C(150, 138, 104), if old then M.SmoothPlastic else M.Neon, { Shape = Enum.PartType.Cylinder })
+	if not old then
+		Props.light(face, C(255, 220, 150), 12, 0.6)
+	end
 	for _, hand in { { 96.5, 1.5, 0.3 }, { 78, 2.2, 0.2 } } do -- 3:13
 		part(folder, "ClockHand", V(hand[3], hand[2], 0.1), at(0, 46, -61.66) * A(0, 0, -math.rad(hand[1])) * CFrame.new(0, hand[2] / 2, 0), IRON, M.Metal, SOFT)
 	end
-	-- двері розчинені всередину, над ними хитається ліхтар
+	-- у лобі двері розчинені всередину, а в грі зачинені: їх відчиняє команда. Над ними хитається ліхтар
 	for _, s in { -1, 1 } do
-		local leaf = at(s * 7, 10, -68) * A(0, s * 1.35, 0) * CFrame.new(s * -3.4, 0, 0)
-		part(folder, "MainDoor", V(6.8, 14, 0.5), leaf, C(62, 40, 28), M.WoodPlanks)
-		part(folder, "DoorGlass", V(4, 5, 0.6), leaf * CFrame.new(0, 2.6, 0), C(14, 18, 18), M.Glass, SOFT)
-		part(folder, "DoorHandle", V(0.3, 2, 1), leaf * CFrame.new(s * -2.8, -0.6, 0), C(140, 116, 60), M.Metal, SOFT)
+		local m = group(folder, "FrontDoor")
+		local hinge = if old then at(s * 7, 10, -64.3) else at(s * 7, 10, -68) * A(0, s * 1.35, 0)
+		m.PrimaryPart = part(m, "Hinge", V(0.3, 13, 0.3), hinge, IRON, M.Metal, SOFT)
+		local leaf = hinge * CFrame.new(s * -3.46, 0, 0)
+		part(m, "MainDoor", V(6.9, 14, 0.5), leaf, C(62, 40, 28), M.WoodPlanks)
+		part(m, "DoorGlass", V(4, 5, 0.6), leaf * CFrame.new(0, 2.6, 0), C(14, 18, 18), M.Glass, SOFT)
+		part(m, "DoorHandle", V(0.3, 2, 1), leaf * CFrame.new(s * -2.8, -0.6, 0), C(140, 116, 60), M.Metal, SOFT)
+		table.insert(out.doors, { model = m, side = s, hinge = hinge })
 		part(folder, "WinFrame", V(1, 14.4, 0.8), at(s * 7.5, 10.2, -63.8), STONE, M.Limestone)
 	end
 	part(folder, "WinHead", V(17.4, 1.2, 1.2), at(0, 17.7, -63.6), STONE, M.Limestone)
@@ -233,10 +250,20 @@ local function middle(folder)
 	lamp.PrimaryPart = part(lamp, "Hook", V(0.3, 0.3, 0.3), at(0, 19.4, -59), IRON, M.Metal, SOFT)
 	part(lamp, "Chain", V(0.12, 3.4, 0.12), at(0, 17.7, -59), IRON, M.Metal, SOFT)
 	part(lamp, "Hood", V(2, 0.3, 2), at(0, 16, -59), IRON, M.Metal, SOFT)
-	local bulb = part(lamp, "Bulb", V(1.2, 1.4, 1.2), at(0, 15.2, -59), LAMP, M.Neon, SOFT)
-	Props.light(bulb, C(255, 170, 90), 26, 0.9, true)
-	tag(bulb, "YardLamp", 0.9)
+	table.insert(out.bulbs, bulbAt(lamp, V(1.2, 1.4, 1.2), at(0, 15.2, -59), 26, 0.9, old, SOFT))
 	tag(lamp, "YardSway")
+	return out
+end
+-- фасад для самої гри (Arrive.luau): { doors = { { model, side, hinge } }, bulbs }
+function Front.outside(folder)
+	facade(folder, true)
+	return middle(folder, true)
+end
+function Front.power(bulbs)
+	for _, b in bulbs do
+		b.Color, b.Material = LAMP, M.Neon
+		b:FindFirstChildOfClass("PointLight").Enabled = true
+	end
 end
 
 -- ===== зала приймальні =====

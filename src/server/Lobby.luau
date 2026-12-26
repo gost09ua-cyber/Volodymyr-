@@ -20,7 +20,7 @@ local part = Props.part
 local M, C = Enum.Material, Color3.fromRGB
 local O = MapData.LOBBY
 local PAD = 13 -- розмір кабіни ліфта
-local BRICK, STONE, IRON, ROAD = C(74, 60, 54), C(104, 102, 96), C(26, 26, 28), C(92, 88, 82)
+local STONE, IRON, ROAD = C(104, 102, 96), C(26, 26, 28), C(92, 88, 82)
 local WET = { MaterialVariant = "Flagstone Puddle MV" }
 
 local function at(x, y, z)
@@ -44,51 +44,12 @@ local function seat(folder, cf, size)
 	return s
 end
 
-local function fence(folder, cf, length)
-	part(folder, "FenceBase", Vector3.new(length, 3.4, 1.8), cf * CFrame.new(0, 1.7, 0), BRICK, M.Brick)
-	part(folder, "FenceCap", Vector3.new(length, 0.4, 2.3), cf * CFrame.new(0, 3.6, 0), STONE, M.Limestone)
-	for _, y in { 4.6, 9.4 } do
-		part(folder, "FenceRail", Vector3.new(length, 0.3, 0.3), cf * CFrame.new(0, y, 0), IRON, M.Metal)
-	end
-	for i = 0, length // 3 do
-		part(folder, "FenceBar", Vector3.new(0.28, 7, 0.28), cf * CFrame.new(-length / 2 + i * 3, 7.2, 0), IRON, M.Metal, { CastShadow = false })
-	end
-	for i = 0, length // 24 do
-		part(folder, "FencePost", Vector3.new(2.6, 12, 2.6), cf * CFrame.new(-length / 2 + i * 24, 6, 0), BRICK, M.Brick)
-		part(folder, "FencePostCap", Vector3.new(3.2, 0.7, 3.2), cf * CFrame.new(-length / 2 + i * 24, 12.3, 0), STONE, M.Limestone)
-	end
-end
-
 local function gates(folder)
+	Forest.gate(folder)
 	for _, side in { -1, 1 } do
-		fence(folder, at(side * 45, 0, 78), 58)
-		fence(folder, at(side * 74, 0, 4) * CFrame.Angles(0, math.pi / 2, 0), 150)
-		part(folder, "Pillar", Vector3.new(5, 19, 5), at(side * 13.5, 9.5, 78), BRICK, M.Brick)
-		part(folder, "PillarCap", Vector3.new(6.4, 1, 6.4), at(side * 13.5, 19.4, 78), STONE, M.Limestone)
-		local lamp = part(folder, "PillarLamp", Vector3.new(2, 2.6, 2), at(side * 13.5, 21.2, 78), C(255, 190, 110), M.Neon)
-		Props.light(lamp, C(255, 170, 90), 30, 0.9)
-		lamp:SetAttribute("Reach", 84)
-		CollectionService:AddTag(lamp, "RoadLamp")
-		-- ворота розчинені, стулки ледь гойдаються на вітрі (клієнт)
-		local leaf = Instance.new("Model")
-		leaf.Name = if side < 0 then "GateL" else "GateR"
-		local hinge = part(leaf, "Hinge", Vector3.new(0.6, 14, 0.6), at(side * 11, 7.4, 78), IRON, M.Metal)
-		leaf.PrimaryPart = hinge
-		for k = 1, 7 do
-			local x = side * (11 - k * 1.5)
-			part(leaf, "Bar", Vector3.new(0.35, 12 + k * 0.5, 0.35), at(x, 6.6 + k * 0.25, 78), IRON, M.Metal)
-			part(leaf, "Spike", Vector3.new(0.6, 0.6, 0.6), at(x, 13 + k * 0.5, 78) * CFrame.Angles(0.8, 0, 0.8), IRON, M.Metal)
-		end
-		for _, y in { 1.6, 7, 11.6 } do
-			part(leaf, "Rail", Vector3.new(11, 0.5, 0.5), at(side * 5.5, y, 78), IRON, M.Metal)
-		end
-		leaf:PivotTo(hinge.CFrame * CFrame.Angles(0, side * 1.35, 0))
-		leaf.Parent = folder
+		Forest.fence(folder, at(side * 45, 0, 78), 58)
+		Forest.fence(folder, at(side * 74, 0, 4) * CFrame.Angles(0, math.pi / 2, 0), 150)
 	end
-	part(folder, "Arch", Vector3.new(24, 0.5, 0.5), at(0, 18, 78), IRON, M.Metal)
-	local sign = part(folder, "ArchSign", Vector3.new(18, 3, 0.4), at(0, 19.8, 78), C(16, 14, 14), M.Metal)
-	Props.text(sign, Enum.NormalId.Front, "ТИХА ГАВАНЬ", C(200, 188, 150))
-	Props.text(sign, Enum.NormalId.Back, "ТИХА ГАВАНЬ", C(200, 188, 150))
 end
 
 local function splash(p, rate, speed, size, spread)

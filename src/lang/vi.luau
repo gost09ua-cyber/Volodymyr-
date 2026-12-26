@@ -204,6 +204,8 @@ MÁY PHÁT ĐIỆN HỎNG RỒI! Hãy tìm cầu chì mới
 Két sắt mất điện. Hãy bật máy phát trước
 Bạn là người chọn độ khó
 Người vào thang máy đầu tiên chọn độ khó
+Xuống xe
+Đi bộ đến bệnh viện
 Thẻ
 Khí ga
 PHẦN 1: CHƯƠNG TRÌNH ĐÊM
@@ -271,5 +273,8 @@ MẶT TA ĐÂU?
 HÃY NHÌN CHÚNG
 Ở LẠI VỚI CHÚNG TA
 Tôi đã phá máy phát điện. Trong bóng tối, hắn ngủ. Đừng đánh thức hắn.
+Đến nơi rồi. Bệnh viện ngay sau cổng. Tôi chờ ở đây, bên mấy màn hình.
+Lạ thật. Có ngọn nến đang cháy trên cổng. Hai mươi năm nay ở đây không có ai.
+CHƯƠNG TRÌNH ĐÊM
 BẾN LẶNG
 ]==]

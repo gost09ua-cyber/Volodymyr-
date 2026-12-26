@@ -204,6 +204,8 @@ GENERATOR JE POKVAREN! Nađite nove osigurače
 Sef nema struje. Prvo pokreni generator
 Ti biraš težinu
 Težinu bira prvi u liftu
+Izađite iz kombija
+Dođite do bolnice
 Pločice
 Plin
 ]==]

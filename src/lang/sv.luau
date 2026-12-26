@@ -204,6 +204,8 @@ GENERATORN ÄR TRASIG! Hitta nya säkringar
 Kassaskåpet har ingen ström. Starta generatorn först
 Du väljer svårighetsgraden
 Den första i hissen väljer svårighetsgraden
+Kliv ur skåpbilen
+Gå till sjukhuset
 Brickor
 Gas
 ]==]

@@ -204,6 +204,8 @@ GENERAATOR ON KATKI! Otsige uued kaitsmed
 Seifil pole voolu. Käivita kõigepealt generaator
 Sina valid raskusastme
 Raskusastme valib esimene liftis olija
+Tulge kaubikust välja
+Minge haigla juurde
 Sildid
 Gaas
 ]==]

@@ -204,6 +204,8 @@ GENERÁTOR JE ROZBITÝ! Najděte nové pojistky
 Sejf nemá proud. Nejdřív spusť generátor
 Obtížnost vybíráš ty
 Obtížnost vybírá první ve výtahu
+Vystupte z dodávky
+Dojděte k nemocnici
 Štítky
 Plyn
 ]==]

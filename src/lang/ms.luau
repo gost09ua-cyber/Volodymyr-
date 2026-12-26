@@ -204,6 +204,8 @@ PENJANA ROSAK! Cari fius baharu
 Peti besi tiada kuasa. Hidupkan penjana dahulu
 Anda yang memilih tahap kesukaran
 Kesukaran dipilih oleh orang pertama di dalam lif
+Keluar dari van
+Berjalan ke hospital
 Tag
 Gas
 ]==]

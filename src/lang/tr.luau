@@ -204,6 +204,8 @@ JENERATÖR BOZULDU! Yeni sigortalar bulun
 Kasada elektrik yok. Önce jeneratörü çalıştır
 Zorluğu sen seçiyorsun
 Zorluğu asansöre ilk giren seçer
+Minibüsten inin
+Hastaneye yürüyün
 Künyeler
 Gaz
 BÖLÜM 1: GECE YAYINI
@@ -271,5 +273,8 @@ YÜZÜM NEREDE?
 ONLARA BAK
 BİZİMLE KAL
 Jeneratörü ben bozdum. Karanlıkta o uyur. Onu uyandırmayın.
+Geldik. Hastane kapının hemen arkasında. Ben burada, monitörlerin başında bekliyorum.
+Tuhaf. Kapıda bir mum yanıyor. Burada yirmi yıldır kimse yok.
+GECE YAYINI
 SESSİZ LİMAN
 ]==]

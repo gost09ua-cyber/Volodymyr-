@@ -204,6 +204,8 @@ THE GENERATOR IS BROKEN! Find new fuses
 The safe has no power. Start the generator first
 You choose the difficulty
 The first player in the elevator chooses the difficulty
+Get out of the van
+Walk to the hospital
 Tags
 Gas
 PART 1: NIGHT BROADCAST
@@ -271,6 +273,9 @@ WHERE IS MY FACE?
 WATCH THEM
 STAY WITH US
 I broke the generator. In the dark he sleeps. Do not wake him.
+We're here. The hospital is right behind the gate. I'll wait here by the monitors.
+Strange. There is a candle burning on the gate. Nobody has been here for twenty years.
+NIGHT BROADCAST
 QUIET HAVEN
 Marko
 Olena

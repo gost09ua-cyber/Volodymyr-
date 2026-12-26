@@ -204,6 +204,8 @@ DE GENERATOR IS KAPOT! Zoek nieuwe zekeringen
 De kluis heeft geen stroom. Start eerst de generator
 Jij kiest de moeilijkheid
 Wie als eerste in de lift stond, kiest de moeilijkheid
+Stap uit het busje
+Loop naar het ziekenhuis
 Labels
 Gas
 ]==]

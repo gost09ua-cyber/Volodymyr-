@@ -38,6 +38,18 @@ if table.find({ "dolls", "bag", "turns", "buttons", "closet", "floors", "scares"
 	Config.Show = false -- одразу темрява: ефір перевіряє сценарій show
 end
 local MapData = server.require(rs.Shared.MapData)
+local function MapBuilderCenter(r)
+	return server.require(Mock.serverTree:FindFirstChild("MapBuilder")).center(r, 4)
+end
+-- пройти приїзд одразу: відчинити лікарню й зайти всередину
+local function arrived(m)
+	if m.arriving then
+		local Arrive = server.require(Mock.serverTree:FindFirstChild("Arrive"))
+		Arrive.open(m)
+		Arrive.inside(m)
+		run(9)
+	end
+end
 local function onPad(p, dz)
 	local lift = MapData.LOBBY + MapData.LIFTS[2]
 	p.Character.HumanoidRootPart.CFrame = Mock.CFrame.new(lift.X, lift.Y + 3, lift.Z + dz)
@@ -216,6 +228,8 @@ elseif what == "guide" then
 		m:add(p)
 		if m.calm then
 			run(2)
+			assert(gui.Visible, "значок має вести від фургона до лікарні")
+			arrived(m)
 			assert(gui.Visible or level == 3, "під час зйомки значок має вести до кадру")
 		end
 		run(520, function()
@@ -593,6 +607,165 @@ elseif what == "stats" then
 	run(1)
 	escape(c, 2)
 	assert(c:GetAttribute("Status") == 3 and saved(back).wins[3] == 1, "збій сховища зламав гру")
+elseif what == "arrive" then
+	-- приїзд: фургон, дорога, двері лікарні; потім темрява, і двору більше немає
+	local a, b = Mock.addPlayer("Anna"), Mock.addPlayer("Bohdan")
+	Mock.localPlayer = a
+	Mock.service("Players").LocalPlayer = a
+	local client = Mock.context(false)
+	client.client = true
+	Mock.task.spawn(function()
+		client.load(Mock.clientTree)
+	end)
+	table.insert(contexts, client)
+	run(1)
+	local ws = Mock.service("Workspace")
+	local Arrive = server.require(Mock.serverTree:FindFirstChild("Arrive"))
+	local function rootOf(p)
+		return p.Character.HumanoidRootPart
+	end
+	local function begin(quick)
+		a:SetAttribute("InMatch", nil)
+		b:SetAttribute("InMatch", nil)
+		local m = Match.new(function() end, 2, 2, quick)
+		m:add(a)
+		m:add(b)
+		run(1)
+		return m
+	end
+	-- що заважає пройти від точки до точки (на рівні грудей): відрізок проти кожної твердої коробки
+	local function blocked(m, from, to)
+		for _, q in m.folder:GetDescendants() do
+			if q.Size and q.CFrame and q.CanCollide ~= false and not q:IsA("GuiObject") then
+				local p0, p1 = q.CFrame:PointToObjectSpace(from), q.CFrame:PointToObjectSpace(to)
+				local t0, t1 = 0, 1
+				for _, axis in { "X", "Y", "Z" } do
+					local a0, d, half = p0[axis], p1[axis] - p0[axis], q.Size[axis] / 2
+					if math.abs(d) < 1e-6 then
+						if math.abs(a0) > half then
+							t0, t1 = 1, 0
+						end
+					else
+						local u, v = (-half - a0) / d, (half - a0) / d
+						t0, t1 = math.max(t0, math.min(u, v)), math.min(t1, math.max(u, v))
+					end
+				end
+				if t0 <= t1 then
+					return q, from:Lerp(to, t0)
+				end
+			end
+		end
+		return nil
+	end
+	-- дерева й земля подвір'я не мають залазити в кімнати: під час зйомки можна ходити обома поверхами
+	local Forest = server.require(Mock.serverTree:FindFirstChild("Forest"))
+	local place, soil, plants, earth = Forest.place, Forest.soil, {}, {}
+	Forest.place = function(folder, name, cf, ...)
+		table.insert(plants, { name, cf.Position })
+		return place(folder, name, cf, ...)
+	end
+	Forest.soil = function(x0, z0, nx, nz, look)
+		for i = 1, nx do
+			for k = 1, nz do
+				local x, z = x0 + i * 4 - 2, z0 + k * 4 - 2
+				if look(x, z) then
+					table.insert(earth, { "Земля", V3.new(x, 0, z) })
+				end
+			end
+		end
+		return soil(x0, z0, nx, nz, look)
+	end
+	local function indoors(p)
+		return p.X > 0 and p.X < MapData.W * 6 and (p.Z > 0 and p.Z < MapData.FLOOR_H * 6 or p.Z > MapData.FLOOR_ROWS * 6 + 2 and p.Z < MapData.H * 6)
+	end
+	local function free(m, name, from, to)
+		local q, p = blocked(m, from, to)
+		assert(not q, `{name}: дорогу перегородив {q and q.Name} біля {p}`)
+	end
+
+	local m = begin()
+	local trip = m.trip
+	assert(trip and m.arriving and m.calm and ws:GetAttribute("Arrive") and ws:GetAttribute("Outside"), "приїзд не почався")
+	assert(#plants > 80 and #earth > 2000, "ліс не виріс")
+	for _, list in { plants, earth } do
+		for _, p in list do
+			assert(not indoors(p[2]), `{p[1]} стоїть у кімнаті лікарні: {p[2]}`)
+		end
+	end
+	Forest.place, Forest.soil = place, soil
+	local van = trip.van.base
+	for _, p in { a, b } do
+		local rel = van:PointToObjectSpace(rootOf(p).Position)
+		assert(math.abs(rel.X) < 3.4 and math.abs(rel.Z) < 5.6, `{p.Name} не у фургоні: {rel}`)
+		assert(not blocked(m, rootOf(p).Position, rootOf(p).Position + V3.new(0, 1, 0)), "гравець застряг у фургоні")
+	end
+	assert((rootOf(a).Position - rootOf(b).Position).Magnitude > 2, "гравці стоять один в одному")
+	for _, l in m.map.lamps do
+		assert(not l:GetAttribute("On"), "у лікарні світиться ще до приїзду")
+	end
+	assert(m.map.moon.CanCollide == false, "місяць загороджує вхід")
+	local seat, step = (van * Mock.CFrame.new(1.9, 5, 1)).Position, (van * Mock.CFrame.new(9, 4, 1)).Position
+	assert(blocked(m, seat, step), "двері фургона відчинені одразу")
+	local ROAD = V3.new(-60, 4, 243)
+	local porch, hall = V3.new(73, 4, 210), MapBuilderCenter(MapData.Start) + V3.new(1, 0, 0) -- трохи збоку від щілини між стулками
+	assert(blocked(m, porch, hall), "лікарня відчинена одразу")
+	-- виходимо
+	trip.out.Triggered:Fire(a)
+	run(2)
+	assert(trip.isOut and m.arriving)
+	free(m, "вихід із фургона", seat, step)
+	free(m, "дорога", step, ROAD)
+	free(m, "ворота", ROAD, V3.new(-10, 4, 243))
+	free(m, "подвір'я", V3.new(-10, 4, 243), V3.new(72, 4, 240))
+	free(m, "ґанок", V3.new(72, 4, 240), porch)
+	assert(blocked(m, porch, hall), "лікарня відчинилась сама")
+	-- здалеку двері не відчинити
+	rootOf(a).CFrame = Mock.CFrame.new(ROAD)
+	trip.enter.Triggered:Fire(a)
+	run(1)
+	assert(m.arriving, "двері відчинились здалеку")
+	rootOf(a).CFrame = Mock.CFrame.new(porch)
+	trip.enter.Triggered:Fire(a)
+	run(1)
+	assert(not m.arriving and m.calm and ws:GetAttribute("Arrive"), "світло ввімкнулось раніше за двері")
+	free(m, "вхід", porch, hall)
+	run(9)
+	assert(not ws:GetAttribute("Arrive"), "режисер не подав струм")
+	for _, l in m.map.lamps do
+		assert(l:GetAttribute("On"), "лампа не горить")
+	end
+	-- друг лишився в лісі, а настала ніч: він теж у лікарні, а двору немає
+	rootOf(a).CFrame = Mock.CFrame.new(hall)
+	rootOf(b).CFrame = Mock.CFrame.new(ROAD)
+	run(1)
+	assert(rootOf(b).Position.X < 0, "друга затягло в лікарню зарано")
+	m.nightIn = 0
+	run(2)
+	assert(not m.calm and not m.trip and not ws:GetAttribute("Outside") and not m.folder:FindFirstChild("Outside"), "двір лишився після темряви")
+	assert(rootOf(b).Position.X > 0 and rootOf(b).Position.Z < 204, `друг лишився надворі: {rootOf(b).Position}`)
+	assert(m.map.moon.CanCollide and m.map.moon.Transparency == 0 and m.map.doors.Exit.slab.Position.Y < 5, "вихід не зачинився")
+	m:destroy()
+	run(1)
+	-- ніхто не виходить із фургона: двері відчиняються самі, і всі вже всередині
+	Config.ArriveTime = 10
+	m = begin()
+	run(12)
+	assert(not m.arriving and m.calm, "чекаємо вічно")
+	for _, p in { a, b } do
+		assert(rootOf(p).Position.X > 0 and rootOf(p).Position.Z < 204, `{p.Name} досі у фургоні`)
+	end
+	m:destroy()
+	run(1)
+	-- гра урвалась посеред дороги: слідів немає
+	m = begin()
+	m:destroy()
+	run(1)
+	for _, name in { "Arrive", "Outside", "Calm" } do
+		assert(ws:GetAttribute(name) == nil, name .. " лишився")
+	end
+	-- «ще раз»: без приїзду, одразу в приймальні
+	m = begin(true)
+	assert(not m.trip and not m.arriving and m.map.moon.CanCollide ~= false and rootOf(a).Position.X > 0 and rootOf(a).Position.Z < 204, "«ще раз» не мало починатися в лісі")
 elseif what == "show" then
 	-- ефір: світло й тиша, кадри, люк останнім, темрява; Віра виходить лише після генератора
 	local p = Mock.addPlayer("A")
@@ -610,6 +783,7 @@ elseif what == "show" then
 		local m = Match.new(function() end, 2, 1, quick)
 		m:add(p)
 		run(30)
+		arrived(m)
 		local rec, root = m.records[p], p.Character.HumanoidRootPart
 		assert(m.calm and ws:GetAttribute("Calm") and #m.lost == 0, "ефір не почався")
 		for _, l in m.map.lamps do
@@ -661,6 +835,7 @@ elseif what == "show" then
 	local m = Match.new(function() end, 3)
 	p:SetAttribute("InMatch", nil)
 	m:add(p)
+	arrived(m)
 	run(22)
 	assert(not m.calm)
 	m.records[p].safeUntil = math.huge

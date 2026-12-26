@@ -204,6 +204,8 @@ GENERAATTORI ON RIKKI! Etsikää uudet sulakkeet
 Kassakaapissa ei ole virtaa. Käynnistä ensin generaattori
 Sinä valitset vaikeustason
 Ensimmäisenä hissiin tullut valitsee vaikeustason
+Nouskaa ulos pakettiautosta
+Kävelkää sairaalalle
 Laatat
 Kaasu
 ]==]

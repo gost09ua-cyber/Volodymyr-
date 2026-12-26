@@ -204,6 +204,8 @@ GENERATORIUS SUGADINTAS! Raskite naujus saugiklius
 Seifas be elektros. Pirma įjunk generatorių
 Sunkumą renkiesi tu
 Sunkumą renkasi pirmasis įlipęs į liftą
+Išlipkite iš furgono
+Eikite prie ligoninės
 Kortelės
 Dujos
 ]==]

@@ -15,6 +15,7 @@ local Props = require(script.Parent.Props)
 local Monster = require(script.Parent.Monster)
 local Mannequins = require(script.Parent.Mannequins)
 local Show = require(script.Parent.Show)
+local Arrive = require(script.Parent.Arrive)
 
 local Match = {}
 Match.__index = Match
@@ -74,6 +75,8 @@ function Match.new(onDone, level, party, quick)
 		clock = 0,
 		quick = quick == true,
 		calm = false, -- іде ефір: світло, без монстра (Show.luau)
+		arriving = false, -- команда ще йде до лікарні (Arrive.luau)
+		trip = nil, -- фургон, ліс і подвір'я, поки вони є
 		nightAt = 0, -- коли згасло світло
 	}, Match)
 
@@ -215,7 +218,7 @@ function Match:toStart(rec)
 	end
 	local offset = Vector3.new(math.random(-30, 30) / 10, 0.4, math.random(-30, 30) / 10)
 	root.Anchored = false
-	char:PivotTo(CFrame.lookAt(home + offset, home + offset + Vector3.new(0, 0, -10)))
+	char:PivotTo(if self.arriving then Arrive.seat(self) else CFrame.lookAt(home + offset, home + offset + Vector3.new(0, 0, -10)))
 	rec.safeUntil = self.clock + 6
 end
 
@@ -1114,6 +1117,12 @@ function Match:pushState()
 	local function add(text, done)
 		table.insert(list, { text = text, done = done and true or false })
 	end
+	if self.arriving then
+		add("Вийдіть із фургона", self.trip.isOut)
+		add("Дійдіть до лікарні")
+		self:broadcast("State", { objectives = list, final = false, steps = self.steps, items = {}, goals = self:goals(), places = {} })
+		return
+	end
 	if self.calm then
 		add(`Зніміть сюжет: {Show.done(self)}/{#self.shots}`)
 		for _, s in self.shots do
@@ -1190,6 +1199,10 @@ function Match:goals()
 	-- main: точно відомо, куди йти, тож позначку видно просто в кімнаті. Для схованих речей — лише кімната
 	local function mark(kind, pos, where, main)
 		table.insert(out, { kind = kind, x = pos.X, z = pos.Z, where = where, main = main })
+	end
+	if self.arriving then
+		mark("door", self.trip.entry.Position, "Дійдіть до лікарні", true)
+		return out
 	end
 	if self.calm then
 		for _, s in self.shots do
@@ -1620,6 +1633,7 @@ function Match:destroy()
 		c:Disconnect()
 	end
 	table.clear(self.records)
+	Arrive.clear(self)
 	self.folder:Destroy()
 	for _, name in { "MapFound", "Difficulty", "Power", "Final", "DoorRed", "DoorBlue", "DoorBolt", "DoorExit", "Calm", "Shots" } do
 		workspace:SetAttribute(name, nil)

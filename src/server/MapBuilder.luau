@@ -146,10 +146,14 @@ local function wallSlots(nav, room, taken)
 end
 
 local function buildShell(folder, nav)
-	local W, H = MapData.W * CELL, MapData.H * CELL
-	local mid = MapData.ORIGIN + Vector3.new(W / 2, 0, H / 2)
-	part(folder, "Floor", Vector3.new(W, 2, H), CFrame.new(mid - Vector3.new(0, 1, 0)), C(52, 52, 50), M.Concrete)
-	part(folder, "Ceiling", Vector3.new(W, 1, H), CFrame.new(mid + Vector3.new(0, WH + 0.5, 0)), C(46, 46, 44), M.Concrete)
+	-- два поверхи окремо: на плані між ними лежить подвір'я просто неба (Arrive.luau)
+	local W = MapData.W * CELL
+	for _, rows in { { 0, MapData.FLOOR_H }, { MapData.FLOOR_ROWS, MapData.H } } do
+		local depth = (rows[2] - rows[1]) * CELL
+		local mid = MapData.ORIGIN + Vector3.new(W / 2, 0, (rows[1] + rows[2]) / 2 * CELL)
+		part(folder, "Floor", Vector3.new(W, 2, depth), CFrame.new(mid - Vector3.new(0, 1, 0)), C(52, 52, 50), M.Concrete)
+		part(folder, "Ceiling", Vector3.new(W, 1, depth), CFrame.new(mid + Vector3.new(0, WH + 0.5, 0)), C(46, 46, 44), M.Concrete)
+	end
 	for _, group in { MapData.Rooms, MapData.Corridors } do
 		for i, r in group do
 			local style = FLOORS[r.kind] or { C(66, 64, 58), M.Concrete }
@@ -168,7 +172,7 @@ local function buildShell(folder, nav)
 		end
 	end
 	local function wallCell(x, y)
-		return nav:isSolid(x, y) and not isDoor[Nav.index(x, y)]
+		return nav:isSolid(x, y) and not isDoor[Nav.index(x, y)] and (y <= MapData.FLOOR_H or y > MapData.FLOOR_ROWS)
 	end
 	for _, r in MapBuilder.mergeRects(wallCell) do
 		part(folder, "Wall", Vector3.new(r.w * CELL, WH, r.h * CELL), CFrame.new(center(r, WH / 2)), C(104, 106, 94), M.Plaster)
@@ -433,8 +437,8 @@ function MapBuilder.build(parent, valveCount, fuseCount)
 	end
 
 	-- місячне світло за виходом
-	local moon = part(folder, "Moon", Vector3.new(CELL * 2, 11, 0.4), CFrame.new(center(MapData.Porch, 5.5) + Vector3.new(0, 0, CELL / 2 - 0.2)), C(26, 30, 40), M.Neon)
-	Props.light(moon, C(160, 190, 235), 40, 1.5)
+	out.moon = part(folder, "Moon", Vector3.new(CELL * 2, WH, 0.4), CFrame.new(center(MapData.Porch, WH / 2) + Vector3.new(0, 0, CELL / 2 - 0.2)), C(26, 30, 40), M.Neon)
+	Props.light(out.moon, C(160, 190, 235), 40, 1.5)
 
 	shuffle(out.valves)
 	for z = 1, 3 do

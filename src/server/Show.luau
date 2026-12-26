@@ -9,6 +9,7 @@ local MapData = require(Shared.MapData)
 local Nav = require(Shared.Nav)
 local MapBuilder = require(script.Parent.MapBuilder)
 local Props = require(script.Parent.Props)
+local Arrive = require(script.Parent.Arrive)
 
 local Show = {}
 local M = Enum.Material
@@ -137,6 +138,7 @@ function Show.build(match)
 	local pos, _, open = hatch(folder)
 	match.openHatch = open
 	table.insert(match.shots, { room = "Склад", label = "Підвал", pos = pos, time = 0, done = false, last = true })
+	Arrive.build(match)
 end
 
 function Show.start(match)
@@ -151,9 +153,13 @@ function Show.start(match)
 	writings(match, false)
 	match.map.generator.panel:SetAttribute("Off", true) -- ще працює: чіпати нема чого
 	match.map.doors.Exit.lock:SetAttribute("Off", true)
-	-- брама ще відчинена: видно двір, але без сюжету режисер не чекає
+	-- брама ще відчинена. Є подвір'я — крізь неї й заходять, а немає — без сюжету режисер не чекає
 	local exit = match.map.doors.Exit
-	match.fence = part(match.folder, "Fence", exit.slab.Size, exit.slab.CFrame, C(0, 0, 0), nil, { Transparency = 1, CanQuery = false })
+	if match.trip then
+		Arrive.start(match)
+	else
+		match.fence = part(match.folder, "Fence", exit.slab.Size, exit.slab.CFrame, C(0, 0, 0), nil, { Transparency = 1, CanQuery = false })
+	end
 	for _, p in exit.model:GetChildren() do
 		if p:IsA("BasePart") then
 			p.CFrame += Vector3.new(0, GATE_UP, 0)
@@ -215,6 +221,10 @@ local function finish(match, s)
 end
 
 function Show.step(match, dt)
+	if match.arriving then
+		Arrive.step(match, dt)
+		return
+	end
 	match.showLeft -= dt
 	if match.nightIn then
 		match.nightIn -= dt
@@ -266,7 +276,10 @@ function Show.night(match)
 	writings(match, true)
 	match.map.generator.panel:SetAttribute("Off", nil)
 	match.map.doors.Exit.lock:SetAttribute("Off", nil)
-	match.fence:Destroy()
+	if match.fence then
+		match.fence:Destroy()
+	end
+	Arrive.leave(match)
 	local exit = match.map.doors.Exit
 	for _, p in exit.model:GetChildren() do
 		if p:IsA("BasePart") then

@@ -92,8 +92,8 @@ end
 run(1)
 for _, b in bots do
 	assert(b:GetAttribute("InMatch"), "гравець не в матчі")
-	local _, cy = Nav.toCell(b.Character.HumanoidRootPart.Position)
-	assert(cy >= 27 and cy <= 32, "старт не в приймальні")
+	local rel = match.trip.van.base:PointToObjectSpace(b.Character.HumanoidRootPart.Position)
+	assert(math.abs(rel.X) < 4 and math.abs(rel.Z) < 6, "старт не у фургоні")
 end
 
 local function alive(b)
@@ -243,6 +243,11 @@ if passive then
 	-- бот стоїть зі світлом: монстр мусить його знайти
 	match:setHand(bots[1], "light")
 	match:toggleLight(bots[1])
+	-- бот проспав приїзд: через ArriveTime лікарня відчинилась сама, а його перенесло всередину
+	assert(run(server.require(Mock.service("ReplicatedStorage").Shared.Config).ArriveTime + 5, function()
+		return not match.arriving
+	end), "двері лікарні не відчинились самі")
+	assert(match.calm and bots[1].Character.HumanoidRootPart.Position.X > 0, "бот лишився у фургоні")
 	assert(run(900, function()
 		return match.monster ~= nil
 	end), "вона так і не вийшла з підвалу")
@@ -255,6 +260,22 @@ if passive then
 	process.exit(0)
 end
 
+-- приїзд: виходимо з фургона, ідемо дорогою, відчиняємо лікарню
+assert(match.arriving and match.trip, "гра почалась не у фургоні")
+match.trip.out.Triggered:Fire(bots[1])
+run(2)
+for _, bot in bots do
+	for _, p in { V3.new(-60, 3, 243), V3.new(-10, 3, 243), V3.new(72, 3, 240), V3.new(72, 3, 210) } do
+		bot.Character.HumanoidRootPart.CFrame = CF.new(p)
+		run(if bot == bots[1] then 6 else 0.1)
+	end
+end
+match.trip.enter.Triggered:Fire(bots[1])
+run(4)
+assert(not match.arriving, "лікарня не відчинилась")
+for i, bot in bots do
+	bot.Character.HumanoidRootPart.CFrame = CF.new(server.require(Mock.serverTree:FindFirstChild("MapBuilder")).center(MapData.Start, 3) + V3.new(i % 3 - 1, 0, i // 3))
+end
 -- ефір: знімаємо кадри, поки горить світло
 assert(match.calm and not match.monster, "ефір не почався")
 match:toggleLight(bots[1])

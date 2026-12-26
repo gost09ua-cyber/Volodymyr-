@@ -204,6 +204,8 @@ SIRA ANG GENERATOR! Maghanap ng mga bagong piyus
 Walang kuryente ang kaha. Buksan muna ang generator
 Ikaw ang pipili ng hirap
 Ang unang pumasok sa elevator ang pipili ng hirap
+Lumabas sa van
+Maglakad papunta sa ospital
 Mga tag
 Gas
 ]==]

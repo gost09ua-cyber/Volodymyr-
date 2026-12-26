@@ -204,6 +204,8 @@ LE GÉNÉRATEUR EST CASSÉ ! Trouvez de nouveaux fusibles
 Le coffre n'a pas de courant. Démarre d'abord le générateur
 C'est toi qui choisis la difficulté
 La difficulté est choisie par le premier dans l'ascenseur
+Sortez de la camionnette
+Marchez jusqu'à l'hôpital
 Plaques
 Gaz
 PARTIE 1 : ÉMISSION DE NUIT
@@ -271,5 +273,8 @@ OÙ EST MON VISAGE ?
 REGARDE-LES
 RESTE AVEC NOUS
 J'ai cassé le générateur. Dans le noir, il dort. Ne le réveillez pas.
+On y est. L'hôpital est juste derrière le portail. J'attends ici, devant les moniteurs.
+Bizarre. Une bougie brûle sur le portail. Il n'y a personne ici depuis vingt ans.
+ÉMISSION DE NUIT
 HAVRE CALME
 ]==]

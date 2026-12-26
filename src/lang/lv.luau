@@ -204,6 +204,8 @@ Jauns statuss: {1}
 Seifam nav strāvas. Vispirms iedarbini ģeneratoru
 Grūtību izvēlies tu
 Grūtību izvēlas pirmais liftā
+Izkāpiet no furgona
+Ejiet uz slimnīcu
 Birkas
 Gāze
 ]==]

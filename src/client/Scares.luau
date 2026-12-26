@@ -14,6 +14,7 @@ local Creature = require(script.Parent.Creature)
 local Controls = require(script.Parent.Controls)
 local World = require(script.Parent.World)
 local Story = require(script.Parent.Story)
+local Arrive = require(script.Parent.Arrive)
 local Text = require(Shared.Story)
 
 local Scares = { strong = {}, soft = {} }
@@ -647,10 +648,12 @@ function Scares.init()
 	Net.onClient("MatchBegin", function()
 		Fx.setBlack(0)
 		Story.intro()
-		local calm = workspace:GetAttribute("Calm")
-		Hud.bigText(if calm then "ПАЛАТА 13\nЗніміть сюжет: 0/4" else "ПАЛАТА 13\nзнайди вихід", Color3.fromRGB(220, 210, 190), 3)
+		local calm, trip = workspace:GetAttribute("Calm"), workspace:GetAttribute("Arrive")
+		Arrive.face()
+		Hud.bigText(if trip then "ПАЛАТА 13\nДійдіть до лікарні" elseif calm then "ПАЛАТА 13\nЗніміть сюжет: 0/4" else "ПАЛАТА 13\nзнайди вихід", Color3.fromRGB(220, 210, 190), 3)
 		if calm then
-			task.spawn(Story.radio, Text.Radio.Start[1], Text.Radio.Start[2])
+			local line = if trip then Text.Radio.Arrive else Text.Radio.Start
+			task.spawn(Story.radio, line[1], line[2])
 		end
 		task.wait(1)
 		Fx.fade(1, 3)

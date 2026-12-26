@@ -204,12 +204,14 @@ DER GENERATOR IST KAPUTT! Findet neue Sicherungen
 Der Tresor hat keinen Strom. Starte zuerst den Generator
 Du wählst die Schwierigkeit
 Wer zuerst im Aufzug war, wählt die Schwierigkeit
+Steigt aus dem Übertragungswagen
+Geht zum Krankenhaus
 Marken
 Gas
 TEIL 1: NACHTSENDUNG
 Das Jahr 2000. Wir drehen eine Nachtshow über Geister.\nSelbst glauben wir nicht daran.
 Gestern kam ein Brief ohne Unterschrift ins Studio:
-Den Strom fürs Licht nehmen wir aus unserem Bus.\nEin paar Aufnahmen, dann nach Hause.
+Den Strom fürs Licht nehmen wir aus unserem Übertragungswagen.\nEin paar Aufnahmen, dann nach Hause.
 Viras Tagebuch, 3. Oktober
 Doktor Kryvenko sagt, das Gas helfe ihnen nur beim Einschlafen. Aber Station 13 schläft schon drei Tage. Und alle träumen dasselbe: eine Treppe nach unten.
 OP-Protokoll
@@ -249,7 +251,7 @@ LASS ES NICHT RAUS!
 FINSTERNIS
 DIE ROTE TÜR
 ZWÖLF MARKEN
-Morgengrauen. Der Bus ist leer.\nAuf dem Sitz liegt eine Kassette mit unserer Sendung.
+Morgengrauen. Der Übertragungswagen ist leer.\nAuf dem Sitz liegt eine Kassette mit unserer Sendung.
 Das Band zeigt es: Vira stellte sich jedes Mal zwischen uns und den Keller.\nSie jagte nicht. Sie ließ uns nicht hinunter.
 Und der Brief kam nicht mit der Post.\nEr wurde dort drinnen geschrieben. Damit jemand den Strom einschaltet.
 Auf der Rückseite steht die Liste der Station 13.\nDer dreizehnte Name ist mit frischer Tinte ergänzt: {name}.
@@ -271,5 +273,8 @@ WO IST MEIN GESICHT?
 SCHAU SIE AN
 BLEIB BEI UNS
 Ich habe den Generator zerstört. Im Dunkeln schläft er. Weckt ihn nicht.
+Wir sind da. Das Krankenhaus liegt gleich hinter dem Tor. Ich warte hier an den Monitoren.
+Seltsam. Am Tor brennt eine Kerze. Hier ist seit zwanzig Jahren niemand mehr.
+NACHTSENDUNG
 STILLER HAFEN
 ]==]

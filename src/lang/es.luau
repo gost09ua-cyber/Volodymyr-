@@ -204,6 +204,8 @@ Nuevo estatus: {1}
 La caja fuerte no tiene corriente. Enciende primero el generador
 Tú eliges la dificultad
 La dificultad la elige quien entró primero al ascensor
+Salid de la furgoneta
+Id hasta el hospital
 Placas
 Gas
 PARTE 1: EMISIÓN NOCTURNA
@@ -271,5 +273,8 @@ ELLA NO DUERME
 MÍRALOS
 QUÉDATE CON NOSOTROS
 Rompí el generador. En la oscuridad él duerme. No lo despierten.
+Hemos llegado. El hospital está justo detrás de la verja. Yo espero aquí, junto a los monitores.
+Qué raro. En la verja arde una vela. Aquí no hay nadie desde hace veinte años.
+EMISIÓN NOCTURNA
 PUERTO TRANQUILO
 ]==]

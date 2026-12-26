@@ -204,6 +204,8 @@ GENERATORUL E STRICAT! Găsiți siguranțe noi
 Seiful nu are curent. Pornește mai întâi generatorul
 Tu alegi dificultatea
 Dificultatea o alege primul intrat în lift
+Coborâți din dubă
+Mergeți până la spital
 Ecusoane
 Gaz
 ]==]

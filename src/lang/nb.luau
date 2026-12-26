@@ -204,6 +204,8 @@ GENERATOREN ER ØDELAGT! Finn nye sikringer
 Safen har ikke strøm. Start generatoren først
 Du velger vanskelighetsgraden
 Den første i heisen velger vanskelighetsgraden
+Gå ut av varebilen
+Gå til sykehuset
 Brikker
 Gass
 ]==]

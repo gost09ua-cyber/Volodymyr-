@@ -204,6 +204,8 @@ GENERÁTOR JE POKAZENÝ! Nájdite nové poistky
 Trezor nemá prúd. Najprv spusti generátor
 Obtiažnosť vyberáš ty
 Obtiažnosť vyberá prvý vo výťahu
+Vystúpte z dodávky
+Dôjdite k nemocnici
 Štítky
 Plyn
 ]==]

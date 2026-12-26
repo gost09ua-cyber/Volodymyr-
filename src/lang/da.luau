@@ -204,6 +204,8 @@ GENERATOREN ER ØDELAGT! Find nye sikringer
 Pengeskabet har ingen strøm. Start generatoren først
 Du vælger sværhedsgraden
 Den første i elevatoren vælger sværhedsgraden
+Stig ud af varevognen
+Gå hen til hospitalet
 Skilte
 Gas
 ]==]

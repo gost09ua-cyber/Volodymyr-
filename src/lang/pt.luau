@@ -204,6 +204,8 @@ O GERADOR QUEBROU! Encontrem novos fusíveis
 O cofre está sem energia. Ligue o gerador primeiro
 Você escolhe a dificuldade
 Quem entrou primeiro no elevador escolhe a dificuldade
+Saiam da van
+Caminhem até o hospital
 Plaquetas
 Gás
 PARTE 1: TRANSMISSÃO NOTURNA
@@ -271,5 +273,8 @@ CADÊ MEU ROSTO?
 OLHE PARA ELES
 FIQUE CONOSCO
 Eu quebrei o gerador. No escuro, ele dorme. Não o acordem.
+Chegamos. O hospital fica logo depois do portão. Eu espero aqui, perto dos monitores.
+Estranho. Tem uma vela acesa no portão. Faz vinte anos que não há ninguém aqui.
+TRANSMISSÃO NOTURNA
 PORTO CALMO
 ]==]

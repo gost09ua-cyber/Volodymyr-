@@ -204,6 +204,8 @@ GENERATOR JE POKVARJEN! Poiščite nove varovalke
 Sef nima elektrike. Najprej zaženi generator
 Težavnost izbiraš ti
 Težavnost izbira prvi v dvigalu
+Izstopite iz kombija
+Pojdite do bolnišnice
 Ploščice
 Plin
 ]==]

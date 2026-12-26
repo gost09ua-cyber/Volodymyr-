@@ -204,6 +204,8 @@ IL GENERATORE È ROTTO! Trovate nuovi fusibili
 La cassaforte è senza corrente. Accendi prima il generatore
 Scegli tu la difficoltà
 La difficoltà la sceglie chi è entrato per primo in ascensore
+Uscite dal furgone
+Raggiungete l'ospedale
 Targhette
 Gas
 PARTE 1: TRASMISSIONE NOTTURNA
@@ -271,5 +273,8 @@ DOV'È IL MIO VOLTO?
 GUARDALI
 RESTA CON NOI
 Ho rotto il generatore. Al buio lui dorme. Non svegliatelo.
+Siamo arrivati. L'ospedale è subito dietro il cancello. Io aspetto qui, ai monitor.
+Strano. Sul cancello brucia una candela. Qui non c'è nessuno da vent'anni.
+TRASMISSIONE NOTTURNA
 PORTO QUIETO
 ]==]

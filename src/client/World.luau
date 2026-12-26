@@ -22,6 +22,7 @@ local World = {
 	state = "none", -- стан істоти: patrol | alert | investigate | search | chase
 	blackoutUntil = 0,
 	hush = 0, -- 1 = моторошна тиша перед скрімером: гул стихає, ліхтарик блимає
+	out = false, -- гравець просто неба: іде від фургона до лікарні
 	onEvent = nil :: any, -- сюди скрімери підписуються на події світу
 }
 local player = Players.LocalPlayer
@@ -46,19 +47,32 @@ function World.monsterAt()
 	return monsterPos
 end
 
+-- чи камера зараз просто неба: фургон, ліс і подвір'я є лише на початку гри (Arrive)
+local YARD_FROM, YARD_TO = MapData.FLOOR_H * MapData.CELL, MapData.FLOOR_ROWS * MapData.CELL
+local function outdoors()
+	if workspace:GetAttribute("Outside") ~= true then
+		return false
+	end
+	local p = workspace.CurrentCamera.CFrame.Position
+	return p.X < 0 or (p.Z > YARD_FROM and p.Z < YARD_TO)
+end
+
 local haze, night
 local function applyMood()
 	local inMatch = player:GetAttribute("InMatch") == true
-	local calm = inMatch and workspace:GetAttribute("Calm") == true -- ефір: світло горить
-	local film = inMatch and not calm and player:GetAttribute("Film") == true
-	-- у дворі світить місяць і видно нічне небо в серпанку, у лікарні лише лампи
-	Lighting.Brightness = if inMatch then 0 else 0.9
+	World.out = inMatch and outdoors()
+	local show = inMatch and workspace:GetAttribute("Calm") == true
+	local calm = show and not workspace:GetAttribute("Arrive") -- ефір: світло горить
+	local film = inMatch and not show and player:GetAttribute("Film") == true
+	local inside = inMatch and not World.out
+	-- просто неба світить місяць і видно нічне небо в серпанку, у лікарні лише лампи
+	Lighting.Brightness = if inside then 0 else 0.9
 	Lighting.ExposureCompensation = if film then 1.9 else 1.3 -- загальна яскравість: більше = світліше
-	Lighting.ClockTime = if inMatch then 0 else 3.6
-	haze.Parent = if inMatch then nil else Lighting
+	Lighting.ClockTime = if inside then 0 else 3.6
+	haze.Parent = if inside then nil else Lighting
 	night.Enabled = film
 	Lighting.FogStart = 0
-	if inMatch then
+	if inside then
 		Lighting.Ambient = C(66, 74, 90)
 		Lighting.OutdoorAmbient = C(66, 74, 90)
 		Lighting.FogColor = C(4, 6, 6)
@@ -235,6 +249,22 @@ local EVENTS = {
 			Sfx.at("Bang2", p, 0.5, 2.2, 60, 0.7)
 		end
 	end,
+	VanDoor = function(p)
+		Sfx.at("Gate", p, 0.7, 1.7, 90, 1.5)
+		task.delay(1, Sfx.at, "Thud", p, 0.5, 1.5, 80)
+	end,
+	FrontDoor = function(p)
+		Sfx.at("DoorCreak", p, 2, 0.5, 220, 5)
+		task.delay(2.3, Sfx.at, "Breath", p + Vector3.new(0, 2, -20), 0.9, 0.6, 90, 4) -- хтось видихнув у темряві
+	end,
+	-- режисер подав струм: рубильник, і лампи клацають усе далі вглиб
+	Lights = function(p)
+		Sfx.at("Thud", p, 1.4, 0.7, 220)
+		for i = 1, 7 do
+			task.delay(i * 0.34, Sfx.at, "Click", p + Vector3.new(0, 7, -i * 17), 1.3, 0.55, 140, 1)
+		end
+		Sfx.at("LampBuzz", p + Vector3.new(0, 8, -24), 0.8, 1, 120, 4)
+	end,
 	Scream = function(p) Sfx.at("Scream3", p, if Sfx.soft then 0.4 else 1.4, 0.95, 260, 4) end,
 	Final = function(p)
 		Sfx.at("Siren", p, 1.2, 0.9, 400, 11)
@@ -409,7 +439,9 @@ function World.init()
 	loops.ChaseDrone = Sfx.loop("ChaseDrone", 0, 1.3)
 	player:GetAttributeChangedSignal("InMatch"):Connect(applyMood)
 	player:GetAttributeChangedSignal("Film"):Connect(applyMood)
-	workspace:GetAttributeChangedSignal("Calm"):Connect(applyMood)
+	for _, name in { "Calm", "Arrive", "Outside" } do
+		workspace:GetAttributeChangedSignal(name):Connect(applyMood)
+	end
 	applyMood()
 
 	Net.onClient("Travel", travel)
@@ -442,7 +474,10 @@ function World.init()
 		hushNow += (World.hush - hushNow) * math.min(1, dt * 1.5)
 		Controls.flicker = math.max(math.clamp(1 - (World.monsterDist - 10) / 34, 0, 1), hushNow * 0.75)
 		if player:GetAttribute("InMatch") then
-			loops.Ambience.Volume = 0.5 * (1 - hushNow)
+			if World.out ~= outdoors() then
+				applyMood() -- переступили поріг лікарні
+			end
+			loops.Ambience.Volume = (if World.out then 0.08 else 0.5) * (1 - hushNow)
 			loops.Drone.Volume = if workspace:GetAttribute("Calm") then 0 else 0.3 * (1 - hushNow)
 		end
 		loops.Heartbeat.Volume = Fx.danger * 1.6

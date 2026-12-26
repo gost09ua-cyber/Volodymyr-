@@ -204,6 +204,8 @@ GENERATOR RUSAK! Cari sekring baru
 Brankas tidak ada listrik. Nyalakan generator dulu
 Kamu yang memilih tingkat kesulitan
 Kesulitan dipilih oleh yang pertama masuk lift
+Keluar dari mobil van
+Berjalanlah ke rumah sakit
 Label
 Gas
 BAGIAN 1: SIARAN MALAM
@@ -271,5 +273,8 @@ DI MANA WAJAHKU?
 LIHAT MEREKA
 TINGGALLAH BERSAMA KAMI
 Aku merusak generatornya. Dalam gelap dia tidur. Jangan bangunkan dia.
+Kita sampai. Rumah sakitnya tepat di balik gerbang. Aku menunggu di sini, di depan monitor.
+Aneh. Ada lilin menyala di gerbang. Sudah dua puluh tahun tidak ada siapa-siapa di sini.
+SIARAN MALAM
 PELABUHAN SUNYI
 ]==]

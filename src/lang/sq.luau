@@ -204,6 +204,8 @@ GJENERATORI U PRISH! Gjeni siguresa të reja
 Kasaforta nuk ka rrymë. Ndiz më parë gjeneratorin
 Ti e zgjedh vështirësinë
 Vështirësinë e zgjedh i pari në ashensor
+Dilni nga furgoni
+Shkoni te spitali
 Etiketat
 Gazi
 ]==]

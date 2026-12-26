@@ -204,6 +204,8 @@ A GENERÁTOR ELROMLOTT! Keressetek új biztosítékokat
 A széfben nincs áram. Előbb indítsd be a generátort
 Te választod a nehézséget
 A nehézséget az választja, aki elsőként lépett a liftbe
+Szálljatok ki a furgonból
+Menjetek a kórházhoz
 Táblák
 Gáz
 ]==]
