@@ -399,7 +399,7 @@ local function refreshPlayer()
 	local first = host and Players:GetPlayerByUserId(host)
 	startButton.Visible = onPad and mine
 	diffFrame.Visible = onPad
-	hostInfo.Text = if mine or not first then "Складність вибираєш ти" else `Складність вибирає перший у ліфті · {first.DisplayName}`
+	hostInfo.Text = if mine then "Складність вибираєш ти" elseif first then `Складність вибирає перший у ліфті · {first.DisplayName}` else "Складність вибирає перший у ліфті"
 	local level = player:GetAttribute("PadDiff") or Config.DefaultDifficulty
 	diffInfo.Text = Config.Difficulty[level].Info
 	for i, b in diffButtons do
