@@ -416,7 +416,7 @@ local function refreshPlayer()
 			b.Visible = inMatch and player:GetAttribute("Alive") == true
 		end
 	end
-	lobbyHint.Visible = not onPad -- не закриваємо табло над воротами
+	lobbyHint.Visible = not onPad and not player:GetAttribute("Ride")
 	if touchFrame then
 		touchFrame.Visible = PHONE and not mapOpen and player:GetAttribute("Alive") == true
 	end
