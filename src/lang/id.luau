@@ -206,6 +206,9 @@ Kamu yang memilih tingkat kesulitan
 Kesulitan dipilih oleh yang pertama masuk lift
 Keluar dari mobil van
 Berjalanlah ke rumah sakit
+Dia dekat! Nyalakan kameramu dan rekam dia sampai lenyap
+Kamu tak bisa sembunyi darinya. Keluar dan rekam dia
+Kali ini dia hanya menyentuhmu. Lain kali dia mengambil satu nyawa
 Label
 Gas
 BAGIAN 1: SIARAN MALAM
@@ -276,5 +279,7 @@ Aku merusak generatornya. Dalam gelap dia tidur. Jangan bangunkan dia.
 Kita sampai. Rumah sakitnya tepat di balik gerbang. Aku menunggu di sini, di depan monitor.
 Aneh. Ada lilin menyala di gerbang. Sudah dua puluh tahun tidak ada siapa-siapa di sini.
 SIARAN MALAM
+Kshhh... ada yang berjalan di belakang kalian... dia cuma terlihat di monitor... rekam!
+AYO TURUN
 PELABUHAN SUNYI
 ]==]

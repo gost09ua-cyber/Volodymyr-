@@ -206,6 +206,9 @@ Scegli tu la difficoltà
 La difficoltà la sceglie chi è entrato per primo in ascensore
 Uscite dal furgone
 Raggiungete l'ospedale
+È vicino! Accendi la telecamera e riprendilo finché non sparisce
+Da lui non puoi nasconderti. Esci e riprendilo
+Stavolta ti ha solo toccato. La prossima si prenderà una vita
 Targhette
 Gas
 PARTE 1: TRASMISSIONE NOTTURNA
@@ -276,5 +279,7 @@ Ho rotto il generatore. Al buio lui dorme. Non svegliatelo.
 Siamo arrivati. L'ospedale è subito dietro il cancello. Io aspetto qui, ai monitor.
 Strano. Sul cancello brucia una candela. Qui non c'è nessuno da vent'anni.
 TRASMISSIONE NOTTURNA
+Kshhh... qualcuno arriva alle vostre spalle... lo vedo solo sul monitor... riprendetelo!
+SCENDIAMO
 PORTO QUIETO
 ]==]

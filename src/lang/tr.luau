@@ -206,6 +206,9 @@ Zorluğu sen seçiyorsun
 Zorluğu asansöre ilk giren seçer
 Minibüsten inin
 Hastaneye yürüyün
+O çok yakın! Kameranı aç ve kaybolana kadar onu çek
+Ondan saklanamazsın. Çık ve onu çek
+Bu sefer sadece dokundu. Bir dahakine bir can alacak
 Künyeler
 Gaz
 BÖLÜM 1: GECE YAYINI
@@ -276,5 +279,7 @@ Jeneratörü ben bozdum. Karanlıkta o uyur. Onu uyandırmayın.
 Geldik. Hastane kapının hemen arkasında. Ben burada, monitörlerin başında bekliyorum.
 Tuhaf. Kapıda bir mum yanıyor. Burada yirmi yıldır kimse yok.
 GECE YAYINI
+Kşşş... arkanızdan biri geliyor... onu yalnızca monitörde görüyorum... çekin!
+HADİ AŞAĞI İNELİM
 SESSİZ LİMAN
 ]==]

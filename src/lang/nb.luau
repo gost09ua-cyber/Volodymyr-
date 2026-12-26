@@ -206,6 +206,9 @@ Du velger vanskelighetsgraden
 Den første i heisen velger vanskelighetsgraden
 Gå ut av varebilen
 Gå til sykehuset
+Han er nær! Slå på kameraet og film ham til han forsvinner
+Du kan ikke gjemme deg for ham. Kom ut og film ham
+Denne gangen bare rørte han deg. Neste gang tar han et liv
 Brikker
 Gass
 ]==]

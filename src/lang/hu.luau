@@ -206,6 +206,9 @@ Te választod a nehézséget
 A nehézséget az választja, aki elsőként lépett a liftbe
 Szálljatok ki a furgonból
 Menjetek a kórházhoz
+Közel van! Kapcsold be a kamerát, és vedd, amíg el nem tűnik
+Előle nem bújhatsz el. Gyere ki, és vedd fel
+Most csak megérintett. Legközelebb elvesz egy életet
 Táblák
 Gáz
 ]==]

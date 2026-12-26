@@ -206,6 +206,9 @@ Tu alegi dificultatea
 Dificultatea o alege primul intrat în lift
 Coborâți din dubă
 Mergeți până la spital
+E aproape! Pornește camera și filmează-l până dispare
+De el nu te poți ascunde. Ieși și filmează-l
+De data asta doar te-a atins. Data viitoare îți ia o viață
 Ecusoane
 Gaz
 ]==]

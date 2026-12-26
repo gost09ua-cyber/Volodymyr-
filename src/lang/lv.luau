@@ -206,6 +206,9 @@ Grūtību izvēlies tu
 Grūtību izvēlas pirmais liftā
 Izkāpiet no furgona
 Ejiet uz slimnīcu
+Viņš ir tuvu! Ieslēdz kameru un filmē viņu, līdz viņš pazūd
+No viņa nevar paslēpties. Nāc ārā un filmē viņu
+Šoreiz viņš tikai pieskārās. Nākamreiz atņems dzīvību
 Birkas
 Gāze
 ]==]

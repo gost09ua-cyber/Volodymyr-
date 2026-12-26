@@ -15,6 +15,7 @@ local Controls = require(script.Parent.Controls)
 local World = require(script.Parent.World)
 local Story = require(script.Parent.Story)
 local Arrive = require(script.Parent.Arrive)
+local Thirteen = require(script.Parent.Thirteen)
 local Text = require(Shared.Story)
 
 local Scares = { strong = {}, soft = {} }
@@ -536,9 +537,14 @@ local function dollFace(at)
 	return true
 end
 
-local function onCaught(livesLeft, kind)
+local function onCaught(livesLeft, kind, spare)
 	caughtNow = true
 	Hud.closeSafe()
+	if kind == "thirteen" then
+		Thirteen.dream(livesLeft, spare)
+		caughtNow = false
+		return
+	end
 	local cam = workspace.CurrentCamera
 	local frozen = cam.CFrame
 	cam.CameraType = Enum.CameraType.Scriptable
@@ -589,7 +595,7 @@ end
 -- ТИША ПЕРЕД СКРІМЕРОМ: гул зникає, ліхтарик блимає, позаду хтось ступає щораз ближче.
 -- Інколи після цього нічого не стається... і лякає трохи пізніше, коли людина видихнула.
 local function calmEnough()
-	return ok() and not World.chasing and not player:GetAttribute("Hidden") and not workspace:GetAttribute("Final")
+	return ok() and not World.chasing and World.visit == 0 and not player:GetAttribute("Hidden") and not workspace:GetAttribute("Final")
 end
 local function tension()
 	World.hush = 1
@@ -633,8 +639,8 @@ local function pickFrom(pool)
 end
 
 function Scares.init()
-	Net.onClient("Caught", function(lives, kind)
-		task.spawn(onCaught, lives, kind)
+	Net.onClient("Caught", function(lives, kind, spare)
+		task.spawn(onCaught, lives, kind, spare)
 	end)
 	Net.onClient("Ending", function(won, names, seconds, limit)
 		if won then
@@ -709,9 +715,12 @@ function Scares.init()
 					-- справжня погоня страшніша за будь-який скрімер: після неї даємо спокій
 					calmUntil = math.max(calmUntil, now + 20)
 					strongAt = math.max(strongAt, now + 45)
+				elseif World.visit > 0 then -- поки поруч Тринадцятий, скрімерів немає
+					calmUntil = math.max(calmUntil, now + 15)
+					strongAt = math.max(strongAt, now + 30)
 				end
 				-- не заважаємо справжній погоні
-				if not hidden and not World.chasing and not workspace:GetAttribute("Final") then
+				if not hidden and not World.chasing and World.visit == 0 and not workspace:GetAttribute("Final") then
 					local cx, cy = Nav.toCell(eye().Position)
 					local room = Nav.roomAt(cx, cy)
 					local newRoom = room and room.kind ~= "corridor" and not visited[room.id]

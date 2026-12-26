@@ -1,5 +1,5 @@
 --!nocheck
--- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | dolls | buttons | bag | turns | show | stats | retry | guide | work | steps | lobby | host | arrive
+-- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | dolls | buttons | bag | turns | show | stats | retry | guide | work | steps | lobby | host | arrive | thirteen | film
 local process = require("@lune/process")
 local Mock = require("./mock")
 local V3 = require("@lune/roblox").Vector3
@@ -874,6 +874,381 @@ elseif what == "show" then
 	m.records[p].safeUntil = math.huge
 	run(m.diff.Delay + 2)
 	assert(m.monster, "без генератора вона не виходить ніколи")
+elseif what == "thirteen" then
+	-- ТРИНАДЦЯТИЙ: лише «СТРАШНО» й «КОШМАР», коли газ перекрито і є струм. Проганяє його камера, а не шафа
+	Config.Show = false
+	local lookAt, new = Mock.CFrame.lookAt, Mock.CFrame.new
+	local a, b = Mock.addPlayer("Anna"), Mock.addPlayer("Bob")
+	local heard = {}
+	Mock.clientLog = function(_, name, ...)
+		table.insert(heard, { name, ... })
+	end
+	local function count(name, first)
+		local n = 0
+		for _, h in heard do
+			n += if h[1] == name and (first == nil or h[2] == first) then 1 else 0
+		end
+		return n
+	end
+	local function game(level, ...)
+		for _, p in { a, b } do
+			p:SetAttribute("InMatch", nil)
+		end
+		table.clear(heard)
+		local m = Match.new(function() end, level, select("#", ...))
+		m.spawnMonster = function() end -- Віри немає, доки сценарій її не покличе
+		for _, p in { ... } do
+			m:add(p)
+		end
+		run(6)
+		return m
+	end
+	local function wake(m) -- газ перекрито, струм є
+		m:openDoor("Red")
+		m.team.valves = m.plan.Valves
+		m:setPower(true)
+	end
+	local function stand(p, x, y, floor)
+		p.Character.HumanoidRootPart.CFrame = new(MapBuilderCenter({ x = x, y = y, w = 1, h = 1 }) - V3.new(0, 1, 0))
+	end
+	local function him(m)
+		return m.thirteen and m.thirteen.prey and m.thirteen
+	end
+	local function gap(m, p)
+		return ((p.Character.HumanoidRootPart.Position - m.thirteen.pos) * V3.new(1, 0, 1)).Magnitude
+	end
+	local function face(m, p) -- обернутися до нього
+		local pos = p.Character.HumanoidRootPart.Position
+		local to = (m.thirteen.pos - pos) * V3.new(1, 0, 1)
+		if to.Magnitude > 0.1 then
+			p.Character.HumanoidRootPart.CFrame = lookAt(pos, pos + to)
+		end
+	end
+	local function camera(m, p, item)
+		m:setLight(m.records[p], false)
+		m.records[p].hand = item or "camera"
+		m:setLight(m.records[p], true)
+	end
+	local function tags()
+		return Mock.service("CollectionService"):GetTagged("Thirteen")
+	end
+	local function close(m)
+		m:destroy()
+		run(1)
+		assert(#tags() == 0, "після матчу лишився Тринадцятий")
+		assert(a:GetAttribute("Shot") == nil, "смужка зйомки лишилась")
+	end
+
+	-- 1. на «ЛЕГКО» його немає
+	local m = game(1, a)
+	wake(m)
+	m.records[a].safeUntil = 0
+	run(160)
+	assert(m.thirteen == nil, "прийшов на «ЛЕГКО»")
+	close(m)
+
+	-- 2. спить, доки йде газ або немає струму; потім приходить здалеку, тим самим поверхом
+	m = game(2, a)
+	local T = m.diff.Thirteen
+	local rec = m.records[a]
+	stand(a, 9, 8)
+	m:setPower(true)
+	run(T.First + 10)
+	assert(not him(m), "прокинувся, поки йде газ")
+	m:setPower(false)
+	m.team.valves = m.plan.Valves
+	run(T.First + 10)
+	assert(not him(m), "прокинувся без струму")
+	wake(m)
+	run(T.First - 3)
+	assert(not him(m), "прийшов зарано")
+	assert(run(12, function()
+		return him(m)
+	end), "так і не прийшов")
+	assert(gap(m, a) > 30 and gap(m, a) < 75, `з'явився не там: {gap(m, a)}`)
+	assert(count("Radio", "РАЦІЯ") >= 1, "ніхто не попередив про нього")
+	assert(#tags() == 1 and tags()[1]:GetAttribute("State") == "come")
+	-- 3. ліхтарик його не бере. Доходить і торкається: перший раз лише лякає, але батарейка майже сіла
+	camera(m, a, "light")
+	assert(run(40, function()
+		if him(m) then
+			face(m, a)
+		end
+		return rec.busy
+	end), "не дійшов до того, хто стоїть на місці")
+	assert(count("Caught") == 1 and heard[#heard] ~= nil and rec.lives == m.diff.Lives, "перший дотик забрав життя")
+	assert(not him(m), "стоїть поруч після дотику")
+	run(6)
+	assert(not rec.busy and rec.battery <= 20 and rec.battery > 0, "батарейка після дотику")
+	local cx, cy = m.nav.toCell(a.Character.HumanoidRootPart.Position)
+	assert(m.nav.roomAt(cx, cy).id == "Склад", "прокинувся не біля підвалу")
+	-- 4. камера проганяє: смужка росте, він зникає, і нікого не торкнувся
+	rec.battery = 100
+	stand(a, 9, 8)
+	assert(run(T.Every[2] + 20, function()
+		return him(m)
+	end), "не прийшов удруге")
+	assert(count("Radio", "РАЦІЯ") == 1, "попередження по рації має бути одне на всю гру")
+	camera(m, a)
+	local bar, from = 0, nil
+	assert(run(45, function()
+		if him(m) then
+			face(m, a)
+		end
+		local shot = a:GetAttribute("Shot")
+		if shot and not from then
+			from = m.clock
+		end
+		bar = math.max(bar, shot or 0)
+		return not him(m)
+	end), "камера його не прогнала")
+	assert(not rec.busy and rec.lives == m.diff.Lives, "торкнувся попри зйомку")
+	assert(bar > 0.5 and a:GetAttribute("Shot") == nil, "смужка у видошукачі")
+	assert(m.clock - from > T.Film * 0.8 and m.clock - from < T.Film * 2 + 1, `знімати довелося {m.clock - from} с`)
+	assert(tags()[1]:GetAttribute("State") == "gone", "клієнт не дізнається, що його прогнали")
+	-- 5. другий дотик забирає життя; шафа не рятує
+	run(3)
+	local c = m.map.closets[1]
+	a.Character.HumanoidRootPart.CFrame = c.outside
+	c.prompt.Triggered:Fire(a)
+	assert(rec.closet, "не заліз у шафу")
+	assert(run(T.Every[2] + 80, function()
+		return rec.busy
+	end), "шафа від нього врятувала")
+	assert(rec.lives == m.diff.Lives - 1 and not rec.closet, "другий дотик не забрав життя")
+	run(7)
+	-- 6. просто піти теж можна: він повільніший і довго не ходить
+	stand(a, 4, 8)
+	local lives = rec.lives
+	assert(run(T.Every[2] + 20, function()
+		return him(m)
+	end))
+	local came = m.clock
+	-- коридори старого крила замикаються в коло: ідемо в той бік, де його немає
+	local ring, i = { { 4, 9 }, { 21, 9 }, { 22, 22 }, { 3, 22 } }, 2
+	local function corner(k)
+		return m.nav.toWorld(ring[k][1], ring[k][2])
+	end
+	local turn = 1
+	if (corner(2) - m.thirteen.pos).Magnitude < (corner(4) - m.thirteen.pos).Magnitude then
+		i, turn = 4, 3
+	end
+	assert(run(T.Stay + 12, function()
+		if not him(m) then
+			return true
+		end
+		local root = a.Character.HumanoidRootPart
+		local to = (corner(i) - root.Position) * V3.new(1, 0, 1)
+		if to.Magnitude < 2 then
+			i = (i + turn - 1) % 4 + 1
+		elseif gap(m, a) < 26 then
+			root.CFrame += to.Unit * Config.WalkSpeed / 30
+		end
+		return rec.busy
+	end), "не відстав")
+	assert(not rec.busy and rec.lives == lives and m.clock - came <= T.Stay + 1, `догнав того, хто пішов геть: {rec.busy} {m.clock - came}`)
+	-- 7. поруч із Вірою не ходить; вона підійшла — він зник
+	local vira = { pos = V3.zero, state = "patrol", step = function() end }
+	m.monster = vira
+	stand(a, 9, 8)
+	vira.pos = m.nav.toWorld(12, 8)
+	assert(not run(T.Every[2] + 40, function()
+		return him(m)
+	end), "прийшов, хоча поруч Віра")
+	vira.pos = m.nav.toWorld(44, 31)
+	assert(run(20, function()
+		return him(m)
+	end), "Віра далеко, а він не йде")
+	vira.pos = m.thirteen.pos + V3.new(8, 0, 0)
+	run(0.5)
+	assert(not him(m) and not rec.busy, "не злякався Віри")
+	vira.pos = m.nav.toWorld(44, 31)
+	-- 8. Віра зламала генератор — заснув посеред дороги; у фіналі теж не заважає
+	assert(run(T.Every[2] + 20, function()
+		return him(m)
+	end))
+	m:setPower(false)
+	run(0.5)
+	assert(not him(m), "не заснув у темряві")
+	m:setPower(true)
+	m.exitOpening = true
+	assert(not run(T.Every[2] + 40, function()
+		return him(m)
+	end), "прийшов у фіналі")
+	close(m)
+
+	-- 9. двоє: іде до того, хто сам; друг може прогнати його своєю камерою. Манекени тим часом завмирають
+	m = game(2, a, b)
+	wake(m)
+	m:openDoor("Blue")
+	stand(a, 9, 8)
+	stand(b, 9, 9)
+	assert(run(T.First + 15, function()
+		return him(m)
+	end))
+	assert(m.mannequins, "немає манекенів")
+	local moved = false
+	m.mannequins.step = function()
+		moved = true
+	end
+	camera(m, b)
+	assert(run(45, function()
+		if him(m) then
+			stand(b, 9, 9)
+			face(m, b)
+			assert(not moved, "манекени ходять разом із ним")
+		end
+		return not him(m)
+	end), "друг не прогнав")
+	assert(not m.records[a].busy and not m.records[b].busy)
+	run(1)
+	assert(moved, "манекени так і завмерли")
+	close(m)
+
+	-- 10. «КОШМАР»: перший же дотик забирає життя, а останній дотик — останнє
+	m = game(3, a)
+	wake(m)
+	rec = m.records[a]
+	for left = m.diff.Lives - 1, 0, -1 do
+		stand(a, 9, 8)
+		assert(run(m.diff.Thirteen.Every[2] + 60, function()
+			return rec.busy
+		end), "не дійшов на «КОШМАРІ»")
+		assert(rec.lives == left, "дотик на «КОШМАРІ» не забрав життя")
+		run(8)
+	end
+	assert(not rec.alive and not m.running, "гра не закінчилась")
+	close(m)
+elseif what == "film" then
+	-- Тринадцятий на екрані: очима не видно, камера показує; стрілка веде до нього; кнопка світла сама дістає камеру
+	Config.Show = false
+	local ws, lookAt = Mock.service("Workspace"), Mock.CFrame.lookAt
+	local cam = ws.CurrentCamera
+	local p = Mock.addPlayer("A")
+	Mock.localPlayer = p
+	Mock.service("Players").LocalPlayer = p
+	local client = Mock.context(false)
+	client.client = true
+	Mock.task.spawn(function()
+		client.load(Mock.clientTree)
+	end)
+	table.insert(contexts, client)
+	run(20) -- камера спершу пролітає над двором лобі
+	local function mod(name)
+		return client.require(Mock.clientTree:FindFirstChild(name))
+	end
+	local World, Controls, Hud = mod("World"), mod("Controls"), mod("Hud")
+	local film = Hud.matchFrame():FindFirstChild("Film")
+	local screen = p.PlayerGui
+	local function says(label, str) -- екран уже мовою гравця
+		return string.find(label.Text, client.require(rs.Shared.Lang).t(str), 1, true) ~= nil
+	end
+	local m = Match.new(function() end, 2, 1)
+	m.spawnMonster = function() end
+	m:add(p)
+	local rec, root = m.records[p], p.Character.HumanoidRootPart
+	local turned = 0 -- на скільки гравець відвернувся від нього
+	local function stay() -- камера першої особи: дивиться туди ж, куди й гравець
+		if m.thirteen and m.thirteen.prey and not rec.busy then
+			local to = (m.thirteen.pos - root.Position) * V3.new(1, 0, 1)
+			if to.Magnitude > 0.1 then
+				root.CFrame = lookAt(root.Position, root.Position + to) * Mock.CFrame.Angles(0, turned, 0)
+			end
+		end
+		if tostring(cam.CameraType):find("Custom") then
+			cam.CFrame = root.CFrame * Mock.CFrame.new(0, 2, 0)
+		end
+		return false
+	end
+	local function body()
+		return ws:FindFirstChild("Thirteen")
+	end
+	local function arrow()
+		for _, l in film:GetChildren() do
+			if l.Name == "Turn" and l.Visible then
+				return l.Text
+			end
+		end
+		return nil
+	end
+	run(32, stay) -- вступ історії
+	local spot = MapBuilderCenter({ x = 9, y = 8, w = 1, h = 1 })
+	root.CFrame = Mock.CFrame.new(spot - V3.new(0, 1, 0))
+	m:setHand(p, "light")
+	m:toggleLight(p)
+	run(3, stay)
+	assert(p:GetAttribute("Light") and World.visit == 0 and not body() and not Controls.hunted, "його ще немає, а екран уже інший")
+	m:openDoor("Red")
+	m.team.valves = m.plan.Valves
+	m:setPower(true)
+	assert(run(60, function()
+		stay()
+		return World.visit > 0.15
+	end), "не чути, що він іде")
+	run(0.8, stay)
+	assert(not body(), "видно без камери")
+	assert(screen.Snow.Enabled, "немає перешкод на екрані")
+	assert(says(screen.Hud.Match.Hint, "Він поруч! Увімкни камеру й знімай його, поки не зникне") and screen.Hud.Match.Hint.Visible, "гра не каже, що робити")
+	assert(ws:FindFirstChild("FilmSound").Film.Volume > 0.1, "не чути плівки")
+	local wet = 0
+	for _, d in ws:GetChildren() do
+		wet += if d.Name == "WetPrint" and d.Transparency < 1 then 1 else 0
+	end
+	assert(wet > 0, "немає мокрих слідів")
+	-- кнопка світла: у руках одразу камера, і ось він
+	turned = math.pi / 2 -- відвернулись ліворуч: він праворуч
+	Controls.light()
+	run(0.4, stay)
+	assert(p:GetAttribute("Hand") == "camera" and p:GetAttribute("Film"), "кнопка не дістала камеру")
+	assert(body() and film.Visible, "камера його не показує")
+	assert(not screen.Hud.Match.Hint.Visible, "підказка лишилась, хоча камеру вже ввімкнено")
+	assert(arrow() == "»", `стрілка: {arrow()}`)
+	turned = -math.pi / 2
+	run(0.3, stay)
+	assert(arrow() == "«", `стрілка: {arrow()}`)
+	turned = 0
+	assert(run(12, function()
+		stay()
+		return film.Bar.Visible
+	end), "він вийшов з-за рогу просто в кадр, а смужки немає")
+	assert(arrow() == nil, "він у кадрі, а стрілка кудись веде")
+	assert(run(10, function()
+		stay()
+		return not m.thirteen.prey
+	end), "не прогнали")
+	run(0.4, stay)
+	assert(body(), "зник, не затуливши обличчя")
+	run(3, stay)
+	assert(not body() and World.visit == 0 and not Controls.hunted and not film.Bar.Visible, "після нього щось лишилось")
+	assert(p:GetAttribute("Hand") == "light" and p:GetAttribute("Light"), "ліхтарик не повернувся")
+	-- торкнувся: без крику, далі прокидаємось на краю люка
+	local loud = false
+	local Sfx = mod("Sfx")
+	local scream = Sfx.scream
+	Sfx.scream = function(...)
+		loud = true
+		return scream(...)
+	end
+	assert(run(200, function()
+		stay()
+		return rec.busy
+	end), "не прийшов удруге")
+	local rested = 0
+	run(3, function()
+		rested += if body() then 1 else 0
+		return stay()
+	end)
+	assert(rested > 20 and tostring(cam.CameraType):find("Scriptable"), "дотику не видно")
+	run(3.2)
+	assert(tostring(cam.CameraType):find("Custom") and screen.Hud.Enabled and not body(), "після дотику екран застряг")
+	local hatch = m.nav.toWorld(MapData.MonsterStart.x, MapData.MonsterStart.y)
+	local away = (hatch - cam.CFrame.Position) * V3.new(1, 0, 1)
+	assert((root.Position - hatch).Magnitude < 14 and cam.CFrame.LookVector:Dot(away.Unit) > 0.5, "прокинувся не біля люка")
+	assert(not loud, "крик: другий страх мав бути тихим")
+	assert(says(screen.Hud.Message, "Цього разу він лише торкнувся. Наступного забере життя"), "не попередив, що далі забере життя")
+	m:destroy()
+	run(2)
+	assert(World.visit == 0 and ws:FindFirstChild("FilmSound").Film.Volume < 0.05 and not screen.Snow.Enabled)
 elseif what == "turns" then
 	-- вона ганяється за всіма по черзі, а на легших рівнях втомлюється й іде
 	local a, b = Mock.addPlayer("A"), Mock.addPlayer("B")

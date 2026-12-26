@@ -206,6 +206,9 @@ Sina valid raskusastme
 Raskusastme valib esimene liftis olija
 Tulge kaubikust välja
 Minge haigla juurde
+Ta on lähedal! Lülita kaamera sisse ja filmi teda, kuni ta kaob
+Tema eest ei saa peituda. Tule välja ja filmi teda
+Seekord ta ainult puudutas sind. Järgmine kord võtab ta elu
 Sildid
 Gaas
 ]==]

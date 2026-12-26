@@ -22,6 +22,7 @@ local World = {
 	state = "none", -- стан істоти: patrol | alert | investigate | search | chase
 	blackoutUntil = 0,
 	hush = 0, -- 1 = моторошна тиша перед скрімером: гул стихає, ліхтарик блимає
+	visit = 0, -- 0..1: наскільки близько Тринадцятий (client/Thirteen). Та сама тиша
 	out = false, -- гравець просто неба: іде від фургона до лікарні
 	onEvent = nil :: any, -- сюди скрімери підписуються на події світу
 }
@@ -326,7 +327,7 @@ local HOUSE = {
 }
 local function house(now)
 	local quiet = workspace:GetAttribute("Calm") and (workspace:GetAttribute("Shots") or 0) == 0 -- до першого кадру лікарня мовчить
-	if quiet or not Controls.playing() or World.chasing or workspace:GetAttribute("Final") then
+	if quiet or not Controls.playing() or World.chasing or World.visit > 0 or workspace:GetAttribute("Final") then
 		houseAt = math.max(houseAt, now + 12)
 	elseif now > houseAt then
 		houseAt = now + math.random(14, 30)
@@ -471,7 +472,7 @@ function World.init()
 			near = math.max(near, 0.6)
 		end
 		Fx.danger += (near - Fx.danger) * math.min(1, dt * 3)
-		hushNow += (World.hush - hushNow) * math.min(1, dt * 1.5)
+		hushNow += (math.max(World.hush, World.visit) - hushNow) * math.min(1, dt * 1.5)
 		Controls.flicker = math.max(math.clamp(1 - (World.monsterDist - 10) / 34, 0, 1), hushNow * 0.75)
 		if player:GetAttribute("InMatch") then
 			if World.out ~= outdoors() then

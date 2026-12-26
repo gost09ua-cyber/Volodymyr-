@@ -206,6 +206,9 @@ C'est toi qui choisis la difficulté
 La difficulté est choisie par le premier dans l'ascenseur
 Sortez de la camionnette
 Marchez jusqu'à l'hôpital
+Il est tout près ! Allume la caméra et filme-le jusqu'à ce qu'il disparaisse
+On ne peut pas se cacher de lui. Sors et filme-le
+Cette fois, il t'a seulement touché. La prochaine, il prendra une vie
 Plaques
 Gaz
 PARTIE 1 : ÉMISSION DE NUIT
@@ -276,5 +279,7 @@ J'ai cassé le générateur. Dans le noir, il dort. Ne le réveillez pas.
 On y est. L'hôpital est juste derrière le portail. J'attends ici, devant les moniteurs.
 Bizarre. Une bougie brûle sur le portail. Il n'y a personne ici depuis vingt ans.
 ÉMISSION DE NUIT
+Kchhh... quelqu'un arrive derrière vous... je ne le vois que sur le moniteur... filmez-le !
+DESCENDONS
 HAVRE CALME
 ]==]

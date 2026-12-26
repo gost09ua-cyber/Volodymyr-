@@ -206,6 +206,9 @@ Ikaw ang pipili ng hirap
 Ang unang pumasok sa elevator ang pipili ng hirap
 Lumabas sa van
 Maglakad papunta sa ospital
+Malapit na siya! Buksan ang kamera at kunan siya hanggang mawala
+Hindi ka makakapagtago sa kanya. Lumabas at kunan siya
+Sa ngayon hinawakan ka lang niya. Sa susunod kukuha siya ng buhay
 Mga tag
 Gas
 ]==]

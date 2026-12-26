@@ -206,6 +206,9 @@ Ti e zgjedh vështirësinë
 Vështirësinë e zgjedh i pari në ashensor
 Dilni nga furgoni
 Shkoni te spitali
+Ai është afër! Ndize kamerën dhe filmoje derisa të zhduket
+Prej tij nuk fshihesh dot. Dil dhe filmoje
+Këtë herë vetëm të preku. Herën tjetër të merr një jetë
 Etiketat
 Gazi
 ]==]

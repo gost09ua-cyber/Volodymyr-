@@ -206,6 +206,9 @@ Du vælger sværhedsgraden
 Den første i elevatoren vælger sværhedsgraden
 Stig ud af varevognen
 Gå hen til hospitalet
+Han er tæt på! Tænd kameraet og film ham, til han forsvinder
+Du kan ikke gemme dig for ham. Kom ud og film ham
+Denne gang rørte han dig kun. Næste gang tager han et liv
 Skilte
 Gas
 ]==]

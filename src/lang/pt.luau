@@ -206,6 +206,9 @@ Você escolhe a dificuldade
 Quem entrou primeiro no elevador escolhe a dificuldade
 Saiam da van
 Caminhem até o hospital
+Ele está perto! Ligue a câmera e filme-o até ele sumir
+Dele não dá para se esconder. Saia e filme-o
+Desta vez ele só tocou em você. Na próxima vai tirar uma vida
 Plaquetas
 Gás
 PARTE 1: TRANSMISSÃO NOTURNA
@@ -276,5 +279,7 @@ Eu quebrei o gerador. No escuro, ele dorme. Não o acordem.
 Chegamos. O hospital fica logo depois do portão. Eu espero aqui, perto dos monitores.
 Estranho. Tem uma vela acesa no portão. Faz vinte anos que não há ninguém aqui.
 TRANSMISSÃO NOTURNA
+Kshhh... tem alguém vindo atrás de vocês... só o vejo no monitor... filmem!
+VAMOS DESCER
 PORTO CALMO
 ]==]

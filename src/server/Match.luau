@@ -14,6 +14,7 @@ local MapBuilder = require(script.Parent.MapBuilder)
 local Props = require(script.Parent.Props)
 local Monster = require(script.Parent.Monster)
 local Mannequins = require(script.Parent.Mannequins)
+local Thirteen = require(script.Parent.Thirteen)
 local Show = require(script.Parent.Show)
 local Arrive = require(script.Parent.Arrive)
 
@@ -27,6 +28,7 @@ local START = MapBuilder.center(MapData.Start, 3)
 local LOBBY_EDGE = -50 -- лікарня починається з z = 0, а все, що далеко позаду неї, це вже лобі та його ліс
 local RED_HALL = MapBuilder.center({ x = 25, y = 8, w = 2, h = 2 }, 3)
 local BLUE_HALL = MapBuilder.center({ x = 34, y = 18, w = 2, h = 2 }, 3)
+local HATCH = MapBuilder.center({ x = MapData.MonsterStart.x, y = MapData.MonsterStart.y, w = 1, h = 1 }, 3) + Vector3.new(0, 0, 7.5) -- край люка в підвал
 
 local function rootOf(player)
 	local char = player.Character
@@ -200,7 +202,8 @@ function Match:add(player)
 	self:pushState()
 end
 
-function Match:toStart(rec)
+-- asleep — ішов уві сні за Тринадцятим: прокидається на краю люка в підвал
+function Match:toStart(rec, asleep)
 	local char = rec.player.Character
 	local root = rootOf(rec.player)
 	if not char or not root then
@@ -216,7 +219,11 @@ function Match:toStart(rec)
 			end
 		end
 	end
-	local offset = Vector3.new(math.random(-30, 30) / 10, 0.4, math.random(-30, 30) / 10)
+	local spread = 3
+	if asleep and (not self.monster or (self.monster.pos - HATCH).Magnitude > 60) then
+		home, spread = HATCH, 1
+	end
+	local offset = Vector3.new(math.random(-10, 10) / 10 * spread, 0.4, math.random(-10, 10) / 10 * spread)
 	root.Anchored = false
 	char:PivotTo(if self.arriving then Arrive.seat(self) else CFrame.lookAt(home + offset, home + offset + Vector3.new(0, 0, -10)))
 	rec.safeUntil = self.clock + 6
@@ -1404,13 +1411,19 @@ function Match:targets()
 	return list
 end
 
+-- невидима точка, яку рухає сервер: тіло навколо неї малює кожен клієнт
+function Match:marker(tag)
+	local root = Props.part(self.folder, tag .. "Root", Vector3.new(1, 1, 1), CFrame.new(Nav.toWorld(MapData.MonsterStart.x, MapData.MonsterStart.y)), Color3.new(), nil, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false })
+	CollectionService:AddTag(root, tag)
+	return root
+end
+
 function Match:spawnMonster()
 	if self.monster then
 		return
 	end
-	local root = Props.part(self.folder, "MonsterRoot", Vector3.new(1, 1, 1), CFrame.new(Nav.toWorld(MapData.MonsterStart.x, MapData.MonsterStart.y)), Color3.new(), nil, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false })
+	local root = self:marker("Monster")
 	root:SetAttribute("State", "patrol")
-	CollectionService:AddTag(root, "Monster")
 	self.monster = Monster.new(self.nav, root, {
 		targets = function()
 			return self:targets()
@@ -1428,25 +1441,60 @@ function Match:spawnMonster()
 	self:broadcast("Msg", "Підвал відчинено...", "bad")
 end
 
-function Match:caught(rec, kind)
+-- Тринадцятий: ходить лише там, де газ уже не йде
+function Match:stepThirteen(dt)
+	if not self.thirteen then
+		self.thirteen = Thirteen.new(self.nav, self:marker("Thirteen"), {
+			targets = function()
+				return self:targets()
+			end,
+			vira = function()
+				return self.monster
+			end,
+			awake = function()
+				return self.power and not self.exitOpening
+			end,
+			first = function()
+				self:radio("Thirteen")
+			end,
+			touch = function(t)
+				local rec = t.rec
+				local warned = rec.touched
+				rec.touched = true
+				self:caught(rec, "thirteen", self.diff.Thirteen.Warn and not warned)
+			end,
+		}, self.diff.Thirteen, self.party)
+	end
+	self.thirteen:step(dt)
+end
+
+-- kind: monster — Віра, mannequin — манекен, thirteen — Тринадцятий; spare — цього разу лише налякав
+function Match:caught(rec, kind, spare)
 	if rec.busy or not rec.alive then
 		return
 	end
+	local asleep = kind == "thirteen"
 	rec.busy = true
 	self:leaveCloset(rec)
 	self:setLight(rec, false)
-	rec.lives -= 1
+	if not spare then
+		rec.lives -= 1
+	end
 	rec.player:SetAttribute("Lives", rec.lives)
 	local root = rootOf(rec.player)
 	if root then
 		root.Anchored = true
 	end
-	Net.send(rec.player, "Caught", rec.lives, kind)
+	Net.send(rec.player, "Caught", rec.lives, kind, spare)
 	if kind == "monster" then
 		self:broadcast("Event", "Attack", root and root.Position or START)
 	end
-	self:broadcast("Event", "Scream", root and root.Position or START)
-	task.delay(2.8, function()
+	if asleep then
+		rec.battery = math.min(rec.battery, 20) -- поки йшов уві сні, батарейка майже сіла
+	else
+		self:broadcast("Event", "Scream", root and root.Position or START)
+	end
+	task.delay(if asleep then 5.5 else 2.8, function()
 		rec.busy = false
 		if not self.running or not self.records[rec.player] then
 			return
@@ -1454,7 +1502,7 @@ function Match:caught(rec, kind)
 		if rec.lives <= 0 then
 			self:kill(rec)
 		else
-			self:toStart(rec)
+			self:toStart(rec, asleep)
 		end
 	end)
 end
@@ -1552,7 +1600,12 @@ function Match:step(dt)
 				end,
 			}, self.plan.Mannequins, self.diff.Doll)
 		end
-		self.mannequins:step(dt)
+		if not (self.thirteen and self.thirteen.prey) then -- поки ходить він, манекени завмирають: дивитися на обох одразу не можна
+			self.mannequins:step(dt)
+		end
+	end
+	if self.diff.Thirteen and self.team.valves >= self.plan.Valves then
+		self:stepThirteen(dt)
 	end
 end
 
@@ -1615,6 +1668,7 @@ function Match:release(player)
 	player:SetAttribute("Hidden", false)
 	player:SetAttribute("Light", false)
 	player:SetAttribute("Film", false)
+	player:SetAttribute("Shot", nil)
 end
 
 function Match:destroy()

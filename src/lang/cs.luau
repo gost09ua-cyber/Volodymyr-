@@ -206,6 +206,9 @@ Obtížnost vybíráš ty
 Obtížnost vybírá první ve výtahu
 Vystupte z dodávky
 Dojděte k nemocnici
+Je blízko! Zapni kameru a natáčej ho, dokud nezmizí
+Před ním se neschováš. Vylez a natáčej ho
+Tentokrát se tě jen dotkl. Příště ti vezme život
 Štítky
 Plyn
 ]==]

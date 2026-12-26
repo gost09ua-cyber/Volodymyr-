@@ -58,6 +58,10 @@ local Config = {
 			Work = { Valves = 1.35, Tags = 1.6, WarmUp = 1.2, Pressure = 1.3 },
 			Break = { 5 },
 			Doll = { Speed = 7, Range = 42, Wake = 1.8, Grace = 3, Rest = 90, Hurt = true },
+			-- ТРИНАДЦЯТИЙ: прокидається, коли перекрито весь газ; видно його лише крізь камеру. Не хочеш його — постав Thirteen = nil.
+			-- First — через скільки секунд приходить уперше, Every — пауза між візитами (від і до), Speed — як швидко йде,
+			-- Film — скільки секунд тримати його в кадрі, Stay — коли йому набридає, Warn — перший дотик лише лякає
+			Thirteen = { First = 25, Every = { 70, 115 }, Speed = 5, Film = 2.5, Stay = 30, Warn = true },
 		},
 		{
 			Name = "КОШМАР", Info = "2 життя. Вона швидка, а мапа не підказує",
@@ -67,6 +71,7 @@ local Config = {
 			Work = { Fuses = 1.35, Valves = 1.7, Tags = 2.2, WarmUp = 1.4, Pressure = 1.5 },
 			Break = { 4, 5 },
 			Doll = { Speed = 9.5, Range = 65, Wake = 0.8, Grace = 1.4, Rest = 50, Hurt = true },
+			Thirteen = { First = 18, Every = { 45, 80 }, Speed = 6.5, Film = 3.2, Stay = 38, Warn = false },
 		},
 	},
 

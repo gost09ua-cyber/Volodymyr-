@@ -206,6 +206,9 @@ Du wählst die Schwierigkeit
 Wer zuerst im Aufzug war, wählt die Schwierigkeit
 Steigt aus dem Übertragungswagen
 Geht zum Krankenhaus
+Er ist nah! Schalte die Kamera ein und filme ihn, bis er verschwindet
+Vor ihm kannst du dich nicht verstecken. Komm raus und filme ihn
+Diesmal hat er dich nur berührt. Nächstes Mal nimmt er ein Leben
 Marken
 Gas
 TEIL 1: NACHTSENDUNG
@@ -276,5 +279,7 @@ Ich habe den Generator zerstört. Im Dunkeln schläft er. Weckt ihn nicht.
 Wir sind da. Das Krankenhaus liegt gleich hinter dem Tor. Ich warte hier an den Monitoren.
 Seltsam. Am Tor brennt eine Kerze. Hier ist seit zwanzig Jahren niemand mehr.
 NACHTSENDUNG
+Kschhh... hinter euch kommt jemand... ich sehe ihn nur auf dem Monitor... filmt ihn!
+GEHEN WIR HINUNTER
 STILLER HAFEN
 ]==]

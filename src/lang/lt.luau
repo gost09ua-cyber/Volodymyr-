@@ -206,6 +206,9 @@ Sunkumą renkiesi tu
 Sunkumą renkasi pirmasis įlipęs į liftą
 Išlipkite iš furgono
 Eikite prie ligoninės
+Jis arti! Įjunk kamerą ir filmuok jį, kol dings
+Nuo jo nepasislėpsi. Išeik ir filmuok jį
+Šįkart jis tik palietė. Kitą kartą atims gyvybę
 Kortelės
 Dujos
 ]==]

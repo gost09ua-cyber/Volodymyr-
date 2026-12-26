@@ -206,6 +206,9 @@ Jij kiest de moeilijkheid
 Wie als eerste in de lift stond, kiest de moeilijkheid
 Stap uit het busje
 Loop naar het ziekenhuis
+Hij is dichtbij! Zet je camera aan en film hem tot hij verdwijnt
+Voor hem kun je je niet verstoppen. Kom eruit en film hem
+Deze keer raakte hij je alleen aan. De volgende keer neemt hij een leven
 Labels
 Gas
 ]==]

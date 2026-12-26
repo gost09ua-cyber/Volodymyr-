@@ -206,6 +206,9 @@ Ti biraš težinu
 Težinu bira prvi u dizalu
 Izađite iz kombija
 Dođite do bolnice
+Blizu je! Uključi kameru i snimaj ga dok ne nestane
+Od njega se ne možeš sakriti. Izađi i snimaj ga
+Ovaj put te samo dotaknuo. Sljedeći put uzima život
 Pločice
 Plin
 ]==]

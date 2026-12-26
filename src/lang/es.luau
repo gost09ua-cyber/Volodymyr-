@@ -206,6 +206,9 @@ Tú eliges la dificultad
 La dificultad la elige quien entró primero al ascensor
 Salid de la furgoneta
 Id hasta el hospital
+¡Está cerca! Enciende la cámara y grábalo hasta que desaparezca
+De él no puedes esconderte. Sal y grábalo
+Esta vez solo te ha tocado. La próxima te quitará una vida
 Placas
 Gas
 PARTE 1: EMISIÓN NOCTURNA
@@ -276,5 +279,7 @@ Rompí el generador. En la oscuridad él duerme. No lo despierten.
 Hemos llegado. El hospital está justo detrás de la verja. Yo espero aquí, junto a los monitores.
 Qué raro. En la verja arde una vela. Aquí no hay nadie desde hace veinte años.
 EMISIÓN NOCTURNA
+Kshhh... alguien viene detrás de vosotros... solo lo veo en el monitor... ¡grabadlo!
+VAMOS ABAJO
 PUERTO TRANQUILO
 ]==]

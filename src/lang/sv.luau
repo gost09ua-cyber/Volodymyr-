@@ -206,6 +206,9 @@ Du väljer svårighetsgraden
 Den första i hissen väljer svårighetsgraden
 Kliv ur skåpbilen
 Gå till sjukhuset
+Han är nära! Slå på kameran och filma honom tills han försvinner
+Du kan inte gömma dig för honom. Kom ut och filma honom
+Den här gången rörde han dig bara. Nästa gång tar han ett liv
 Brickor
 Gas
 ]==]

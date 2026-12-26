@@ -206,6 +206,9 @@ You choose the difficulty
 The first player in the elevator chooses the difficulty
 Get out of the van
 Walk to the hospital
+He is close! Turn on your camera and film him until he vanishes
+You can't hide from him. Come out and film him
+This time he only touched you. Next time he takes a life
 Tags
 Gas
 PART 1: NIGHT BROADCAST
@@ -276,6 +279,8 @@ I broke the generator. In the dark he sleeps. Do not wake him.
 We're here. The hospital is right behind the gate. I'll wait here by the monitors.
 Strange. There is a candle burning on the gate. Nobody has been here for twenty years.
 NIGHT BROADCAST
+Kshhh... someone is coming up behind you... I only see him on the monitor... film him!
+LET'S GO DOWN
 QUIET HAVEN
 Marko
 Olena

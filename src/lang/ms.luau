@@ -206,6 +206,9 @@ Anda yang memilih tahap kesukaran
 Kesukaran dipilih oleh orang pertama di dalam lif
 Keluar dari van
 Berjalan ke hospital
+Dia dekat! Hidupkan kamera dan rakam dia sampai hilang
+Anda tidak boleh sembunyi daripadanya. Keluar dan rakam dia
+Kali ini dia cuma menyentuh anda. Lain kali dia ambil satu nyawa
 Tag
 Gas
 ]==]

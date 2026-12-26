@@ -1,6 +1,6 @@
 --!nocheck
--- Скільки триває гра, коли ВСЯ команда шукає одночасно. Запуск: lune run tests/team <зерно> <гравців> <складність 1–3> [quiet]
--- quiet: вона нікого не бачить. Це найшвидша можлива гра — скільки часу забирає сама робота
+-- Скільки триває гра, коли ВСЯ команда шукає одночасно. Запуск: lune run tests/team <зерно> <гравців> <складність 1–3> [quiet | blind]
+-- quiet: ніхто не полює. Це найшвидша можлива гра — скільки часу забирає сама робота; blind: Віра сліпа, але Тринадцятий приходить
 -- Боти грають як добрі гравці: знають правила, діляться кімнатами, але не знають, у яких саме меблях лежить річ.
 local process = require("@lune/process")
 local rbx = require("@lune/roblox")
@@ -41,10 +41,38 @@ for _, b in bots do
 		match.records[b].safeUntil = math.huge
 	end
 end
+if process.args[4] == "blind" then
+	match.diff.Sight = 0
+end
 local claimed = {} -- меблі, до яких уже хтось іде
+local me -- чий зараз хід
+-- Тринадцятий поруч: повертаємось і знімаємо, доки не зникне
+local function fend()
+	local filmed = false
+	while true do
+		local him, rec, root = match.thirteen, match.records[me], me.Character.HumanoidRootPart
+		local to = him and him.prey and (him.pos - root.Position) * V3.new(1, 0, 1)
+		if not to or rec.busy or rec.closet or to.Magnitude > 38 or to.Magnitude < 0.1 or not match.nav:los(him.pos, root.Position) then
+			break
+		end
+		rec.battery = math.max(rec.battery, 10) -- батарейки боти не рахують
+		if not rec.film then
+			match:setHand(me, "camera")
+			match:toggleLight(me)
+		end
+		filmed = true
+		root.AssemblyLinearVelocity = V3.zero
+		root.CFrame = CF.lookAt(root.Position, root.Position + to)
+		coroutine.yield()
+	end
+	if filmed and match.records[me].film then
+		match:toggleLight(me)
+	end
+end
 local function pause(s)
 	local stop = Mock.now + s
 	while Mock.now < stop do
+		fend()
 		coroutine.yield()
 	end
 end
@@ -52,6 +80,7 @@ local function walk(b, goal, reach)
 	local path, i
 	local limit = Mock.now + 90
 	while match.running and Mock.now < limit do
+		fend()
 		local rec, root = match.records[b], b.Character.HumanoidRootPart
 		if rec.busy or root.Anchored then
 			pause(0.3)
@@ -217,6 +246,7 @@ while match.running and match.clock < 3600 do
 	tick()
 	for i, co in routines do
 		if coroutine.status(co) == "suspended" then
+			me = bots[i]
 			local ok, err = coroutine.resume(co)
 			if not ok then
 				print("БОТ:", err)
@@ -233,4 +263,11 @@ local lost = 0
 for _, rec in match.records do
 	lost += 999 - rec.lives
 end
-print(`складність {level}, гравців {count}: {math.floor(match.clock / 60)} хв {math.floor(match.clock % 60)} с, розділи [{table.concat(marks, ", ")}], спіймано {lost}`)
+local visits, touched = 0, 0
+for _, n in match.thirteen and match.thirteen.visits or {} do
+	visits += n
+end
+for _, rec in match.records do
+	touched += if rec.touched then 1 else 0
+end
+print(`складність {level}, гравців {count}: {math.floor(match.clock / 60)} хв {math.floor(match.clock % 60)} с, розділи [{table.concat(marks, ", ")}], спіймано {lost}, Тринадцятий приходив {visits}, торкнувся {touched}`)

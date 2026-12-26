@@ -206,6 +206,9 @@ Bạn là người chọn độ khó
 Người vào thang máy đầu tiên chọn độ khó
 Xuống xe
 Đi bộ đến bệnh viện
+Hắn ở gần! Bật máy quay và quay hắn cho đến khi hắn biến mất
+Không thể trốn khỏi hắn. Ra ngoài và quay hắn
+Lần này hắn chỉ chạm vào bạn. Lần sau hắn sẽ lấy một mạng
 Thẻ
 Khí ga
 PHẦN 1: CHƯƠNG TRÌNH ĐÊM
@@ -276,5 +279,7 @@ Tôi đã phá máy phát điện. Trong bóng tối, hắn ngủ. Đừng đán
 Đến nơi rồi. Bệnh viện ngay sau cổng. Tôi chờ ở đây, bên mấy màn hình.
 Lạ thật. Có ngọn nến đang cháy trên cổng. Hai mươi năm nay ở đây không có ai.
 CHƯƠNG TRÌNH ĐÊM
+Kshhh... có ai đó đang đi sau các bạn... tôi chỉ thấy hắn trên màn hình... quay đi!
+XUỐNG DƯỚI THÔI
 BẾN LẶNG
 ]==]

@@ -23,6 +23,8 @@ function Mock.clientLog(player, name, ...)
 	elseif name == "Caught" then
 		caught += 1
 		byKind[a[2]] = (byKind[a[2]] or 0) + 1
+	elseif name == "Radio" and a[1] == "РАЦІЯ" then
+		byKind.radio = (byKind.radio or 0) + 1
 	elseif name == "Msg" and player.Name == "Bot1" then
 		table.insert(seenMsgs, a[1])
 	end
@@ -52,6 +54,34 @@ local MatchMod = server.require(Mock.serverTree:FindFirstChild("Match"))
 local Nav = server.require(Mock.service("ReplicatedStorage").Shared.Nav)
 local MapData = server.require(Mock.service("ReplicatedStorage").Shared.MapData)
 
+-- прийшов Тринадцятий: усі, хто його бачить, повертаються й знімають, доки він не зникне
+local filming = {}
+local function fend()
+	local m = MatchMod.current
+	local him = m and m.thirteen
+	for _, b in bots do
+		local rec, root = m and m.records[b], b.Character and b.Character:FindFirstChild("HumanoidRootPart")
+		local to = him and him.prey and root and (him.pos - root.Position) * V3.new(1, 0, 1)
+		if rec and rec.alive and not rec.busy and not rec.closet and to and to.Magnitude < 38 and to.Magnitude > 0.1 and rec.battery > 3 and m.nav:los(him.pos, root.Position) then
+			if not rec.film then
+				m:setHand(b, "camera")
+				m:toggleLight(b)
+			end
+			filming[b] = true
+			root.CFrame = CF.lookAt(root.Position, root.Position + to)
+			root.AssemblyLinearVelocity = V3.zero
+		elseif filming[b] and not (him and him.prey) then
+			filming[b] = nil
+			if rec then
+				m:setHand(b, "light")
+				m:toggleLight(b)
+			end
+		elseif filming[b] and rec and rec.busy then
+			filming[b] = nil
+		end
+	end
+end
+
 local DT = if withClient then 1 / 30 else 1 / 15
 local function run(seconds, fn)
 	local stop = Mock.now + seconds
@@ -59,6 +89,7 @@ local function run(seconds, fn)
 		if fn and fn() then
 			return true
 		end
+		fend()
 		Mock.tick(DT, contexts)
 		if #Mock.errors > 0 then
 			print("ПОМИЛКА:", Mock.errors[1])
@@ -108,7 +139,7 @@ local function walk(b, goal, reach)
 		end
 		local rec = match.records[b]
 		local root = b.Character.HumanoidRootPart
-		if rec.busy or root.Anchored then
+		if rec.busy or root.Anchored or filming[b] then
 			path = nil
 			return false
 		end
@@ -447,6 +478,10 @@ end
 run(3)
 assert(MatchMod.current == match, "не дало вибрати у фіналі")
 local first = ending
+local visits = 0
+for _, n in match.thirteen and match.thirteen.visits or {} do
+	visits += n
+end
 if ending.won then
 	for _, b in bots do
 		match:endChoice(b, "again")
@@ -481,4 +516,4 @@ for _, w in Mock.warnings do
 	print("ПОПЕРЕДЖЕННЯ:", w)
 end
 assert(#Mock.warnings == 0, "є попередження")
-print(`OK: зерно {seed}, гравців {count}, {if first.won then "ВТЕКЛИ" else "загинули"}, час {first.time}с, спіймано: монстр {byKind.monster or 0}, манекени {byKind.mannequin or 0}`)
+print(`OK: зерно {seed}, гравців {count}, {if first.won then "ВТЕКЛИ" else "загинули"}, час {first.time}с, спіймано: монстр {byKind.monster or 0}, манекени {byKind.mannequin or 0}, Тринадцятий {byKind.thirteen or 0} (візитів {visits})`)

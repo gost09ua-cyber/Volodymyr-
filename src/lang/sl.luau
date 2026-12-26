@@ -206,6 +206,9 @@ Težavnost izbiraš ti
 Težavnost izbira prvi v dvigalu
 Izstopite iz kombija
 Pojdite do bolnišnice
+Blizu je! Vklopi kamero in ga snemaj, dokler ne izgine
+Pred njim se ne moreš skriti. Pridi ven in ga snemaj
+Tokrat se te je samo dotaknil. Naslednjič ti vzame življenje
 Ploščice
 Plin
 ]==]

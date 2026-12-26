@@ -206,6 +206,9 @@ Sinä valitset vaikeustason
 Ensimmäisenä hissiin tullut valitsee vaikeustason
 Nouskaa ulos pakettiautosta
 Kävelkää sairaalalle
+Hän on lähellä! Käynnistä kamera ja kuvaa häntä, kunnes hän katoaa
+Häneltä ei voi piiloutua. Tule ulos ja kuvaa häntä
+Tällä kertaa hän vain kosketti sinua. Ensi kerralla hän vie elämän
 Laatat
 Kaasu
 ]==]

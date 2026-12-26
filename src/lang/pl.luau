@@ -206,6 +206,9 @@ Ty wybierasz poziom trudności
 Poziom trudności wybiera pierwsza osoba w windzie
 Wysiądźcie z busa
 Dojdźcie do szpitala
+On jest blisko! Włącz kamerę i filmuj go, aż zniknie
+Przed nim się nie ukryjesz. Wyjdź i go filmuj
+Tym razem tylko cię dotknął. Następnym zabierze życie
 Plakietki
 Gaz
 CZĘŚĆ 1: NOCNA AUDYCJA
@@ -276,5 +279,7 @@ Zepsułam generator. W ciemności on śpi. Nie budźcie go.
 Jesteśmy na miejscu. Szpital jest tuż za bramą. Ja czekam tutaj, przy monitorach.
 Dziwne. Na bramie pali się świeca. Od dwudziestu lat nikogo tu nie ma.
 NOCNA AUDYCJA
+Kszsz... ktoś za wami idzie... widzę go tylko na monitorze... filmujcie!
+CHODŹMY NA DÓŁ
 CICHA PRZYSTAŃ
 ]==]

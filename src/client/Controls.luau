@@ -10,7 +10,11 @@ local Steps = require(script.Parent.Steps)
 local Hud = require(script.Parent.Hud)
 local Fx = require(script.Parent.CameraFx)
 
-local Controls = { flicker = 0, deadUntil = 0 } -- flicker: 0..1, ліхтарик блимає поруч із нею
+local Controls = {
+	flicker = 0, -- 0..1: ліхтарик блимає поруч із нею
+	deadUntil = 0,
+	hunted = false, -- поруч Тринадцятий: кнопка світла одразу дістає камеру
+}
 local player = Players.LocalPlayer
 local crouched, sprinting = false, false
 local beamPart, beam, fill
@@ -26,11 +30,32 @@ local function sendMode()
 	Net.fire("SetMode", if crouched then "crouch" elseif sprinting then "sprint" else "walk")
 end
 
+local lamp = nil -- камеру дістали лише заради Тринадцятого; true — ліхтарик перед тим світив
 function Controls.light()
 	if playing() and not player:GetAttribute("Hidden") then
 		Sfx.play("Click", 0.5, nil, 3)
+		if Controls.hunted and player:GetAttribute("Hand") ~= "camera" then
+			lamp = player:GetAttribute("Light") == true
+			Net.fire("Hand", "camera")
+		end
 		Net.fire("ToggleLight")
 	end
+end
+-- він пішов: у руки сам вертається ліхтарик
+function Controls.lampBack()
+	if lamp == nil then
+		return
+	end
+	local lit = lamp
+	lamp = nil
+	task.delay(1.6, function()
+		if playing() and not Controls.hunted and player:GetAttribute("Hand") == "camera" then
+			Net.fire("Hand", "light")
+			if lit then
+				Net.fire("ToggleLight")
+			end
+		end
+	end)
 end
 local function setSprint(on)
 	if not playing() then

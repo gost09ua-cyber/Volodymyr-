@@ -154,7 +154,7 @@ end
 
 local function watchHints()
 	local keyboard = not Hud.phone
-	local since, count, nextAt = os.clock(), -1, 0
+	local since, count, nextAt, himAt = os.clock(), -1, 0, 0
 	local wasPlaying = false
 	while true do
 		task.wait(0.5)
@@ -166,6 +166,17 @@ local function watchHints()
 		wasPlaying = playing
 		if workspace:GetAttribute("Arrive") then
 			nextAt = now + 5 -- від фургона до дверей ведуть дорога, свічка й значок
+			continue
+		end
+		if playing and World.visit > 0 then
+			-- Тринадцятий: одразу кажемо, що робити
+			local hidden = player:GetAttribute("Hidden")
+			if now > himAt and (hidden or not player:GetAttribute("Film")) then
+				himAt = now + 8
+				local what = "Він поруч! Увімкни камеру й знімай його, поки не зникне"
+				Story.hint(if hidden then "Від нього не сховаєшся. Вийди й знімай його" elseif keyboard then "[F] " .. what else what, nil, "lamp")
+			end
+			nextAt = math.max(nextAt, now + 6)
 			continue
 		end
 		if playing and now > nextAt then
