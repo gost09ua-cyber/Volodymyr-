@@ -195,13 +195,13 @@ local function studio(m, b)
 	end
 	part(m, "Mug", V(0.55, 0.42, 0.42), b * CFrame.new(2.9, 4.78, 7.95) * A(0, 0, math.pi / 2), C(176, 168, 150), M.SmoothPlastic, ROUND)
 	-- табличка над моніторами
-	local air = part(m, "AirSign", V(4.6, 0.95, 0.15), b * CFrame.new(0, 8.3, 9.7), C(20, 12, 12), M.Metal, SOFT)
+	local air = part(m, "AirSign", V(4.6, 0.95, 0.15), b * CFrame.new(0, 8.3, 9.7), C(8, 5, 5), M.SmoothPlastic, SOFT)
 	local _, glow = Props.text(air, Enum.NormalId.Front, "НІЧНИЙ ЕФІР", C(255, 52, 36))
 	glow.LightInfluence, glow.Brightness = 0, 1.8
-	Props.light(air, C(255, 40, 26), 8, 0.8)
+	Props.light(air, C(255, 40, 26), 8, 0.5)
 	-- той самий лист без підпису, пришпилений біля дверей
-	local letter = part(m, "Letter", V(0.04, 1.7, 2.3), b * CFrame.new(3.66, 6.7, 6.6) * A(0.05, 0, 0), C(196, 184, 150), M.SmoothPlastic, SOFT)
-	local _, page = Props.text(letter, Enum.NormalId.Left, LETTER, C(40, 28, 24))
+	local letter = part(m, "Letter", V(0.04, 1.7, 2.3), b * CFrame.new(3.66, 6.7, 6.6) * A(0.05, 0, 0), C(118, 106, 80), M.SmoothPlastic, SOFT)
+	local _, page = Props.text(letter, Enum.NormalId.Left, LETTER, C(26, 16, 14))
 	page.PixelsPerStud = 120
 	part(m, "Pin", V(0.1, 0.16, 0.16), b * CFrame.new(3.62, 7.45, 6.6), C(190, 30, 24), M.SmoothPlastic, ROUND)
 	-- котушка кабелю, ящик і запасна камера
