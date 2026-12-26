@@ -91,7 +91,7 @@ end
 
 -- ===== Instance =====
 local SIGNALS = {}
-for _, n in { "Triggered", "Died", "CharacterAdded", "PlayerAdded", "PlayerRemoving", "Heartbeat", "RenderStepped", "OnServerEvent", "OnClientEvent", "InputBegan", "InputEnded", "Activated", "AttributeChanged", "PromptGamePassPurchaseFinished", "DescendantAdded" } do
+for _, n in { "Triggered", "Died", "CharacterAdded", "PlayerAdded", "PlayerRemoving", "Heartbeat", "RenderStepped", "OnServerEvent", "OnClientEvent", "InputBegan", "InputEnded", "Activated", "AttributeChanged", "PromptGamePassPurchaseFinished", "DescendantAdded", "ChildAdded", "CharacterAppearanceLoaded" } do
 	SIGNALS[n] = true
 end
 local DEFAULTS = {
