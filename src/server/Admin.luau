@@ -139,6 +139,9 @@ function Admin.grant(player)
 		crown(player)
 	end
 	player.CharacterAdded:Connect(spawned)
+	player.CharacterAppearanceLoaded:Connect(function()
+		crown(player) -- разом із виглядом Roblox міняє й голову
+	end)
 	if player.Character then
 		task.spawn(spawned)
 	end

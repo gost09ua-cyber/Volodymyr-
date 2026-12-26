@@ -226,11 +226,24 @@ local function join(player)
 	local p = { wins = clean(nil).wins, owed = clean(nil).wins, settings = nil, dirty = false, busy = false }
 	profiles[player] = p
 	show(player, p)
-	player.CharacterAdded:Connect(function(char)
+	local function body(char)
+		-- довантажуючи вигляд, Roblox підмінює голову на нову: вішаємо напис і на неї
+		char.ChildAdded:Connect(function(child)
+			if child.Name == "Head" then
+				task.defer(tag, player)
+			end
+		end)
 		char:WaitForChild("Head", 10)
 		char:WaitForChild("Humanoid", 10)
 		tag(player)
+	end
+	player.CharacterAdded:Connect(body)
+	player.CharacterAppearanceLoaded:Connect(function()
+		tag(player)
 	end)
+	if player.Character then
+		task.spawn(body, player.Character)
+	end
 	player:GetAttributeChangedSignal("InMatch"):Connect(function()
 		tag(player)
 	end)

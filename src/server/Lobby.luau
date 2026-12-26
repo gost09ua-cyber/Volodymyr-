@@ -445,7 +445,7 @@ local function roads(folder)
 	part(folder, "Curb", Vector3.new(41, 0.4, 0.6), at(27.5, 0.1, -16.7), STONE, M.Limestone)
 end
 
--- ТАБЛИЦЯ НАЙКРАЩИХ: великий дерев'яний стенд ліворуч від доріжки, обличчям до гравців, які щойно зайшли
+-- ТАБЛИЦЯ НАЙКРАЩИХ: великий дерев'яний стенд праворуч від доріжки, обличчям до гравців, які щойно зайшли
 local rows, empty = {}, nil
 local function text(parent, name, str, x, y, w, h, color, left)
 	local t = Instance.new("TextLabel")
@@ -463,14 +463,14 @@ local function text(parent, name, str, x, y, w, h, color, left)
 	return t
 end
 local function topBoard(folder)
-	local cf = at(-17, 0, 41) * CFrame.Angles(0, 0.72, 0)
+	local cf = at(18, 0, 41) * CFrame.Angles(0, -0.72, 0)
 	for _, x in { -7.4, 7.4 } do
 		part(folder, "TopPost", Vector3.new(0.9, 14, 0.9), cf * CFrame.new(x, 7, 0), C(48, 34, 24), M.WoodPlanks)
 		part(folder, "TopFoot", Vector3.new(1.8, 1.2, 1.8), cf * CFrame.new(x, 0.6, 0), STONE, M.Limestone)
 	end
 	part(folder, "TopRoof", Vector3.new(17.4, 0.5, 3.4), cf * CFrame.new(0, 14.2, 0.4) * CFrame.Angles(0.2, 0, 0), C(40, 30, 24), M.WoodPlanks)
 	part(folder, "TopFrame", Vector3.new(14.8, 11.4, 0.5), cf * CFrame.new(0, 7.9, -0.1), C(62, 44, 30), M.WoodPlanks)
-	local board = part(folder, "TopBoard", Vector3.new(14, 10.6, 0.3), cf * CFrame.new(0, 7.9, 0.15), C(14, 14, 16), M.SmoothPlastic)
+	local board = part(folder, "TopBoard", Vector3.new(14, 10.6, 0.3), cf * CFrame.new(0, 7.9, 0.15), C(14, 14, 16), M.Fabric)
 	local gui = Instance.new("SurfaceGui")
 	gui.Name = "Top"
 	gui.Face = Enum.NormalId.Back
@@ -507,7 +507,7 @@ local function topBoard(folder)
 		text(gui, "Rank" .. i, `{Config.Statuses[i + 1]} · {d.Name} · +{d.Points}`, 0.02 + (i - 1) * 0.325, 0.905, 0.31, 0.06, C(180, 172, 156))
 	end
 	local lamp = part(folder, "TopLamp", Vector3.new(1.2, 0.5, 1.2), cf * CFrame.new(0, 13.5, 1.2), C(255, 190, 110), M.Neon)
-	Props.light(lamp, C(255, 180, 100), 22, 1.4)
+	Props.light(lamp, C(255, 180, 100), 16, 0.7)
 end
 local function setTop(list)
 	empty.Visible = #list == 0
@@ -584,7 +584,7 @@ function Lobby.build()
 		tree(folder, O + Vector3.new(p[1] + math.random(-2, 2), 0, p[2] + math.random(-2, 2)))
 	end
 	-- ліхтарі
-	for _, p in { { -11, 52 }, { 11, 52 }, { -24, -4 }, { 24, -4 }, { -50, -20 }, { 28, 24 } } do
+	for _, p in { { -11, 67 }, { 11, 67 }, { -24, -4 }, { 24, -4 }, { -50, -20 }, { 28, 24 } } do
 		part(folder, "Post", Vector3.new(0.6, 14, 0.6), at(p[1], 7, p[2]), IRON, M.Metal)
 		part(folder, "PostFoot", Vector3.new(1.6, 1.4, 1.6), at(p[1], 0.7, p[2]), IRON, M.Metal)
 		part(folder, "PostCap", Vector3.new(2.2, 0.4, 2.2), at(p[1], 15.4, p[2]), IRON, M.Metal)
