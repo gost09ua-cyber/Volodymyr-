@@ -397,7 +397,7 @@ local function refreshPlayer()
 	end
 	-- значки ⚙ і 🎒: у лобі в самому кутку, у лікарні — ліворуч від мапи
 	tools.Visible = not mapOpen
-	tools.Position = UDim2.fromScale(if inMatch then 0.72 else 0.985, if inMatch then 0.015 else 0.09)
+	tools.Position = UDim2.fromScale(if not inMatch then 0.985 elseif PHONE then 0.79 else 0.72, if inMatch then 0.015 else 0.09)
 	for _, b in tools:GetChildren() do
 		if b.Name == "Bag" then
 			b.Visible = inMatch and player:GetAttribute("Alive") == true
