@@ -400,6 +400,7 @@ function World.init()
 	Fx.make("BloomEffect", { Name = "Glow", Intensity = 0.5, Size = 20, Threshold = 1.2 }, Lighting)
 	Fx.make("Sky", { Name = "NightSky", StarCount = 4000, MoonAngularSize = 16, CelestialBodiesShown = true }, Lighting)
 	haze = Fx.make("Atmosphere", { Name = "Haze", Density = 0.36, Offset = 0.1, Color = C(92, 104, 132), Decay = C(26, 30, 46), Glare = 0, Haze = 1.6 })
+	World.haze = haze -- у лісі за воротами Yard робить туман густішим
 	night = Fx.make("ColorCorrectionEffect", { Name = "NightVision", Saturation = -1, Contrast = 0.25, TintColor = C(120, 255, 140), Enabled = false }, Lighting)
 	loops.LobbyMusic = Sfx.loop("LobbyMusic", 0)
 	loops.Ambience = Sfx.loop("Ambience", 0)

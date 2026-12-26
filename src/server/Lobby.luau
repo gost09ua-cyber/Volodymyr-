@@ -1,6 +1,6 @@
 --!nonstrict
--- Подвір'я лікарні: фонтан, цвинтар, гойдалка, швидка, ліс навколо. Стань на майданчик біля входу, щоб зібрати команду 1–6.
--- Рух і звуки двору (вода, сирена, гроза, вступний проліт камери) робить клієнт: client/Yard.
+-- Подвір'я лікарні: фонтан, цвинтар, гойдалка, швидка. За воротами безкінечний ліс (Forest), а в лікарню можна зайти (Front):
+-- у залі приймальні чотири ліфти, стань у кабіну, щоб зібрати команду 1–6. Рух і звуки двору робить клієнт: client/Yard.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local CollectionService = game:GetService("CollectionService")
@@ -10,6 +10,8 @@ local MapData = require(ReplicatedStorage.Shared.MapData)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Story = require(ReplicatedStorage.Shared.Story)
 local Props = require(script.Parent.Props)
+local Forest = require(script.Parent.Forest)
+local Front = require(script.Parent.Front)
 
 local Lobby = {}
 local pads = {}
@@ -17,8 +19,9 @@ local swings = {}
 local part = Props.part
 local M, C = Enum.Material, Color3.fromRGB
 local O = MapData.LOBBY
-local PAD = 15
-local BRICK, STONE, IRON, ROAD = C(62, 56, 52), C(104, 102, 96), C(26, 26, 28), C(66, 62, 58)
+local PAD = 13 -- розмір кабіни ліфта
+local BRICK, STONE, IRON, ROAD = C(74, 60, 54), C(104, 102, 96), C(26, 26, 28), C(92, 88, 82)
+local WET = { MaterialVariant = "Flagstone Puddle MV" }
 
 local function at(x, y, z)
 	return CFrame.new(O + Vector3.new(x, y, z))
@@ -41,34 +44,6 @@ local function seat(folder, cf, size)
 	return s
 end
 
-local function tree(folder, pos)
-	local h = math.random(18, 30)
-	local yaw = CFrame.new(pos) * CFrame.Angles(0, math.random() * 6, 0)
-	part(folder, "Trunk", Vector3.new(1.6, h, 1.6), yaw * CFrame.new(0, h / 2, 0) * CFrame.Angles(0.05, 0, 0.04), C(34, 28, 24), M.Wood)
-	for i = 1, 5 do
-		local len = math.random(5, 10)
-		local cf = yaw * CFrame.new(0, h * (0.4 + i * 0.11), 0) * CFrame.Angles(0, i * 2.1, 0) * CFrame.Angles(0, 0, 0.6)
-		part(folder, "Branch", Vector3.new(len, 0.5, 0.5), cf * CFrame.new(len / 2, 0, 0), C(30, 25, 22), M.Wood, { CanCollide = false })
-	end
-end
-
--- ялина за огорожею: темний ліс до самого обрію
-local function pine(folder, x, z)
-	local h = math.random(26, 46)
-	local base = at(x, 0, z) * CFrame.Angles(0, math.random() * 6, 0)
-	local tone = C(16 + math.random(0, 8), 24 + math.random(0, 10), 22)
-	part(folder, "PineTrunk", Vector3.new(1.4, h * 0.4, 1.4), base * CFrame.new(0, h * 0.2, 0), C(28, 22, 18), M.Wood, { CanCollide = false, CastShadow = false })
-	for i = 0, 2 do
-		local w = (1 - i * 0.27) * h * 0.4
-		local p = part(folder, "Pine", Vector3.new(w, h * 0.42, w), base * CFrame.new(0, h * (0.36 + i * 0.22), 0), tone, M.LeafyGrass, { CanCollide = false, CastShadow = false })
-		local mesh = Instance.new("SpecialMesh")
-		mesh.MeshType = Enum.MeshType.FileMesh
-		mesh.MeshId = "rbxassetid://1033714" -- стандартний конус Roblox
-		mesh.Scale = Vector3.new(w * 0.72, h * 0.56, w * 0.72)
-		mesh.Parent = p
-	end
-end
-
 local function fence(folder, cf, length)
 	part(folder, "FenceBase", Vector3.new(length, 3.4, 1.8), cf * CFrame.new(0, 1.7, 0), BRICK, M.Brick)
 	part(folder, "FenceCap", Vector3.new(length, 0.4, 2.3), cf * CFrame.new(0, 3.6, 0), STONE, M.Limestone)
@@ -84,26 +59,6 @@ local function fence(folder, cf, length)
 	end
 end
 
--- світ за огорожею: дорога в ліс, ялини, пагорби. Ніякої «коробки»
-local function outside(folder)
-	part(folder, "Ground", Vector3.new(900, 2, 430), at(0, -1, 62), C(38, 44, 32), M.Grass)
-	part(folder, "Road", Vector3.new(18, 0.2, 200), at(0, 0.02, 178), C(44, 42, 42), M.Asphalt)
-	for i = 0, 11 do
-		part(folder, "RoadMark", Vector3.new(0.5, 0.05, 6), at(0, 0.14, 92 + i * 15), C(120, 116, 100), M.SmoothPlastic, { CastShadow = false })
-	end
-	for i = 1, 46 do
-		local side = if i % 2 == 0 then 1 else -1
-		pine(folder, side * math.random(90, 175), -90 + i * 6 + math.random(-6, 6))
-	end
-	for i = 1, 30 do
-		local side = if i % 2 == 0 then 1 else -1
-		pine(folder, side * math.random(18, 80), 96 + i * 5 + math.random(-4, 4))
-	end
-	for _, h in { { -230, 60, 150 }, { 240, 20, 170 }, { -140, 250, 140 }, { 150, 255, 160 }, { 0, 272, 150 } } do
-		part(folder, "Hill", Vector3.new(h[3], h[3] * 0.62, h[3] * 0.5), at(h[1], -8, h[2]), C(20, 26, 26), M.Grass, { Shape = Enum.PartType.Ball, CanCollide = false, CastShadow = false })
-	end
-end
-
 local function gates(folder)
 	for _, side in { -1, 1 } do
 		fence(folder, at(side * 45, 0, 78), 58)
@@ -113,7 +68,7 @@ local function gates(folder)
 		local lamp = part(folder, "PillarLamp", Vector3.new(2, 2.6, 2), at(side * 13.5, 21.2, 78), C(255, 190, 110), M.Neon)
 		Props.light(lamp, C(255, 170, 90), 34, 1.6)
 		CollectionService:AddTag(lamp, "YardLamp")
-		-- стулка воріт: клієнт відчиняє її під час прольоту камери
+		-- ворота розчинені, стулки ледь гойдаються на вітрі (клієнт)
 		local leaf = Instance.new("Model")
 		leaf.Name = if side < 0 then "GateL" else "GateR"
 		local hinge = part(leaf, "Hinge", Vector3.new(0.6, 14, 0.6), at(side * 11, 7.4, 78), IRON, M.Metal)
@@ -126,6 +81,7 @@ local function gates(folder)
 		for _, y in { 1.6, 7, 11.6 } do
 			part(leaf, "Rail", Vector3.new(11, 0.5, 0.5), at(side * 5.5, y, 78), IRON, M.Metal)
 		end
+		leaf:PivotTo(hinge.CFrame * CFrame.Angles(0, side * 1.35, 0))
 		leaf.Parent = folder
 	end
 	part(folder, "Arch", Vector3.new(24, 0.5, 0.5), at(0, 18, 78), IRON, M.Metal)
@@ -153,9 +109,9 @@ end
 
 -- триярусний кам'яний фонтан: вода падає з чаші в чашу, підсвічена зсередини, нагорі сидить крук
 local function fountain(folder)
-	local O2 = at(0, 0, 16)
-	disc(folder, "Plaza", 26, 0.24, O2 * CFrame.new(0, 0.05, 0), ROAD, M.Cobblestone)
-	disc(folder, "PlazaRing", 27, 0.2, O2 * CFrame.new(0, 0.04, 0), STONE, M.Limestone)
+	local O2 = at(-36, 0, -12)
+	disc(folder, "Plaza", 17, 0.24, O2 * CFrame.new(0, 0.05, 0), ROAD, M.Salt, WET)
+	disc(folder, "PlazaRing", 17.8, 0.2, O2 * CFrame.new(0, 0.04, 0), STONE, M.Limestone)
 	for i = 0, 15 do
 		local cf = O2 * CFrame.Angles(0, i / 16 * math.pi * 2, 0) * CFrame.new(0, 0, -9.6)
 		part(folder, "Rim", Vector3.new(4, 2.4, 1.2), cf * CFrame.new(0, 1.2, 0), STONE, M.Limestone)
@@ -203,8 +159,8 @@ local function fountain(folder)
 		part(folder, "CrowEye", Vector3.new(0.1, 0.1, 0.1), crow * CFrame.new(x, 1.45, -0.7), C(255, 40, 30), M.Neon, { CanCollide = false })
 	end
 	-- лавки навколо, обличчям до фонтана
-	for _, a in { 50, 130, 230, 310 } do
-		local b = O2 * CFrame.Angles(0, math.rad(a), 0) * CFrame.new(0, 0, 20)
+	for _, a in { 0, 135, 225 } do
+		local b = O2 * CFrame.Angles(0, math.rad(a), 0) * CFrame.new(0, 0, 14)
 		for k = 0, 2 do
 			part(folder, "BenchSeat", Vector3.new(7, 0.25, 0.6), b * CFrame.new(0, 1.9, -0.7 + k * 0.7), C(74, 52, 36), M.WoodPlanks)
 			part(folder, "BenchBack", Vector3.new(7, 0.6, 0.2), b * CFrame.new(0, 2.7 + k * 0.75, 1.15 + k * 0.12), C(74, 52, 36), M.WoodPlanks)
@@ -372,77 +328,25 @@ local function ambulance(folder)
 	end
 end
 
-local function facade(folder)
-	part(folder, "Facade", Vector3.new(150, 46, 8), at(0, 23, -68), BRICK, M.Brick)
-	part(folder, "Roof", Vector3.new(156, 3, 14), at(0, 47, -68), C(30, 28, 28), M.Slate)
-	part(folder, "Plinth", Vector3.new(150.6, 3, 9), at(0, 1.5, -68), STONE, M.Limestone)
-	for _, y in { 15.5, 28.5 } do
-		part(folder, "Cornice", Vector3.new(150.4, 0.8, 9), at(0, y, -68), STONE, M.Limestone)
-	end
-	-- вежі по боках виступають над дахом
-	for _, side in { -1, 1 } do
-		part(folder, "Tower", Vector3.new(24, 62, 18), at(side * 82, 31, -68), C(56, 50, 48), M.Brick)
-		part(folder, "TowerCap", Vector3.new(27, 2.4, 21), at(side * 82, 63, -68), C(30, 28, 28), M.Slate)
-		for k = 0, 3 do
-			part(folder, "Window", Vector3.new(6, 8, 0.4), at(side * 82, 10 + k * 14, -58.9), C(10, 12, 16), M.Glass)
-			part(folder, "Sill", Vector3.new(7.4, 0.6, 1), at(side * 82, 5.7 + k * 14, -58.6), STONE, M.Limestone)
-		end
-	end
-	for fx = -4, 4 do
-		for fy = 0, 2 do
-			if not (math.abs(fx) <= 0 and fy == 0) then
-				local lit = (fx == 3 and fy == 2)
-				local y = 9 + fy * 13
-				local win = part(folder, "Window", Vector3.new(7, 8, 0.4), at(fx * 16, y, -63.9), if lit then C(150, 20, 14) else C(10, 12, 16), if lit then M.Neon else M.Glass)
-				part(folder, "Bar", Vector3.new(0.4, 8, 0.6), at(fx * 16, y, -63.7), C(24, 24, 24), M.Metal)
-				part(folder, "Bar", Vector3.new(7, 0.4, 0.6), at(fx * 16, y, -63.7), C(24, 24, 24), M.Metal)
-				part(folder, "Sill", Vector3.new(8.4, 0.6, 1.2), at(fx * 16, y - 4.3, -63.6), STONE, M.Limestone)
-				if lit then
-					Props.light(win, C(255, 30, 20), 30, 2)
-					-- силует у вікні: клієнт інколи його рухає
-					local s = Instance.new("Model")
-					s.Name = "Watcher"
-					local body = part(s, "Silhouette", Vector3.new(1.3, 5, 0.3), at(fx * 16 + 1.5, 7.6 + fy * 13, -63.6), C(0, 0, 0), M.SmoothPlastic)
-					part(s, "SilhouetteHead", Vector3.new(1.3, 1.6, 0.3), at(fx * 16 + 1.5, 10.8 + fy * 13, -63.6), C(0, 0, 0), M.SmoothPlastic)
-					s.PrimaryPart = body
-					s.Parent = folder
-				end
-			end
-		end
-	end
-	-- ґанок із колонами
-	part(folder, "MainDoor", Vector3.new(12, 14, 0.6), at(0, 7, -63.8), C(40, 30, 26), M.WoodPlanks)
-	part(folder, "DoorGap", Vector3.new(0.3, 14, 0.7), at(0, 7, -63.7), C(6, 6, 6), M.SmoothPlastic)
-	for k = 0, 2 do
-		part(folder, "PorchStep", Vector3.new(24 - k * 2, 0.6, 9 - k * 2), at(0, 0.3 + k * 0.6, -60 - k), STONE, M.Limestone)
-	end
-	for _, x in { -9, 9 } do
-		disc(folder, "PorchColumn", 1.1, 15, at(x, 8.6, -58.5), C(124, 120, 112), M.Limestone)
-	end
-	part(folder, "PorchRoof", Vector3.new(24, 1.6, 9), at(0, 16.6, -60), STONE, M.Limestone)
-	local lamp = part(folder, "PorchLamp", Vector3.new(1.4, 1.6, 1.4), at(0, 14.8, -59), C(255, 190, 110), M.Neon)
-	Props.light(lamp, C(255, 170, 90), 28, 1.6)
-	CollectionService:AddTag(lamp, "YardLamp")
-	local sign = part(folder, "Sign", Vector3.new(46, 9, 0.6), at(0, 41, -63.4), C(16, 14, 14), M.Metal)
-	Props.text(sign, Enum.NormalId.Back, Config.Title, C(210, 30, 24))
-	Props.light(sign, C(255, 40, 30), 34, 1)
-end
-
--- бруківка від воріт повз фонтан і до кожного майданчика
+-- мокра алея від воріт просто до входу й доріжки вбік: до фонтана, могил, гойдалки та швидкої
 local function roads(folder)
-	local function road(w, l, x, z, y)
-		part(folder, "Path", Vector3.new(w, 0.2, l), at(x, y or 0.02, z), ROAD, M.Cobblestone)
-		for _, side in { -1, 1 } do
-			if l > w then
-				part(folder, "Curb", Vector3.new(0.6, 0.4, l), at(x + side * (w / 2 + 0.3), 0.1, z), STONE, M.Limestone)
-			end
-		end
+	local y = 0
+	local function road(x1, z1, x2, z2, w)
+		local a, b = Vector3.new(x1, 0, z1), Vector3.new(x2, 0, z2)
+		local long = (b - a).Magnitude
+		local cf = CFrame.lookAt(O + (a + b) / 2, O + b)
+		y += 0.012 -- стики доріжок не мерехтять
+		part(folder, "Path", Vector3.new(w, 0.2, long), cf * CFrame.new(0, 0.02 + y, 0), ROAD, M.Salt, WET)
+		return cf, long
 	end
-	road(14, 36, 0, 60)
-	road(14, 10, 0, -12.5, 0.03)
-	part(folder, "Path", Vector3.new(96, 0.2, 13.4), at(0, 0.035, -23.7), ROAD, M.Cobblestone)
-	part(folder, "Curb", Vector3.new(41, 0.4, 0.6), at(-27.5, 0.1, -16.7), STONE, M.Limestone)
-	part(folder, "Curb", Vector3.new(41, 0.4, 0.6), at(27.5, 0.1, -16.7), STONE, M.Limestone)
+	local cf, long = road(0, 79, 0, -50, 14)
+	for _, side in { -1, 1 } do
+		part(folder, "Curb", Vector3.new(0.7, 0.45, long), cf * CFrame.new(side * 7.35, 0.1, 0), STONE, M.Limestone)
+	end
+	road(-7, -12, -21, -12, 7)
+	road(-7, 47, -48, 47, 5)
+	road(7, 24, 33, 30, 5)
+	road(7, -20, 38, -14, 7)
 end
 
 -- ТАБЛИЦЯ НАЙКРАЩИХ: великий дерев'яний стенд біля дороги праворуч від входу, обличчям до дороги. Не заступає ні швидкої, ні гойдалки
@@ -534,66 +438,59 @@ function Lobby.showTop(top)
 	end)
 end
 
-local function buildPads(folder)
-	for i = 1, Config.PadCount do
-		local x = (i - (Config.PadCount + 1) / 2) * 24
-		local pos = O + Vector3.new(x, 0.15, -38)
-		local cf = CFrame.new(pos)
-		-- суцільна кам'яна плита (трави крізь неї не видно) з червоною світляною рамкою
-		part(folder, "PadBase", Vector3.new(PAD + 1.4, 0.5, PAD + 1.4), cf * CFrame.new(0, -0.05, 0), C(84, 80, 76), M.Limestone)
-		local floor = part(folder, "Pad", Vector3.new(PAD - 1.2, 0.2, PAD - 1.2), cf * CFrame.new(0, 0.24, 0), C(44, 40, 40), M.Slate)
-		local number = Props.text(floor, Enum.NormalId.Top, tostring(i), C(230, 60, 46))
-		number.Rotation = -90 -- щоб цифру читали, підходячи від фонтана
-		number.Parent.LightInfluence = 0
-		local strips = {}
-		for k = 0, 3 do
-			local s = part(folder, "PadGlow", Vector3.new(PAD, 0.24, 0.5), cf * CFrame.Angles(0, k * math.pi / 2, 0) * CFrame.new(0, 0.26, PAD / 2 - 0.3), C(170, 26, 20), M.Neon)
-			table.insert(strips, s)
-		end
-		local light = Props.light(floor, C(255, 50, 40), 18, 1.2)
-		-- навіс на двох стовпах, під ним табло й ліхтар
-		for _, sx in { -PAD / 2, PAD / 2 } do
-			part(folder, "GatePost", Vector3.new(1, 13, 1), cf * CFrame.new(sx, 6.5, -PAD / 2), IRON, M.Metal)
-			part(folder, "GateFoot", Vector3.new(2, 1.6, 2), cf * CFrame.new(sx, 0.8, -PAD / 2), STONE, M.Limestone)
-		end
-		part(folder, "PadRoof", Vector3.new(PAD + 4, 0.5, 6), cf * CFrame.new(0, 15.2, -PAD / 2 + 1.6) * CFrame.Angles(0.24, 0, 0), C(34, 30, 30), M.CorrodedMetal)
-		local board = part(folder, "Board", Vector3.new(PAD + 1, 5.4, 0.6), cf * CFrame.new(0, 11.4, -PAD / 2), C(16, 16, 18), M.Metal)
-		local label = Props.text(board, Enum.NormalId.Back, "", C(236, 226, 206))
-		label.Parent.LightInfluence = 0 -- табло світиться, його видно здалеку
-		pads[i] = { pos = pos, label = label, members = {}, countdown = nil, strips = strips, light = light, busy = false, diff = Config.DefaultDifficulty }
-	end
-end
-
-function Lobby.build()
+-- lite: сервер матчу. Лобі там ніхто не бачить, потрібна лише точка, де з'являються гравці
+function Lobby.build(lite)
 	local folder = Instance.new("Folder")
 	folder.Name = "Lobby"
-	outside(folder)
+	local spawnAt = Instance.new("SpawnLocation")
+	spawnAt.Name = "LobbySpawn"
+	spawnAt.Anchored = true
+	spawnAt.Size = Vector3.new(14, 0.4, 14)
+	spawnAt.CFrame = at(0, 0.2, 58)
+	spawnAt.Transparency = 1
+	spawnAt.CanCollide = false
+	spawnAt.Neutral = true
+	spawnAt.Duration = 0
+	spawnAt.Parent = folder
+	if lite then
+		part(folder, "Ground", Vector3.new(60, 2, 60), at(0, -1, 58), C(20, 20, 20), M.Ground)
+		folder.Parent = workspace
+		return folder
+	end
+	Forest.build(folder)
 	gates(folder)
-	facade(folder)
 	roads(folder)
 	fountain(folder)
 	graves(folder)
 	playground(folder)
 	ambulance(folder)
-	-- невидима межа
-	for _, w in { { 0, 75, 160, 1 }, { 0, -62, 160, 1 }, { 71, 0, 1, 180 }, { -71, 0, 1, 180 } } do
+	-- невидима межа: вийти можна лише крізь ворота
+	for _, w in { { 42, 78, 58, 1 }, { -42, 78, 58, 1 }, { 71, 7, 1, 144 }, { -71, 7, 1, 144 } } do
 		part(folder, "Border", Vector3.new(w[3], 60, w[4]), at(w[1], 30, w[2]), C(0, 0, 0), M.SmoothPlastic, { Transparency = 1 })
 	end
-	-- голі дерева вздовж огорожі, щоб не заступали ні могил, ні майданчика
-	for _, p in { { -64, -46 }, { 66, -46 }, { -56, -14 }, { -30, 64 }, { 30, 64 }, { -66, 64 }, { 66, 68 }, { -48, 62 }, { 46, 66 }, { -40, -6 } } do
-		tree(folder, O + Vector3.new(p[1] + math.random(-2, 2), 0, p[2] + math.random(-2, 2)))
+	-- голі дерева вздовж алеї та огорожі
+	for i, p in { { -18, 62, 0.36 }, { -18, 33, 0.4 }, { 18, 40, 0.38 }, { 19, 6, 0.42 }, { 20, -36, 0.4 }, { -19, -38, 0.42 }, { -60, -46, 0.46 }, { 60, -46, 0.46 }, { -66, 64, 0.44 }, { 64, 70, 0.4 }, { -64, -30, 0.4 }, { -52, 66, 0.36 } } do
+		Forest.place(folder, "Bare", at(p[1], -0.1, p[2]) * CFrame.Angles(0, i * 2.4, 0), p[3], 1.8)
 	end
-	-- ліхтарі
-	for _, p in { { -11, 50 }, { 11, 50 }, { -24, -4 }, { 24, -4 }, { -50, -20 }, { 28, 24 } } do
-		part(folder, "Post", Vector3.new(0.6, 14, 0.6), at(p[1], 7, p[2]), IRON, M.Metal)
-		part(folder, "PostFoot", Vector3.new(1.6, 1.4, 1.6), at(p[1], 0.7, p[2]), IRON, M.Metal)
-		part(folder, "PostCap", Vector3.new(2.2, 0.4, 2.2), at(p[1], 15.4, p[2]), IRON, M.Metal)
-		local bulb = part(folder, "Bulb", Vector3.new(1.3, 1.6, 1.3), at(p[1], 14.5, p[2]), C(255, 190, 110), M.Neon)
-		Props.light(bulb, C(255, 170, 90), 38, 1.5)
-		CollectionService:AddTag(bulb, "YardLamp")
+	for _, p in { { -26, 60, 0.9 }, { 16, 22, 0.8 }, { -14, 24, 0.7 }, { 12, -34, 0.8 }, { -58, -20, 1 }, { 40, 60, 0.9 } } do
+		Forest.place(folder, "Leaves", at(p[1], 0, p[2]) * CFrame.Angles(0, p[1], 0), p[3])
+	end
+	-- ліхтарі вздовж алеї
+	for _, z in { 56, 30, 4, -22 } do
+		for _, x in { -11, 11 } do
+			part(folder, "Post", Vector3.new(0.6, 14, 0.6), at(x, 7, z), IRON, M.Metal)
+			part(folder, "PostFoot", Vector3.new(1.6, 1.4, 1.6), at(x, 0.7, z), IRON, M.Metal)
+			part(folder, "PostCap", Vector3.new(2.2, 0.4, 2.2), at(x, 15.4, z), IRON, M.Metal)
+			local dead = x * z == 330 or x * z == -44 -- два давно перегоріли
+			local bulb = part(folder, "Bulb", Vector3.new(1.3, 1.6, 1.3), at(x, 14.5, z), if dead then C(50, 46, 40) else C(255, 190, 110), if dead then M.Glass else M.Neon)
+			if not dead then
+				Props.light(bulb, C(255, 170, 90), 32, 1.4)
+				CollectionService:AddTag(bulb, "YardLamp")
+			end
+		end
 	end
 	-- туман стелиться над травою
-	for _, p in { { -44, 30 }, { 44, 14 }, { 0, 100 } } do
+	for _, p in { { -44, 30 }, { 44, 14 }, { 0, 104 } } do
 		local mist = part(folder, "Mist", Vector3.new(60, 1, 60), at(p[1], 1.5, p[2]), C(0, 0, 0), M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false })
 		local e = Instance.new("ParticleEmitter")
 		e.Texture = "rbxasset://textures/particles/smoke_main.dds"
@@ -609,18 +506,9 @@ function Lobby.build()
 		e.Parent = mist
 	end
 
-	local spawnAt = Instance.new("SpawnLocation")
-	spawnAt.Name = "LobbySpawn"
-	spawnAt.Anchored = true
-	spawnAt.Size = Vector3.new(14, 0.4, 14)
-	spawnAt.CFrame = at(0, 0.2, 58)
-	spawnAt.Transparency = 1
-	spawnAt.CanCollide = false
-	spawnAt.Neutral = true
-	spawnAt.Duration = 0
-	spawnAt.Parent = folder
-
-	buildPads(folder)
+	for i, l in Front.build(folder) do
+		pads[i] = { pos = l.pos, label = l.label, strips = l.strips, light = l.light, shut = l.shut, members = {}, countdown = nil, busy = false, diff = Config.DefaultDifficulty }
+	end
 	topBoard(folder)
 	folder.Parent = workspace
 	-- гойдалка: порожня ледь хитається, з лялькою гойдається сама, а гравець розгойдується дужче й дужче
@@ -696,14 +584,23 @@ function Lobby.start(launch)
 					pad.label.Text = "ВХОДИМО..."
 					local party = table.clone(members)
 					task.spawn(function()
+						-- двері зачиняються, кабіна їде вниз (тремтіння й темряву показує клієнт), і аж тоді починається гра
+						pad.shut(true)
+						for _, p in party do
+							p:SetAttribute("Ride", i)
+						end
+						task.wait(Config.RideTime)
 						local ok, err = launch(party, pad.diff)
-						if not ok then
-							for _, p in party do
+						for _, p in party do
+							p:SetAttribute("Ride", nil)
+							if not ok then
 								Net.send(p, "Msg", err or "Не вдалося почати гру, спробуй ще раз", "bad")
 							end
 						end
 						pad.countdown = nil
-						task.wait(4)
+						task.wait(if ok then 4 else 0.5)
+						pad.shut(false)
+						task.wait(1)
 						pad.busy = false
 					end)
 				else

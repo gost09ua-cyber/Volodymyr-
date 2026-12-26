@@ -279,6 +279,10 @@ function methods:PivotTo(cf)
 	local root = self:FindFirstChild("HumanoidRootPart") or self._p.PrimaryPart
 	root.CFrame = cf
 end
+function methods:GetPivot()
+	local root = self:FindFirstChild("HumanoidRootPart") or self._p.PrimaryPart
+	return if root then root.CFrame else self.CFrame
+end
 function methods:Play()
 	if Mock.onPlay then
 		Mock.onPlay(self)

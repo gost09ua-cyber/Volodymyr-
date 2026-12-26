@@ -28,8 +28,8 @@ local KIND = {}
 for kind, names in {
 	wood = { "Wood", "WoodPlanks" },
 	metal = { "Metal", "DiamondPlate", "CorrodedMetal" },
-	soft = { "Grass", "LeafyGrass", "Ground", "Mud", "Sand", "Snow", "Fabric", "Carpet", "Leather" },
-	grit = { "Pebble", "Rock", "Basalt", "Cobblestone", "Asphalt", "Salt" },
+	soft = { "Grass", "LeafyGrass", "Ground", "Mud", "Snow", "Fabric", "Carpet", "Leather" },
+	grit = { "Pebble", "Rock", "Basalt", "Cobblestone", "Asphalt", "Sand" }, -- Salt — мокра бруківка алеї, вона тверда
 } do
 	for _, name in names do
 		KIND[name] = kind

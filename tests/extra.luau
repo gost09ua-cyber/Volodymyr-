@@ -1,5 +1,5 @@
 --!nocheck
--- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | dolls | buttons | bag | turns | show | stats | retry | guide | work | steps
+-- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | dolls | buttons | bag | turns | show | stats | retry | guide | work | steps | lobby
 local process = require("@lune/process")
 local Mock = require("./mock")
 local V3 = require("@lune/roblox").Vector3
@@ -37,8 +37,10 @@ local Config = server.require(rs.Shared.Config)
 if table.find({ "dolls", "bag", "turns", "buttons", "closet", "floors", "scares", "stats" }, what) then
 	Config.Show = false -- одразу темрява: ефір перевіряє сценарій show
 end
+local MapData = server.require(rs.Shared.MapData)
 local function onPad(p, dz)
-	p.Character.HumanoidRootPart.CFrame = Mock.CFrame.new(118, 3, -457 + dz)
+	local lift = MapData.LOBBY + MapData.LIFTS[2]
+	p.Character.HumanoidRootPart.CFrame = Mock.CFrame.new(lift.X, lift.Y + 3, lift.Z + dz)
 end
 
 if what == "teleport" then
@@ -47,7 +49,7 @@ if what == "teleport" then
 	onPad(b, 1)
 	run(15)
 	assert(#Mock.teleports == 0, "зарано")
-	run(8)
+	run(10)
 	assert(#Mock.teleports == 1 and #Mock.teleports[1].players == 2, "команда не телепортувалась разом")
 	local o = Mock.teleports[1].options
 	assert(o.ShouldReserveServer == true and o._p.Data.party == 2)
@@ -332,7 +334,9 @@ elseif what == "steps" then
 		client.load(Mock.clientTree)
 	end)
 	table.insert(contexts, client)
-	run(1)
+	run(18) -- вступний проліт камери
+	Mock.service("Workspace").CurrentCamera.CFrame = a.Character.HumanoidRootPart.CFrame
+	run(0.1)
 	assert(running[a].Volume == 0 and running[b].Volume == 0, "стандартні кроки ще звучать")
 	local played = {}
 	Mock.onPlay = function(s)
@@ -348,7 +352,10 @@ elseif what == "steps" then
 			root.AssemblyLinearVelocity = V3.new(case[1], 0, 0)
 		end)
 		assert(#played >= case[2] and #played <= case[3], `{name}: кроків за 5 с {#played}`)
-		loud[name] = if played[1] then played[1].volume else 0
+		loud[name] = 0 -- записи різної гучності, тож порівнюємо середню
+		for i, q in played do
+			loud[name] += q.volume / #played
+		end
 		for i = 2, #played do
 			assert(played[i].name ~= played[i - 1].name, "дві однакові стопи поспіль: звучить як машина")
 		end
@@ -367,6 +374,72 @@ elseif what == "steps" then
 		b.Character.Humanoid.Sit = true
 	end)
 	assert(#played == 0, "кроки, коли сидиш")
+elseif what == "lobby" then
+	-- лобі: вхід відкритий, ліс не кінчається, ліфт зачиняє двері й везе, а якщо гра не почалась — відчиняє їх знову
+	local a = Mock.addPlayer("Anna")
+	Mock.localPlayer = a
+	Mock.service("Players").LocalPlayer = a
+	local client = Mock.context(false)
+	client.client = true
+	Mock.task.spawn(function()
+		client.load(Mock.clientTree)
+	end)
+	table.insert(contexts, client)
+	run(20) -- і вступний проліт
+	local ws = Mock.service("Workspace")
+	local lobby = ws.Lobby
+	local O, root = MapData.LOBBY, a.Character.HumanoidRootPart
+	-- на шляху від спавна до кожного ліфта немає стін
+	local function solidAt(p)
+		for _, q in lobby:GetDescendants() do
+			if q.Size and q.CFrame and q.CanCollide ~= false and not q:IsA("GuiObject") then
+				local rel = q.CFrame:PointToObjectSpace(p)
+				if math.abs(rel.X) < q.Size.X / 2 and math.abs(rel.Y) < q.Size.Y / 2 and math.abs(rel.Z) < q.Size.Z / 2 then
+					return q
+				end
+			end
+		end
+		return nil
+	end
+	for i, lift in MapData.LIFTS do
+		local way = { V3.new(0, 5, 58), V3.new(0, 5, -46), V3.new(0, 7.5, -62), V3.new(0, 7.5, -76), V3.new(lift.X, 7.5, -108), V3.new(lift.X, 7.5, lift.Z) }
+		for k = 1, #way - 1 do
+			for s = 0, 40 do
+				local p = O + way[k]:Lerp(way[k + 1], s / 40)
+				local hit = solidAt(p)
+				assert(not hit, `дорогу до ліфта {i} перегородив {hit and hit.Name} біля {p - O}`)
+			end
+		end
+	end
+	for s = 0, 60 do -- і крізь ворота в ліс
+		local hit = solidAt(O + V3.new(0, 5, 58 + s * 3))
+		assert(not hit, `дорогу в ліс перегородив {hit and hit.Name}`)
+	end
+	-- ліс: хто дійшов до кінця, непомітно повертається на одну плитку
+	root.CFrame = Mock.CFrame.new(O + V3.new(3, 3, MapData.WRAP + 1))
+	run(0.2)
+	assert(math.abs(root.Position.Z - (O.Z + MapData.WRAP + 1 - MapData.TILE)) < 0.1 and root.Position.X - O.X == 3, "ліс скінчився")
+	-- ліфт: гра не почалась, бо хтось уже грає
+	Mock.failTeleport = true
+	Match.current = { stub = true }
+	onPad(a, 0)
+	run(1)
+	local shutLeaf = lobby.Lift2.LiftDoor
+	local open = shutLeaf.CFrame.X
+	run(20.5)
+	assert(a:GetAttribute("Ride") == 2, "ліфт не поїхав")
+	run(1.5)
+	assert(math.abs(shutLeaf.CFrame.X - open) > 4, "двері ліфта не зачинились")
+	run(4)
+	assert(a:GetAttribute("Ride") == nil and math.abs(shutLeaf.CFrame.X - open) < 0.1, "двері не відчинились після невдачі")
+	Match.current = nil
+	-- а тепер вдалося
+	run(26, function()
+		return Match.current ~= nil
+	end)
+	assert(Match.current, "матч не почався")
+	run(1)
+	assert(a:GetAttribute("InMatch") and a:GetAttribute("Ride") == nil)
 elseif what == "retry" then
 	-- справжній сервер: сховище мовчить саме під час втечі, а перемога однаково зберігається, коли гравець виходить
 	local Stats = server.require(Mock.serverTree:FindFirstChild("Stats"))
@@ -637,7 +710,7 @@ elseif what == "leave" then
 	local a, b = Mock.addPlayer("A"), Mock.addPlayer("B")
 	onPad(a, 0)
 	onPad(b, 1)
-	run(23)
+	run(26)
 	local m = Match.current
 	assert(m)
 	local c = m.map.closets[1]

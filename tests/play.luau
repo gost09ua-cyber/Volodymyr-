@@ -72,13 +72,13 @@ local function run(seconds, fn)
 	return false
 end
 
--- 1. стаємо на ворота в лобі
+-- 1. заходимо в ліфт у лобі
 run(1)
 for i, b in bots do
-	b.Character.HumanoidRootPart.CFrame = CF.new(MapData.LOBBY + V3.new(-12, 3, -38 + i))
+	b.Character.HumanoidRootPart.CFrame = CF.new(MapData.LOBBY + MapData.LIFTS[2] + V3.new(0, 3, i - 3))
 end
 run(1)
-assert(bots[1]:GetAttribute("Pad") == 2, "бот не став на ворота")
+assert(bots[1]:GetAttribute("Pad") == 2, "бот не зайшов у ліфт")
 Mock.service("ReplicatedStorage"):FindFirstChild("Remotes"):FindFirstChild("StartNow"):FireServer()
 assert(run(8, function()
 	return MatchMod.current ~= nil

@@ -4,6 +4,8 @@
     "$className": "DataModel",
     "ReplicatedStorage": { "Shared": { "$path": "src/shared" }, "Languages": { "$path": "src/lang" } },
     "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "ServerStorage": { "Nature": { "$path": "assets/nature.rbxm" } },
+    "MaterialService": { "$path": "assets/materials" },
     "StarterPlayer": {
       "$properties": { "CameraMaxZoomDistance": 14, "EnableMouseLockOption": false },
       "StarterPlayerScripts": { "Client": { "$path": "src/client" } }

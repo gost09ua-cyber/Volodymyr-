@@ -14,7 +14,7 @@ local Stats = require(script.Stats)
 
 local IS_MATCH_SERVER = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
 
-Lobby.build()
+Lobby.build(IS_MATCH_SERVER)
 Stats.start()
 Match.onWin = Stats.win
 

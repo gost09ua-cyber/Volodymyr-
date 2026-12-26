@@ -6,6 +6,7 @@ return {
 	LobbyMusic = 99986106743597,
 	Fountain = 9120557577,
 	Wind = 9112775624,
+	Rain = 9112854440,
 	Crow = 9114009761,
 	Heartbeat = 9043365727,
 	ChaseDrone = 9043360237,
