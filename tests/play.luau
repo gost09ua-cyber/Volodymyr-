@@ -243,7 +243,10 @@ if passive then
 	-- бот стоїть зі світлом: монстр мусить його знайти й тричі спіймати
 	match:setHand(bots[1], "light")
 	match:toggleLight(bots[1])
-	run(1800, function()
+	assert(run(900, function()
+		return match.monster ~= nil
+	end), "вона так і не вийшла з підвалу")
+	run(1700, function() -- час на пошуки рахуємо від її появи
 		return ending ~= nil
 	end)
 	assert(ending and not ending.won, "монстр не впорався з нерухомим гравцем")
