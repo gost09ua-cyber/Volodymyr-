@@ -102,6 +102,8 @@ local DEFAULTS = {
 	TextLabel = { Text = "Label" },
 	TextButton = { Text = "Button" },
 	Sound = { Volume = 0.5, PlaybackSpeed = 1 },
+	ScreenGui = { AbsoluteSize = rbx.Vector2.new(1280, 720) },
+	GuiService = { TopbarInset = { Min = rbx.Vector2.new(164, 0), Max = rbx.Vector2.new(1280, 58) } }, -- вільне місце праворуч від значків Roblox
 }
 local SUBCLASS = { Part = { BasePart = true, PVInstance = true }, Model = { PVInstance = true }, SpawnLocation = { Part = true, BasePart = true } }
 

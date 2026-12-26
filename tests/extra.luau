@@ -928,6 +928,16 @@ elseif what == "buttons" then
 	end)
 	table.insert(contexts, client)
 	local cam = Mock.service("Workspace").CurrentCamera
+	-- список завдань завжди нижче смуги Roblox (лого, меню, чат), інакше на телефоні не видно першого рядка
+	local hud, bar = p.PlayerGui:FindFirstChild("Hud"), Mock.service("GuiService")
+	local tasks = hud:FindFirstChild("Objectives", true)
+	for _, screen in { { 381, 58 }, { 720, 58 }, { 1080, 58 }, { 340, 36 } } do
+		bar.TopbarInset = { Min = V3.new(164, 0), Max = V3.new(750, screen[2]) }
+		hud.AbsoluteSize = V3.new(screen[1] * 1.9, screen[1])
+		run(0.2)
+		local top = tasks.Position.Y.Scale * screen[1] + tasks.Position.Y.Offset
+		assert(top >= screen[2] and top > 0.09 * screen[1] - 1 and top < 0.2 * screen[1], `екран {screen[1]}: завдання починаються на {top}, а смуга Roblox до {screen[2]}`)
+	end
 	local m = Match.new(function() end, 2)
 	m:add(p)
 	m.spawnMonster = function() end

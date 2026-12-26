@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lang = require(ReplicatedStorage.Shared.Lang)
@@ -64,6 +65,13 @@ local function buildMatch()
 	matchFrame = make("Frame", { Name = "Match", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, gui)
 	objectives = make("Frame", { Name = "Objectives", Size = if PHONE then UDim2.fromScale(0.34, 0.42) else UDim2.fromScale(0.3, 0.3), Position = UDim2.fromScale(0.02, 0.09), BackgroundTransparency = 1 }, matchFrame)
 	make("UISizeConstraint", { MaxSize = Vector2.new(440, 260) }, objectives)
+	-- угорі ліворуч лежать значки самого Roblox: на телефоні вони закривали перше завдання
+	local function below()
+		objectives.Position = UDim2.new(0.02, 0, 0, math.max(0.09 * gui.AbsoluteSize.Y, GuiService.TopbarInset.Max.Y + 4))
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(below)
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(below)
+	below()
 	make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0.02, 0) }, objectives)
 
 	local status = make("Frame", { Name = "Status", AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromScale(0.24, 0.13), Position = UDim2.fromScale(0.5, 0.975), BackgroundTransparency = 1 }, matchFrame)
