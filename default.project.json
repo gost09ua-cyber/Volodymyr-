@@ -1,0 +1,29 @@
+{
+  "name": "Palata13",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "Shared": { "$path": "src/shared" }, "Languages": { "$path": "src/lang" } },
+    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "ServerStorage": { "Nature": { "$path": "assets/nature.rbxm" } },
+    "MaterialService": { "$path": "assets/materials" },
+    "StarterPlayer": {
+      "$properties": { "CameraMaxZoomDistance": 14, "EnableMouseLockOption": false },
+      "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
+    },
+    "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
+    "Workspace": { "$properties": { "StreamingEnabled": false } },
+    "Lighting": {
+      "$properties": {
+        "Technology": "Future",
+        "Ambient": [0.03, 0.03, 0.045],
+        "OutdoorAmbient": [0.03, 0.03, 0.045],
+        "Brightness": 0,
+        "ClockTime": 0,
+        "GlobalShadows": true,
+        "EnvironmentDiffuseScale": 0,
+        "EnvironmentSpecularScale": 0
+      }
+    },
+    "SoundService": { "$properties": { "RespectFilteringEnabled": true } }
+  }
+}
