@@ -202,6 +202,15 @@ Lại gần và giữ máy quay thật vững
 Tầng hầm
 ĐÈN TẮT RỒI! CỬA ĐÃ ĐÓNG!
 Tầng hầm đã mở...
+Người mới
+Thực tập sinh
+Phóng viên
+Huyền thoại Phòng 13
+NGƯỜI CHƠI HÀNG ĐẦU
+Hãy là người đầu tiên trên bảng!
+Danh hiệu của bạn: {1}
+Điểm của bạn: {1}
+Danh hiệu mới: {1}
 Thẻ
 Khí ga
 PHẦN 1: CHƯƠNG TRÌNH ĐÊM

@@ -25,7 +25,7 @@ local function crown(player)
 	local tag = Instance.new("BillboardGui")
 	tag.Name = "AdminTag"
 	tag.Size = UDim2.fromScale(5, 1.1)
-	tag.StudsOffset = Vector3.new(0, 2.7, 0)
+	tag.StudsOffset = Vector3.new(0, 3.7, 0)
 	tag.MaxDistance = 120
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)

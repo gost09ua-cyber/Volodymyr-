@@ -202,6 +202,15 @@ Dekati dan pegang kamera dengan stabil
 Bilik bawah tanah
 LAMPU PADAM! PINTU TERTUTUP!
 Bilik bawah tanah terbuka...
+Orang Baharu
+Pelatih
+Wartawan
+Legenda Wad 13
+PEMAIN TERBAIK
+Jadilah yang pertama dalam senarai!
+Status anda: {1}
+Mata anda: {1}
+Status baharu: {1}
 Tag
 Gas
 ]==]

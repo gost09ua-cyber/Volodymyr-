@@ -202,6 +202,15 @@ Mendekatlah dan pegang kamera dengan stabil
 Ruang bawah tanah
 LAMPU PADAM! PINTU TERTUTUP!
 Ruang bawah tanah terbuka...
+Pendatang Baru
+Magang
+Reporter
+Legenda Bangsal 13
+PEMAIN TERBAIK
+Jadilah yang pertama di papan!
+Statusmu: {1}
+Poinmu: {1}
+Status baru: {1}
 Label
 Gas
 BAGIAN 1: SIARAN MALAM

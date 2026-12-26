@@ -202,6 +202,15 @@ Get closer and hold the camera steady
 Basement
 THE LIGHTS ARE OUT! THE DOORS ARE SHUT!
 The basement is open...
+Newcomer
+Intern
+Reporter
+Legend of Ward 13
+TOP PLAYERS
+Be the first on the board!
+Your status: {1}
+Your points: {1}
+New status: {1}
 Tags
 Gas
 PART 1: NIGHT BROADCAST

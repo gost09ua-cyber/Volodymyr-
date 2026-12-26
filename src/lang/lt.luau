@@ -202,6 +202,15 @@ Prieik arčiau ir laikyk kamerą tvirtai
 Rūsys
 ŠVIESA UŽGESO! DURYS UŽSIDARĖ!
 Rūsys atidarytas...
+Naujokas
+Praktikantas
+Reporteris
+13 palatos legenda
+GERIAUSI ŽAIDĖJAI
+Būk pirmas lentelėje!
+Tavo statusas: {1}
+Tavo taškai: {1}
+Naujas statusas: {1}
 Kortelės
 Dujos
 ]==]

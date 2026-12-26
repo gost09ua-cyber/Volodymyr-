@@ -202,6 +202,15 @@ Priđi bliže i drži kameru mirno
 Podrum
 SVJETLO SE UGASILO! VRATA SU ZATVORENA!
 Podrum je otvoren...
+Početnik
+Pripravnik
+Reporter
+Legenda odjeljenja 13
+NAJBOLJI IGRAČI
+Budi prvi na tabeli!
+Tvoj status: {1}
+Tvoji bodovi: {1}
+Novi status: {1}
 Pločice
 Plin
 ]==]

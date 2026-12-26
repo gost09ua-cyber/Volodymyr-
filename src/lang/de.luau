@@ -202,6 +202,15 @@ Geh näher ran und halte die Kamera ruhig
 Keller
 DAS LICHT IST AUS! DIE TÜREN SIND ZU!
 Der Keller ist offen...
+Neuling
+Praktikant
+Reporter
+Legende der Station 13
+BESTE SPIELER
+Werde der Erste auf der Liste!
+Dein Status: {1}
+Deine Punkte: {1}
+Neuer Status: {1}
 Marken
 Gas
 TEIL 1: NACHTSENDUNG

@@ -202,6 +202,15 @@ Podejdź bliżej i trzymaj kamerę prosto
 Piwnica
 ŚWIATŁO ZGASŁO! DRZWI SIĘ ZAMKNĘŁY!
 Piwnica jest otwarta...
+Nowicjusz
+Stażysta
+Reporter
+Legenda sali 13
+NAJLEPSI GRACZE
+Bądź pierwszy w tabeli!
+Twój status: {1}
+Twoje punkty: {1}
+Nowy status: {1}
 Plakietki
 Gaz
 CZĘŚĆ 1: NOCNA AUDYCJA

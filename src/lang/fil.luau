@@ -202,6 +202,15 @@ Lumapit at hawakan nang matatag ang kamera
 Silong
 NAMATAY ANG ILAW! SARADO ANG MGA PINTO!
 Bukas na ang silong...
+Baguhan
+Intern
+Reporter
+Alamat ng Ward 13
+MGA NANGUNGUNANG MANLALARO
+Maging una sa listahan!
+Ang status mo: {1}
+Mga puntos mo: {1}
+Bagong status: {1}
 Mga tag
 Gas
 ]==]

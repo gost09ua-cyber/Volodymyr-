@@ -202,6 +202,15 @@ Yaklaş ve kamerayı sabit tut
 Bodrum
 IŞIKLAR SÖNDÜ! KAPILAR KAPANDI!
 Bodrum açıldı...
+Çaylak
+Stajyer
+Muhabir
+Koğuş 13 Efsanesi
+EN İYİ OYUNCULAR
+Tabloda ilk sen ol!
+Unvanın: {1}
+Puanın: {1}
+Yeni unvan: {1}
 Künyeler
 Gaz
 BÖLÜM 1: GECE YAYINI

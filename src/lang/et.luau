@@ -202,6 +202,15 @@ Mine lähemale ja hoia kaamerat paigal
 Kelder
 TULED KUSTUSID! UKSED ON SULETUD!
 Kelder on avatud...
+Algaja
+Praktikant
+Reporter
+Osakonna 13 legend
+PARIMAD MÄNGIJAD
+Ole tabelis esimene!
+Sinu staatus: {1}
+Sinu punktid: {1}
+Uus staatus: {1}
 Sildid
 Gaas
 ]==]

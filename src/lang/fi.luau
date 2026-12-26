@@ -202,6 +202,15 @@ Mene lähemmäs ja pidä kamera vakaana
 Kellari
 VALOT SAMMUIVAT! OVET OVAT KIINNI!
 Kellari on auki...
+Tulokas
+Harjoittelija
+Reportteri
+Osaston 13 legenda
+PARHAAT PELAAJAT
+Ole listan ensimmäinen!
+Statuksesi: {1}
+Pisteesi: {1}
+Uusi status: {1}
 Laatat
 Kaasu
 ]==]

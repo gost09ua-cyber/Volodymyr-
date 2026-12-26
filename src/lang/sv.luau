@@ -202,6 +202,15 @@ Gå närmare och håll kameran stadigt
 Källare
 LJUSET SLOCKNADE! DÖRRARNA ÄR STÄNGDA!
 Källaren är öppen...
+Nybörjare
+Praktikant
+Reporter
+Legenden från avdelning 13
+BÄSTA SPELARE
+Bli först på listan!
+Din status: {1}
+Dina poäng: {1}
+Ny status: {1}
 Brickor
 Gas
 ]==]

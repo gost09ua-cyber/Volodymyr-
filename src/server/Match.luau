@@ -19,6 +19,7 @@ local Show = require(script.Parent.Show)
 local Match = {}
 Match.__index = Match
 Match.current = nil
+Match.onWin = nil -- (гравець, складність): хтось утік. Ставить init
 
 local SPEED = { walk = Config.WalkSpeed, sprint = Config.SprintSpeed, crouch = Config.CrouchSpeed }
 local START = MapBuilder.center(MapData.Start, 3)
@@ -143,6 +144,7 @@ function Match:add(player)
 	player:SetAttribute("Film", false)
 	player:SetAttribute("Hand", rec.hand)
 	player:SetAttribute("Hidden", false)
+	player:SetAttribute("NewStatus", nil)
 	player:SetAttribute("Mode", "walk")
 
 	local function setup(char, respawned)
@@ -1451,6 +1453,9 @@ function Match:step(dt)
 				local _, cy = Nav.toCell(root.Position)
 				if cy >= MapData.Porch.y and Nav.floorAt(cy) == 1 then
 					rec.escaped = true
+					if Match.onWin then
+						Match.onWin(player, self.level)
+					end
 					player:SetAttribute("Alive", false)
 					self:broadcast("Msg", `{player.DisplayName} ВТІК!`, "good")
 					self:toLimbo(rec)

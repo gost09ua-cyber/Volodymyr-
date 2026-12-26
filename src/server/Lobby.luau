@@ -445,6 +445,95 @@ local function roads(folder)
 	part(folder, "Curb", Vector3.new(41, 0.4, 0.6), at(27.5, 0.1, -16.7), STONE, M.Limestone)
 end
 
+-- ТАБЛИЦЯ НАЙКРАЩИХ: великий дерев'яний стенд ліворуч від доріжки, обличчям до гравців, які щойно зайшли
+local rows, empty = {}, nil
+local function text(parent, name, str, x, y, w, h, color, left)
+	local t = Instance.new("TextLabel")
+	t.Name = name
+	t.BackgroundTransparency = 1
+	t.Position, t.Size = UDim2.fromScale(x, y), UDim2.fromScale(w, h)
+	t.Font = Enum.Font.Oswald
+	t.TextScaled = true
+	t.TextColor3 = color
+	t.Text = str
+	if left then
+		t.TextXAlignment = Enum.TextXAlignment.Left
+	end
+	t.Parent = parent
+	return t
+end
+local function topBoard(folder)
+	local cf = at(-17, 0, 41) * CFrame.Angles(0, 0.72, 0)
+	for _, x in { -7.4, 7.4 } do
+		part(folder, "TopPost", Vector3.new(0.9, 14, 0.9), cf * CFrame.new(x, 7, 0), C(48, 34, 24), M.WoodPlanks)
+		part(folder, "TopFoot", Vector3.new(1.8, 1.2, 1.8), cf * CFrame.new(x, 0.6, 0), STONE, M.Limestone)
+	end
+	part(folder, "TopRoof", Vector3.new(17.4, 0.5, 3.4), cf * CFrame.new(0, 14.2, 0.4) * CFrame.Angles(0.2, 0, 0), C(40, 30, 24), M.WoodPlanks)
+	part(folder, "TopFrame", Vector3.new(14.8, 11.4, 0.5), cf * CFrame.new(0, 7.9, -0.1), C(62, 44, 30), M.WoodPlanks)
+	local board = part(folder, "TopBoard", Vector3.new(14, 10.6, 0.3), cf * CFrame.new(0, 7.9, 0.15), C(14, 14, 16), M.SmoothPlastic)
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "Top"
+	gui.Face = Enum.NormalId.Back
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 50
+	gui.LightInfluence = 0
+	gui.Parent = board
+	local PAPER, GOLD = C(236, 226, 206), { C(255, 205, 70), C(205, 212, 220), C(214, 140, 84) }
+	text(gui, "Title", "НАЙКРАЩІ ГРАВЦІ", 0.05, 0.015, 0.9, 0.1, C(230, 60, 46))
+	empty = text(gui, "Empty", "Стань першим у таблиці!", 0.1, 0.4, 0.8, 0.09, PAPER)
+	for i = 1, 10 do
+		local r = Instance.new("Frame")
+		r.Name = "Row" .. i
+		r.Position, r.Size = UDim2.fromScale(0.04, 0.125 + (i - 1) * 0.075), UDim2.fromScale(0.92, 0.07)
+		r.BackgroundColor3 = C(40, 36, 34)
+		r.BackgroundTransparency = if i % 2 == 0 then 1 else 0.45
+		r.BorderSizePixel = 0
+		r.Visible = false
+		r.Parent = gui
+		local color = GOLD[i] or PAPER
+		text(r, "Place", tostring(i), 0.01, 0.06, 0.07, 0.88, color)
+		local face = Instance.new("ImageLabel")
+		face.Name = "Face"
+		face.BackgroundTransparency = 1
+		face.Position, face.Size = UDim2.fromScale(0.1, 0.03), UDim2.fromScale(0.94, 0.94)
+		face.SizeConstraint = Enum.SizeConstraint.RelativeYY
+		face.Parent = r
+		text(r, "Who", "", 0.19, 0.06, 0.6, 0.88, color, true)
+		text(r, "Points", "", 0.8, 0.06, 0.18, 0.88, color)
+		rows[i] = r
+	end
+	-- як заробити статус
+	for i, d in Config.Difficulty do
+		text(gui, "Rank" .. i, `{Config.Statuses[i + 1]} · {d.Name} · +{d.Points}`, 0.02 + (i - 1) * 0.325, 0.905, 0.31, 0.06, C(180, 172, 156))
+	end
+	local lamp = part(folder, "TopLamp", Vector3.new(1.2, 0.5, 1.2), cf * CFrame.new(0, 13.5, 1.2), C(255, 190, 110), M.Neon)
+	Props.light(lamp, C(255, 180, 100), 22, 1.4)
+end
+local function setTop(list)
+	empty.Visible = #list == 0
+	for i, r in rows do
+		local row = list[i]
+		r.Visible = row ~= nil
+		if row then
+			r.Who.Text = row.name
+			r.Points.Text = tostring(row.points)
+			r.Face.Image = `rbxthumb://type=AvatarHeadShot&id={row.id}&w=60&h=60`
+		end
+	end
+end
+-- top() -> список або nil, якщо сховище зараз не відповідає
+function Lobby.showTop(top)
+	task.spawn(function()
+		while true do
+			local list = top()
+			if list then
+				setTop(list)
+			end
+			task.wait(60)
+		end
+	end)
+end
+
 local function buildPads(folder)
 	for i = 1, Config.PadCount do
 		local x = (i - (Config.PadCount + 1) / 2) * 24
@@ -532,6 +621,7 @@ function Lobby.build()
 	spawnAt.Parent = folder
 
 	buildPads(folder)
+	topBoard(folder)
 	folder.Parent = workspace
 	-- гойдалка: порожня ледь хитається, з лялькою гойдається сама, а гравець розгойдується дужче й дужче
 	RunService.Heartbeat:Connect(function(dt)

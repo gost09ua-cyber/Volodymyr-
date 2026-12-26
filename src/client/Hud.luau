@@ -161,6 +161,13 @@ local diffButtons = {}
 local function buildLobby()
 	lobbyFrame = make("Frame", { Name = "Lobby", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, gui)
 	lobbyHint = text({ Text = "Стань на червоний майданчик біля лікарні. Команда: 1–6 гравців · " .. Story.Part, Size = UDim2.fromScale(0.5, 0.042), Position = UDim2.fromScale(0.25, 0.1) }, lobbyFrame)
+	local mine = text({ Name = "Mine", Text = "", Size = UDim2.fromScale(0.36, 0.036), Position = UDim2.fromScale(0.32, 0.146), TextColor3 = C(255, 205, 70) }, lobbyFrame)
+	local function refresh()
+		mine.Text = `Твій статус: {Config.Statuses[player:GetAttribute("Status") or 1]} · Твої бали: {player:GetAttribute("Points") or 0}`
+	end
+	player:GetAttributeChangedSignal("Status"):Connect(refresh)
+	player:GetAttributeChangedSignal("Points"):Connect(refresh)
+	refresh()
 	local help = make("Frame", { Size = UDim2.fromScale(0.27, 0.36), Position = UDim2.fromScale(0.02, 0.32), BackgroundColor3 = C(12, 10, 10), BackgroundTransparency = 0.35, BorderSizePixel = 0 }, lobbyFrame)
 	make("UICorner", { CornerRadius = UDim.new(0.04, 0) }, help)
 	make("UISizeConstraint", { MaxSize = Vector2.new(420, 330) }, help)
@@ -334,6 +341,10 @@ function Hud.showEnding(won, names, seconds, limit)
 	ending.Title.TextColor3 = if won then C(190, 215, 240) else RED
 	local time = string.format("%d:%02d", seconds // 60, seconds % 60)
 	ending.Info.Text = if won then `Вижили: {table.concat(names, ", ")}\nЧас: {time}` else `Час: {time}\nСпробуйте ще раз...`
+	local new = player:GetAttribute("NewStatus")
+	if new then
+		ending.Info.Text ..= `\nНовий статус: {Config.Statuses[new]}`
+	end
 end
 
 -- вибір після фіналу

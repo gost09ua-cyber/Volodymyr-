@@ -202,6 +202,15 @@ Pieej tuvāk un turi kameru mierīgi
 Pagrabs
 GAISMA NODZISA! DURVIS AIZVĒRTAS!
 Pagrabs ir atvērts...
+Iesācējs
+Praktikants
+Reportieris
+13. nodaļas leģenda
+LABĀKIE SPĒLĒTĀJI
+Esi pirmais tabulā!
+Tavs statuss: {1}
+Tavi punkti: {1}
+Jauns statuss: {1}
 Birkas
 Gāze
 ]==]

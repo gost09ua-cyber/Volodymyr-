@@ -202,6 +202,15 @@ Jdi blíž a drž kameru v klidu
 Sklep
 SVĚTLO ZHASLO! DVEŘE JSOU ZAVŘENÉ!
 Sklep je otevřený...
+Nováček
+Stážista
+Reportér
+Legenda oddělení 13
+NEJLEPŠÍ HRÁČI
+Buď první v tabulce!
+Tvůj status: {1}
+Tvoje body: {1}
+Nový status: {1}
 Štítky
 Plyn
 ]==]

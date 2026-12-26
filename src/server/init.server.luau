@@ -11,10 +11,13 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Lobby = require(script.Lobby)
 local Match = require(script.Match)
 local Admin = require(script.Admin)
+local Stats = require(script.Stats)
 
 local IS_MATCH_SERVER = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
 
 Lobby.build()
+Stats.start()
+Match.onWin = Stats.win
 
 local localMatch
 -- again — ті, хто у фіналі вибрав «ще раз»: граємо тут-таки, тією ж складністю
@@ -216,6 +219,7 @@ if IS_MATCH_SERVER then
 	end)
 else
 	Lobby.start(launch)
+	Lobby.showTop(Stats.top)
 	Admin.start()
 	local function welcome(player)
 		local join = player:GetJoinData()

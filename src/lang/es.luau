@@ -202,6 +202,15 @@ Acércate y mantén la cámara firme
 Sótano
 ¡SE FUE LA LUZ! ¡LAS PUERTAS SE HAN CERRADO!
 El sótano está abierto...
+Novato
+Becario
+Reportero
+Leyenda de la Sala 13
+MEJORES JUGADORES
+¡Sé el primero de la tabla!
+Tu estatus: {1}
+Tus puntos: {1}
+Nuevo estatus: {1}
 Placas
 Gas
 PARTE 1: EMISIÓN NOCTURNA

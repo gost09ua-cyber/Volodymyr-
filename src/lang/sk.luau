@@ -202,6 +202,15 @@ Choď bližšie a drž kameru rovno
 Pivnica
 SVETLO ZHASLO! DVERE SÚ ZATVORENÉ!
 Pivnica je otvorená...
+Nováčik
+Stážista
+Reportér
+Legenda oddelenia 13
+NAJLEPŠÍ HRÁČI
+Buď prvý v tabuľke!
+Tvoj status: {1}
+Tvoje body: {1}
+Nový status: {1}
 Štítky
 Plyn
 ]==]

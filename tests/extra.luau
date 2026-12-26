@@ -1,11 +1,11 @@
 --!nocheck
--- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | dolls | buttons | admin | bag | turns | show
+-- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | dolls | buttons | admin | bag | turns | show | stats | retry
 local process = require("@lune/process")
 local Mock = require("./mock")
 local V3 = require("@lune/roblox").Vector3
 local what = process.args[1]
 math.randomseed(7)
-Mock.studio = what ~= "teleport" and what ~= "reserved"
+Mock.studio = what ~= "teleport" and what ~= "reserved" and what ~= "retry"
 if what == "reserved" then
 	Mock.privateId = "abc"
 	Mock.lateSpawn = true
@@ -34,7 +34,7 @@ local function run(sec, fn)
 end
 local Match = server.require(Mock.serverTree:FindFirstChild("Match"))
 local Config = server.require(rs.Shared.Config)
-if table.find({ "dolls", "bag", "turns", "buttons", "closet", "floors", "scares" }, what) then
+if table.find({ "dolls", "bag", "turns", "buttons", "closet", "floors", "scares", "stats" }, what) then
 	Config.Show = false -- одразу темрява: ефір перевіряє сценарій show
 end
 local function onPad(p, dz)
@@ -178,6 +178,96 @@ elseif what == "bag" then
 	assert(hud.Bag.Visible)
 	hud.Tools.Settings.Activated:Fire()
 	assert(hud.Settings.Visible and not hud.Bag.Visible, "два вікна одразу")
+elseif what == "retry" then
+	-- справжній сервер: сховище мовчить саме під час втечі, а перемога однаково зберігається, коли гравець виходить
+	local Stats = server.require(Mock.serverTree:FindFirstChild("Stats"))
+	local a = Mock.addPlayer("Anna")
+	run(1)
+	Mock.failStore = true
+	Stats.win(a, 2)
+	run(20)
+	assert(a:GetAttribute("Points") == 3 and not Mock.stores.Players.u1, "немає чого перевіряти")
+	Mock.removePlayer(a)
+	run(1)
+	Mock.failStore = false -- запрацювало, поки повторюємо
+	run(20)
+	assert(Mock.stores.Players.u1.wins[2] == 1 and Mock.stores.Points["1"] == 3, "перемога згоріла")
+	-- дві перемоги поспіль не губляться й не подвоюються
+	local b = Mock.addPlayer("Bob")
+	run(1)
+	Stats.win(b, 1)
+	Stats.win(b, 3)
+	Mock.removePlayer(b)
+	run(5)
+	local w = Mock.stores.Players["u" .. b.UserId].wins
+	assert(w[1] == 1 and w[3] == 1, `рахунок: {w[1]} {w[2]} {w[3]}`)
+	Mock.warnings = {}
+elseif what == "stats" then
+	-- статуси, бали, таблиця й налаштування зберігаються; збій сховища нічого не псує
+	local rows = Mock.service("Workspace").Lobby.TopBoard.Top
+	local function saved(p)
+		return Mock.stores.Players_Studio["u" .. p.UserId]
+	end
+	local function escape(p, level)
+		p:SetAttribute("InMatch", nil)
+		local m = Match.new(function() end, level)
+		m:add(p)
+		run(1)
+		assert(not p.Character.Head:FindFirstChild("StatusTag"), "напис над головою в лікарні")
+		m.exitOpen = true
+		p.Character.HumanoidRootPart.CFrame = Mock.CFrame.new(m.nav.toWorld(12, 34))
+		run(1)
+		assert(not m.running, "не втік")
+		m:destroy()
+		p:SetAttribute("InMatch", nil)
+		run(1)
+	end
+	local a = Mock.addPlayer("Anna")
+	run(1)
+	assert(a:GetAttribute("Status") == 1 and a:GetAttribute("Points") == 0)
+	assert(a.Character.Head.StatusTag.Status.Text == "Новачок" and rows.Empty.Visible, "новачок")
+	escape(a, 1)
+	assert(a:GetAttribute("Status") == 2 and a:GetAttribute("Points") == 1 and a:GetAttribute("NewStatus") == 2, "ЛЕГКО")
+	escape(a, 3)
+	assert(a:GetAttribute("Status") == 4 and a:GetAttribute("Points") == 11)
+	escape(a, 2)
+	assert(a:GetAttribute("Status") == 4 and a:GetAttribute("NewStatus") == nil and a:GetAttribute("Points") == 14, "статус зменшився")
+	assert(a.Character.Head.StatusTag.Status.Text == "Легенда палати 13")
+	local s = saved(a)
+	assert(s.wins[1] == 1 and s.wins[2] == 1 and s.wins[3] == 1 and Mock.stores.Points_Studio["1"] == 14, "не збереглося")
+	-- налаштування: лише перевірені поля
+	local remote = rs:FindFirstChild("Remotes"):FindFirstChild("SaveSettings")
+	remote.OnServerEvent:Fire(a, "сміття")
+	remote.OnServerEvent:Fire(a, { sound = 0 / 0, music = 99, soft = 1, right = { Run = true, Hack = true }, wins = { 99 } })
+	Mock.removePlayer(a)
+	run(1)
+	s = saved(a)
+	assert(s.settings.sound == 10 and s.settings.music == 10 and s.settings.soft == false and s.settings.right.Run and s.settings.right.Hack == nil and s.wins[1] == 1, "налаштування")
+	-- повернувся: усе на місці, налаштування приїхали на екран
+	Mock.service("UserInputService").PreferredInput = require("@lune/roblox").Enum.PreferredInput.Touch
+	local got
+	Mock.clientLog = function(_, name, data)
+		got = if name == "Saved" then data else got
+	end
+	local back = Mock.addPlayer("Anna")
+	run(1)
+	assert(back.UserId == a.UserId and back:GetAttribute("Status") == 4 and back:GetAttribute("Points") == 14, "після повернення загубилось")
+	assert(got and got.right.Run, "налаштування не повернулись")
+	run(62)
+	assert(not rows.Empty.Visible and rows.Row1.Visible and rows.Row1.Points.Text == "14" and not rows.Row2.Visible, "таблиця порожня")
+	assert(#Mock.closers == 1, "немає збереження перед вимкненням сервера")
+	local lost = Mock.addPlayer("Bob")
+	run(1)
+	remote.OnServerEvent:Fire(lost, { sound = 3, music = 4 })
+	Mock.task.spawn(Mock.closers[1])
+	run(1)
+	assert(saved(lost).settings.sound == 3, "сервер вимкнувся без збереження")
+	-- сховище не відповідає: гра йде, старе не затерте
+	Mock.failStore = true
+	local c = Mock.addPlayer("Carl")
+	run(1)
+	escape(c, 2)
+	assert(c:GetAttribute("Status") == 3 and saved(back).wins[3] == 1, "збій сховища зламав гру")
 elseif what == "show" then
 	-- ефір: світло й тиша, кадри, люк останнім, темрява; Віра виходить лише після генератора
 	local p = Mock.addPlayer("A")

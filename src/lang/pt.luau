@@ -202,6 +202,15 @@ Chegue mais perto e segure a câmera firme
 Porão
 A LUZ APAGOU! AS PORTAS FECHARAM!
 O porão está aberto...
+Novato
+Estagiário
+Repórter
+Lenda da Ala 13
+MELHORES JOGADORES
+Seja o primeiro da tabela!
+Seu status: {1}
+Seus pontos: {1}
+Novo status: {1}
 Plaquetas
 Gás
 PARTE 1: TRANSMISSÃO NOTURNA

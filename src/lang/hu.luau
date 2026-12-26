@@ -202,6 +202,15 @@ Menj közelebb, és tartsd stabilan a kamerát
 Pince
 KIALUDT A FÉNY! AZ AJTÓK BEZÁRULTAK!
 A pince nyitva van...
+Újonc
+Gyakornok
+Riporter
+A 13-as osztály legendája
+LEGJOBB JÁTÉKOSOK
+Légy az első a listán!
+Státuszod: {1}
+Pontjaid: {1}
+Új státusz: {1}
 Táblák
 Gáz
 ]==]

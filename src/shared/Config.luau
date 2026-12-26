@@ -13,6 +13,9 @@ local Config = {
 	-- Створи Game Pass на сайті Roblox і встав сюди його ID. 0 = кнопки в грі немає взагалі.
 	GoldLightPassId = 0,
 
+	-- СТАТУС над головою: найважча складність, з якої гравець утік (перший — ще жодної)
+	Statuses = { "Новачок", "Стажер", "Репортер", "Легенда палати 13" },
+
 	-- СКЛАДНІСТЬ: команда вибирає її в лобі, стоячи на майданчику
 	DefaultDifficulty = 2,
 
@@ -24,6 +27,7 @@ local Config = {
 	Difficulty = {
 		{
 			Name = "ЛЕГКО", Info = "5 життів. Вона повільна й неуважна, мапа показує її поруч",
+			Points = 1, -- балів у таблицю найкращих за втечу
 			Lives = 5, Release = 40, -- через скільки секунд після генератора вона виходить із підвалу
 			Delay = 420, -- якщо генератор так довго не лагодять, вона виб'є люк сама
 			Hunt = 9, -- скільки секунд женеться за однією людиною, потім береться за іншу
@@ -43,12 +47,14 @@ local Config = {
 		},
 		{
 			Name = "СТРАШНО", Info = "3 життя. Можна втекти, сховатися і перехитрити",
+			Points = 3,
 			Lives = 3, Release = 15, Delay = 300, Hunt = 18, Tires = true, Reaction = 2.2, Sight = 0.88, Speed = 0.93, Rest = 1.3,
 			Near = 0.1, Avoid = 0.6, Lose = 2.5, Scares = 1, ShowMonster = false, Goals = 2, PullOut = false,
 			Doll = { Speed = 7, Range = 42, Wake = 1.8, Grace = 3, Rest = 90, Hurt = true },
 		},
 		{
 			Name = "КОШМАР", Info = "2 життя. Вона швидка, а мапа не підказує",
+			Points = 10,
 			Lives = 2, Release = 4, Delay = 180, Hunt = 14, Tires = false, Reaction = 0.6, Sight = 1.35, Speed = 1.08, Rest = 0.6,
 			Near = 0.4, Avoid = 0, Lose = 4.5, Scares = 0.6, ShowMonster = false, Goals = 0, PullOut = true,
 			Doll = { Speed = 9.5, Range = 65, Wake = 0.8, Grace = 1.4, Rest = 50, Hurt = true },

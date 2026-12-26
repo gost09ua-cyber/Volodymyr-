@@ -202,6 +202,15 @@ Apropie-te și ține camera nemișcată
 Subsol
 S-A STINS LUMINA! UȘILE S-AU ÎNCHIS!
 Subsolul este deschis...
+Începător
+Stagiar
+Reporter
+Legenda salonului 13
+CEI MAI BUNI JUCĂTORI
+Fii primul în clasament!
+Statutul tău: {1}
+Punctele tale: {1}
+Statut nou: {1}
 Ecusoane
 Gaz
 ]==]

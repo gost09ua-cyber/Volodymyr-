@@ -70,6 +70,10 @@
 
  Усі тексти лежать у `src/shared/Story.luau`.
 
+## Статуси й таблиця найкращих
+
+Над головою в лобі видно статус: **Новачок** → **Стажер** (утік на «ЛЕГКО») → **Репортер** («СТРАШНО») → **Легенда палати 13** («КОШМАР»). За втечу дають 1, 3 або 10 балів (`Points` у `Config.Difficulty`), десятка найкращих висить на стенді у дворі й оновлюється щохвилини. Перемоги й налаштування зберігаються назавжди (`src/server/Stats.luau`). У Studio це працює лише з увімкненим Game Settings → Security → Enable Studio Access to API Services, і тоді пише в окрему таблицю.
+
 ## Мови
 
 Гра перекладена 46 мовами. Мову гравець вибирає в меню Roblox: Settings → Game Language. Щоб меню запрацювало, гру треба опублікувати й додати мови: Creator Dashboard → гра → Audience → Localization → Languages → Add Language. У Studio гра бере мову комп'ютера. У 19 мов перекладено все, у решти 27 сюжетні тексти англійською.
@@ -91,7 +95,7 @@
 ```sh
 rojo build -o Palata13.rbxl      # зібрати файл гри з src/
 LUNE=lune tests/run.sh 1 20      # боти проходять гру в емуляторі, без Studio
-lune run tests/extra scares      # також: teleport | reserved | leave | closet | closet bed | floors | show | bag | turns | dolls | buttons | admin
+lune run tests/extra scares      # також: teleport | reserved | leave | closet | closet bed | floors | show | stats | retry | bag | turns | dolls | buttons | admin
 lune run tests/team 5 6          # скільки триває гра для команди з 6
 python3 tests/lang.py            # переклади
 ```

@@ -1,9 +1,10 @@
 --!nonstrict
 -- Налаштування (значок ⚙ у лобі й у грі, на комп'ютері клавіша N): гучність, музика, крики
--- і з якого боку екрана стоять кнопки телефона. Вибір переїжджає разом із гравцем на сервер матчу.
+-- і з якого боку екрана стоять кнопки телефона. Сервер зберігає вибір назавжди (server/Stats).
 local Players = game:GetService("Players")
 local TeleportService = game:GetService("TeleportService")
 local UserInputService = game:GetService("UserInputService")
+local Net = require(game:GetService("ReplicatedStorage").Shared.Net)
 local Sfx = require(script.Parent.Sfx)
 local Fx = require(script.Parent.CameraFx)
 local Hud = require(script.Parent.Hud)
@@ -13,6 +14,8 @@ local player = Players.LocalPlayer
 local make = Fx.make
 local TOUCH = { { "Run", "БІГ" }, { "Crouch", "ПРИСІСТИ" }, { "Light", "СВІТЛО" } }
 local panel
+local sends = 0
+local shown = {} -- оновлюють написи у вікні
 
 local function apply()
 	Sfx.group("Sound").Volume = Settings.sound / 10
@@ -24,11 +27,26 @@ local function apply()
 	end)
 end
 
+-- гравець щось змінив: застосовуємо й просимо сервер запам'ятати
+local function changed()
+	apply()
+	Settings.touched = true
+	-- надсилаємо раз, коли гравець перестав натискати
+	sends += 1
+	local mine = sends
+	task.delay(0.8, function()
+		if mine == sends then
+			Net.fire("SaveSettings", { sound = Settings.sound, music = Settings.music, soft = Sfx.soft == true, right = Settings.right })
+		end
+	end)
+end
+
 local function load()
 	pcall(function()
 		Sfx.soft = TeleportService:GetTeleportSetting("QuietScreams") == true
 		local saved = TeleportService:GetTeleportSetting("Settings")
 		if type(saved) == "table" then
+			Settings.touched = true -- приїхали з іншого сервера гри: це найсвіжіше
 			Settings.sound = math.clamp(tonumber(saved.sound) or 10, 0, 10)
 			Settings.music = math.clamp(tonumber(saved.music) or 10, 0, 10)
 			for name in Settings.right do
@@ -62,10 +80,11 @@ function Settings.init()
 			Hud.button({ Name = if k == 1 then "Less" else "More", Text = sign, Size = UDim2.fromScale(0.14, 1), Position = UDim2.fromScale(if k == 1 then 0.47 else 0.86, 0) }, r, function()
 				Settings[s[1]] = math.clamp(Settings[s[1]] + (if k == 1 then -1 else 1), 0, 10)
 				show()
-				apply()
+				changed()
 			end)
 		end
 		show()
+		table.insert(shown, show)
 	end
 	local screams
 	local function label()
@@ -74,9 +93,10 @@ function Settings.init()
 	screams = Hud.button({ Name = "Screams", Size = UDim2.fromScale(1, 1) }, row(3), function()
 		Sfx.soft = not Sfx.soft
 		label()
-		apply()
+		changed()
 	end)
 	label()
+	table.insert(shown, label)
 	if Hud.phone then
 		for i, t in TOUCH do
 			local b
@@ -86,9 +106,10 @@ function Settings.init()
 			b = Hud.button({ Name = t[1], Size = UDim2.fromScale(0.53, 1), Position = UDim2.fromScale(0.47, 0) }, row(3 + i, t[2]), function()
 				Settings.right[t[1]] = not Settings.right[t[1]]
 				side()
-				apply()
+				changed()
 			end)
 			side()
+			table.insert(shown, side)
 		end
 	end
 	Hud.tool("Settings", "⚙", 1, false)
@@ -99,6 +120,20 @@ function Settings.init()
 	end)
 	player:GetAttributeChangedSignal("InMatch"):Connect(function()
 		Hud.openPanel(nil)
+	end)
+	-- збережене з минулих ігор
+	Net.onClient("Saved", function(saved)
+		if Settings.touched then
+			return
+		end
+		Settings.sound, Settings.music, Sfx.soft = saved.sound, saved.music, saved.soft
+		for name in Settings.right do
+			Settings.right[name] = saved.right[name]
+		end
+		for _, fn in shown do
+			fn()
+		end
+		apply()
 	end)
 	apply()
 end

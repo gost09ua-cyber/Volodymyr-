@@ -202,6 +202,15 @@ Gå tættere på og hold kameraet roligt
 Kælder
 LYSET ER GÅET! DØRENE ER LUKKET!
 Kælderen er åben...
+Nybegynder
+Praktikant
+Reporter
+Legenden fra afdeling 13
+BEDSTE SPILLERE
+Bliv den første på listen!
+Din status: {1}
+Dine point: {1}
+Ny status: {1}
 Skilte
 Gas
 ]==]

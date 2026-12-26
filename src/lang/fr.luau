@@ -202,6 +202,15 @@ Approche-toi et tiens la caméra bien droite
 Cave
 LA LUMIÈRE S'EST ÉTEINTE ! LES PORTES SONT FERMÉES !
 La cave est ouverte...
+Débutant
+Stagiaire
+Reporter
+Légende de la chambre 13
+MEILLEURS JOUEURS
+Sois le premier du tableau !
+Ton statut : {1}
+Tes points : {1}
+Nouveau statut : {1}
 Plaques
 Gaz
 PARTIE 1 : ÉMISSION DE NUIT

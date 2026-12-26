@@ -202,6 +202,15 @@ Avvicinati e tieni ferma la telecamera
 Cantina
 LA LUCE SI È SPENTA! LE PORTE SONO CHIUSE!
 La cantina è aperta...
+Novellino
+Tirocinante
+Reporter
+Leggenda del Reparto 13
+MIGLIORI GIOCATORI
+Sii il primo in classifica!
+Il tuo status: {1}
+I tuoi punti: {1}
+Nuovo status: {1}
 Targhette
 Gas
 PARTE 1: TRASMISSIONE NOTTURNA

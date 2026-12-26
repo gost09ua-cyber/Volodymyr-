@@ -380,6 +380,55 @@ rawset(service("MarketplaceService"), "UserOwnsGamePassAsync", function()
 	return false
 end)
 
+-- сховище: у пам'яті, спільне для всіх «серверів» тесту
+Mock.stores = {}
+Mock.closers = {}
+local function storage(name)
+	Mock.stores[name] = Mock.stores[name] or {}
+	local data = Mock.stores[name]
+	local s = {}
+	local function check()
+		if Mock.failStore then
+			error("тестова помилка сховища")
+		end
+	end
+	function s.GetAsync(_, k)
+		check()
+		return data[k]
+	end
+	function s.UpdateAsync(_, k, fn)
+		check()
+		local v = fn(data[k])
+		data[k] = v
+		return v
+	end
+	function s.GetSortedAsync(_, up, size)
+		check()
+		local list = {}
+		for k, v in data do
+			table.insert(list, { key = k, value = v })
+		end
+		table.sort(list, function(a, b)
+			return a.value > b.value
+		end)
+		return { GetCurrentPage = function()
+			return table.move(list, 1, math.min(size, #list), 1, {})
+		end }
+	end
+	return s
+end
+for _, method in { "GetDataStore", "GetOrderedDataStore" } do
+	rawset(service("DataStoreService"), method, function(_, name)
+		return storage(name)
+	end)
+end
+rawset(playersSvc, "GetPlayerByUserId", function()
+	return nil
+end)
+rawset(playersSvc, "GetNameFromUserIdAsync", function(_, id)
+	return "User" .. id
+end)
+
 local renderSteps = {}
 function Mock.spawnCharacter(player)
 	if player.Character then
@@ -468,6 +517,9 @@ function Mock.context(isServer)
 		PlaceId = 42,
 		IsLoaded = function()
 			return true
+		end,
+		BindToClose = function(_, fn)
+			table.insert(Mock.closers, fn)
 		end,
 		GetService = function(_, name)
 			return if name == "RunService" then run else service(name)

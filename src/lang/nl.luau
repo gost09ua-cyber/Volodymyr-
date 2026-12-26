@@ -202,6 +202,15 @@ Ga dichterbij en houd de camera stil
 Kelder
 HET LICHT IS UIT! DE DEUREN ZIJN DICHT!
 De kelder is open...
+Nieuwkomer
+Stagiair
+Reporter
+Legende van afdeling 13
+BESTE SPELERS
+Word de eerste op het bord!
+Jouw status: {1}
+Jouw punten: {1}
+Nieuwe status: {1}
 Labels
 Gas
 ]==]

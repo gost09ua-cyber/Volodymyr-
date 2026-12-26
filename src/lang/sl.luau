@@ -202,6 +202,15 @@ Pojdi bliže in drži kamero pri miru
 Klet
 LUČ JE UGASNILA! VRATA SO ZAPRTA!
 Klet je odprta...
+Novinec
+Pripravnik
+Reporter
+Legenda oddelka 13
+NAJBOLJŠI IGRALCI
+Bodi prvi na lestvici!
+Tvoj status: {1}
+Tvoje točke: {1}
+Nov status: {1}
 Ploščice
 Plin
 ]==]

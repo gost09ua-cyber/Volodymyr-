@@ -202,6 +202,15 @@ Gå nærmere og hold kameraet stødig
 Kjeller
 LYSET ER BORTE! DØRENE ER STENGT!
 Kjelleren er åpen...
+Nybegynner
+Praktikant
+Reporter
+Legenden fra avdeling 13
+BESTE SPILLERE
+Bli den første på listen!
+Din status: {1}
+Dine poeng: {1}
+Ny status: {1}
 Brikker
 Gass
 ]==]

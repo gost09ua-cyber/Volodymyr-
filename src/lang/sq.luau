@@ -202,6 +202,15 @@ Afrohu dhe mbaje kamerën drejt
 Bodrumi
 DRITA U FIK! DYERT U MBYLLËN!
 Bodrumi është hapur...
+Fillestar
+Praktikant
+Reporter
+Legjenda e Repartit 13
+LOJTARËT MË TË MIRË
+Bëhu i pari në tabelë!
+Statusi yt: {1}
+Pikët e tua: {1}
+Status i ri: {1}
 Etiketat
 Gazi
 ]==]
