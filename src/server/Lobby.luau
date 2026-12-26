@@ -66,8 +66,9 @@ local function gates(folder)
 		part(folder, "Pillar", Vector3.new(5, 19, 5), at(side * 13.5, 9.5, 78), BRICK, M.Brick)
 		part(folder, "PillarCap", Vector3.new(6.4, 1, 6.4), at(side * 13.5, 19.4, 78), STONE, M.Limestone)
 		local lamp = part(folder, "PillarLamp", Vector3.new(2, 2.6, 2), at(side * 13.5, 21.2, 78), C(255, 190, 110), M.Neon)
-		Props.light(lamp, C(255, 170, 90), 34, 1.6)
-		CollectionService:AddTag(lamp, "YardLamp")
+		Props.light(lamp, C(255, 170, 90), 30, 0.9)
+		lamp:SetAttribute("Reach", 84)
+		CollectionService:AddTag(lamp, "RoadLamp")
 		-- ворота розчинені, стулки ледь гойдаються на вітрі (клієнт)
 		local leaf = Instance.new("Model")
 		leaf.Name = if side < 0 then "GateL" else "GateR"
@@ -470,7 +471,7 @@ function Lobby.build(lite)
 	end
 	-- голі дерева вздовж алеї та огорожі
 	for i, p in { { -18, 62, 0.36 }, { -18, 33, 0.4 }, { 18, 40, 0.38 }, { 19, 6, 0.42 }, { 20, -36, 0.4 }, { -19, -38, 0.42 }, { -60, -46, 0.46 }, { 60, -46, 0.46 }, { -66, 64, 0.44 }, { 64, 70, 0.4 }, { -64, -30, 0.4 }, { -52, 66, 0.36 } } do
-		Forest.place(folder, "Bare", at(p[1], -0.1, p[2]) * CFrame.Angles(0, i * 2.4, 0), p[3], 1.8)
+		Forest.place(folder, "Bare", at(p[1], 0, p[2]) * CFrame.Angles(0, i * 2.4, 0), p[3], 1.8)
 	end
 	for _, p in { { -26, 60, 0.9 }, { 16, 22, 0.8 }, { -14, 24, 0.7 }, { 12, -34, 0.8 }, { -58, -20, 1 }, { 40, 60, 0.9 } } do
 		Forest.place(folder, "Leaves", at(p[1], 0, p[2]) * CFrame.Angles(0, p[1], 0), p[3])
@@ -484,7 +485,8 @@ function Lobby.build(lite)
 			local dead = x * z == 330 or x * z == -44 -- два давно перегоріли
 			local bulb = part(folder, "Bulb", Vector3.new(1.3, 1.6, 1.3), at(x, 14.5, z), if dead then C(50, 46, 40) else C(255, 190, 110), if dead then M.Glass else M.Neon)
 			if not dead then
-				Props.light(bulb, C(255, 170, 90), 32, 1.4)
+				Props.light(bulb, C(255, 170, 90), 32, 1)
+				bulb:SetAttribute("Base", 1)
 				CollectionService:AddTag(bulb, "YardLamp")
 			end
 		end

@@ -13,7 +13,7 @@ local Forest = require(script.Parent.Forest)
 local Front = {}
 local part, at = Props.part, Forest.at
 local M, C, V, A = Enum.Material, Color3.fromRGB, Vector3.new, CFrame.Angles
-local PLASTER, BRICK, STONE, IRON, WOOD = C(118, 112, 100), C(82, 62, 54), C(112, 109, 102), C(26, 26, 28), C(58, 42, 30)
+local PLASTER, BRICK, STONE, IRON, WOOD = C(98, 94, 85), C(78, 56, 48), C(98, 95, 89), C(26, 26, 28), C(58, 42, 30)
 local LAMP = C(255, 176, 96)
 local SOFT = { CanCollide = false, CastShadow = false }
 
@@ -73,11 +73,6 @@ local function window(folder, x, y, h, kind)
 	part(folder, "Sill", V(WIN + 2.8, 0.6, 1.7), at(x, y - h / 2 - 0.3, -63.4), STONE, M.Limestone)
 	part(folder, "WinBar", V(0.35, h, 0.3), at(x, y, -64.9), WOOD, M.Wood, SOFT)
 	part(folder, "WinBar", V(WIN, 0.35, 0.3), at(x, y + h * 0.18, -64.9), WOOD, M.Wood, SOFT)
-	-- патьоки під підвіконням
-	for _, s in { -2.6, 0.4, 2.9 } do
-		local long = 2 + (x * s * 13 % 7) * 0.45
-		part(folder, "Streak", V(0.7, long, 0.05), at(x + s, y - h / 2 - 0.6 - long / 2, -63.97), C(52, 48, 42), M.Concrete, { Transparency = 0.45, CanCollide = false, CastShadow = false })
-	end
 	if kind == "hall" then
 		return -- крізь нього видно залу
 	end
@@ -91,7 +86,7 @@ local function window(folder, x, y, h, kind)
 		pane:SetAttribute("Kind", kind)
 		tag(pane, "YardWindow", 1.1)
 	elseif kind == "torch" then
-		local spot = part(folder, "TorchSpot", V(0.1, 2.6, 2.6), at(x, y, -65.5) * A(0, math.pi / 2, 0), C(210, 206, 170), M.Neon, { CanCollide = false, CastShadow = false, Transparency = 0.4, Shape = Enum.PartType.Cylinder })
+		local spot = part(folder, "TorchSpot", V(0.1, 2.6, 2.6), at(x, y, -65.5) * A(0, math.pi / 2, 0), C(210, 206, 170), M.Neon, { CanCollide = false, CastShadow = false, Transparency = 0.75, Shape = Enum.PartType.Cylinder })
 		Props.light(spot, C(255, 240, 200), 12, 1)
 		spot:SetAttribute("Kind", kind)
 		tag(spot, "YardWindow", 1)
@@ -180,8 +175,8 @@ local function middle(folder)
 		part(folder, "CheekCap", V(2.6, 0.5, 15.6), at(s * 14, 4.6, -56.5), C(124, 120, 112), M.Limestone)
 		part(folder, "LampFoot", V(1, 3.4, 1), at(s * 14, 6.5, -50.6), IRON, M.Metal)
 		local bulb = part(folder, "Bulb", V(1.3, 1.7, 1.3), at(s * 14, 9, -50.6), LAMP, M.Neon)
-		Props.light(bulb, C(255, 170, 90), 26, 1.4)
-		tag(bulb, "YardLamp", 1.4)
+		Props.light(bulb, C(255, 170, 90), 22, 0.7)
+		tag(bulb, "YardLamp", 0.7)
 		for _, x in { 8.7, 12.2 } do
 			column(folder, "PorchColumn", 0.95, 16.5, at(s * x, 3, -56.6), C(126, 122, 112), M.Limestone)
 			part(folder, "ColumnFoot", V(2.6, 0.7, 2.6), at(s * x, 3.35, -56.6), STONE, M.Limestone)
@@ -201,9 +196,9 @@ local function middle(folder)
 	-- ризаліт із балконними дверима: там, у червоному світлі, хтось стоїть (тінь малює клієнт)
 	wall(folder, "Bay", -11, 11, 21.5, 50, -63.2, 1.6, { { -3.8, 3.8, 21.6, 34 } }, C(126, 120, 107), M.Plaster)
 	local red = part(folder, "RedWindow", V(7.6, 12.4, 0.2), at(0, 27.8, -63.9), C(120, 14, 10), M.Neon, SOFT)
-	Props.light(red, C(255, 34, 22), 34, 2)
+	Props.light(red, C(255, 14, 8), 26, 1.3)
 	red:SetAttribute("Kind", "red")
-	tag(red, "YardWindow", 2)
+	tag(red, "YardWindow", 1.3)
 	part(folder, "RedBar", V(0.35, 12.4, 0.2), at(0, 27.8, -63.65), IRON, M.Metal, SOFT)
 	for _, y in { 26, 30.4 } do
 		part(folder, "RedBar", V(7.6, 0.3, 0.2), at(0, y, -63.65), IRON, M.Metal, SOFT)
@@ -216,10 +211,11 @@ local function middle(folder)
 	end
 	part(folder, "BayCornice", V(26.4, 1, 4.4), at(0, 49.6, -62.6), STONE, M.Limestone)
 	-- вивіска: літери миготять, як стара неонова трубка
-	local sign = part(folder, "Sign", V(20, 5, 0.5), at(0, 39, -62.1), C(18, 15, 15), M.Metal)
-	Props.text(sign, Enum.NormalId.Back, Config.Title, C(228, 40, 30)).Parent.LightInfluence = 0
-	Props.light(sign, C(255, 40, 30), 30, 1.2)
-	tag(sign, "YardSign", 1.2)
+	local sign = part(folder, "Sign", V(23, 5.6, 0.5), at(0, 39.2, -62.1), C(18, 15, 15), M.Metal)
+	local _, glow = Props.text(sign, Enum.NormalId.Back, Config.Title, C(255, 44, 30))
+	glow.LightInfluence, glow.Brightness = 0, 2.4
+	Props.light(sign, C(255, 14, 8), 22, 0.7)
+	tag(sign, "YardSign", 0.7)
 	for _, x in { -9, 9 } do
 		part(folder, "SignArm", V(0.4, 1.8, 0.4), at(x, 42.2, -62.1), IRON, M.Metal, SOFT)
 	end
@@ -243,8 +239,8 @@ local function middle(folder)
 	part(lamp, "Chain", V(0.12, 3.4, 0.12), at(0, 17.7, -59), IRON, M.Metal, SOFT)
 	part(lamp, "Hood", V(2, 0.3, 2), at(0, 16, -59), IRON, M.Metal, SOFT)
 	local bulb = part(lamp, "Bulb", V(1.2, 1.4, 1.2), at(0, 15.2, -59), LAMP, M.Neon, SOFT)
-	Props.light(bulb, C(255, 170, 90), 30, 1.6, true)
-	tag(bulb, "YardLamp", 1.6)
+	Props.light(bulb, C(255, 170, 90), 26, 0.9, true)
+	tag(bulb, "YardLamp", 0.9)
 	tag(lamp, "YardSway")
 end
 
@@ -258,8 +254,8 @@ local function hallLamp(folder, x, z, dead)
 	part(folder, "LampBox", V(6.4, 0.5, 1.6), b, C(44, 44, 42), M.Metal, SOFT)
 	local tube = part(folder, "HallLamp", V(6, 0.25, 1.1), b * CFrame.new(0, -0.3, 0), if dead then C(40, 42, 40) else C(214, 226, 208), if dead then M.SmoothPlastic else M.Neon, SOFT)
 	if not dead then
-		Props.light(tube, C(206, 224, 200), 32, 1)
-		tag(tube, "YardLamp", 1)
+		Props.light(tube, C(206, 224, 200), 32, 0.75)
+		tag(tube, "YardLamp", 0.75)
 	end
 end
 
@@ -363,20 +359,17 @@ local function hall(folder)
 		part(folder, "HallWall", V(2, 18, 44), at(s * 47, 12, -90), INNER, M.Plaster)
 		part(folder, "HallBand", V(0.2, 4, 44), at(s * 45.9, 5, -90), TILE, M.CeramicTiles)
 		part(folder, "HallTrim", V(0.4, 0.25, 44), at(s * 45.9, 7.12, -90), TRIM, M.Wood)
-		for _, z in { -79, -103 } do
-			part(folder, "HallColumn", V(2.6, 18, 2.6), at(s * 9.5, 12, z), INNER, M.Plaster)
-			part(folder, "HallColumnFoot", V(3, 4, 3), at(s * 9.5, 5, z), TILE, M.CeramicTiles)
-			part(folder, "HallColumnHead", V(3.6, 1, 3.6), at(s * 9.5, 20.4, z), C(98, 100, 90), M.Plaster)
+		for _, c in { { 27, -77 }, { 9.5, -103 } } do -- не заступають ні вікон, ні ліфтів
+			part(folder, "HallColumn", V(2.6, 18, 2.6), at(s * c[1], 12, c[2]), INNER, M.Plaster)
+			part(folder, "HallColumnFoot", V(3, 4, 3), at(s * c[1], 5, c[2]), TILE, M.CeramicTiles)
+			part(folder, "HallColumnHead", V(3.6, 1, 3.6), at(s * c[1], 20.4, c[2]), C(98, 100, 90), M.Plaster)
 		end
-		hallLamp(folder, s * 27, -79, false)
+		hallLamp(folder, s * 20, -80, false)
 		hallLamp(folder, s * 27, -100, s == -1)
 	end
 	hallLamp(folder, 0, -90, false)
-	-- затоптана доріжка, листя, занесене вітром, і слід, що веде до скляних дверей
+	-- затоптана доріжка і слід, що веде до скляних дверей
 	part(folder, "Runner", V(7, 0.06, 43), at(0, 3.03, -89.5), C(66, 20, 18), M.Fabric, SOFT)
-	for _, p in { { 3, -70, 0.7 }, { -6, -74, 0.8 }, { 12, -72, 0.6 } } do
-		Forest.place(folder, "Leaves", at(p[1], 3, p[2]) * A(0, p[1], 0), p[3])
-	end
 	for _, x in { -0.8, 0.8 } do
 		part(folder, "Drag", V(0.5, 0.05, 26), at(6.4 + x, 3.05, -98) * A(0, 0.14, 0), C(58, 8, 6), M.SmoothPlastic, SOFT)
 	end

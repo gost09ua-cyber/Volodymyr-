@@ -121,8 +121,9 @@ local function weather(p, dt)
 	local hall = inHall(p)
 	local deep = math.clamp((p.Z - 84) / 60, 0, 1) -- 0 біля воріт, 1 у глибині лісу
 	local k = math.min(1, dt * 3)
-	mood.Density += ((if hall then 0.2 else 0.36 + deep * 0.34) - mood.Density) * k
+	mood.Density += ((if hall then 0.2 else 0.36 + deep * 0.3) - mood.Density) * k
 	mood.Haze += ((if hall then 0 else 1.6 + deep * 1.2) - mood.Haze) * k
+	mood.Color = C(92, 104, 132):Lerp(C(46, 54, 74), deep)
 	local want = if hall then C(58, 64, 70) else C(120, 128, 156):Lerp(C(84, 92, 116), deep)
 	Lighting.Ambient = Lighting.Ambient:Lerp(want, k)
 	Lighting.OutdoorAmbient = Lighting.Ambient
@@ -340,6 +341,31 @@ local function ride(folder)
 	Fx.fade(1, 0.8)
 end
 
+-- «сніг» на екрані телевізора в залі
+local function static(folder)
+	local screen = folder:FindFirstChild("TvScreen")
+	if not screen then
+		return
+	end
+	local gui = Fx.make("SurfaceGui", { Name = "Snow", Face = Enum.NormalId.Front, CanvasSize = Vector2.new(200, 160), LightInfluence = 0, ClipsDescendants = true }, screen)
+	local bars = {}
+	for i = 1, 26 do
+		bars[i] = Fx.make("Frame", { BorderSizePixel = 0, BackgroundColor3 = if i % 2 == 0 then C(230, 236, 240) else C(12, 14, 16) }, gui)
+	end
+	task.spawn(function()
+		while screen.Parent do
+			if inYard() and inHall(here()) then
+				for _, b in bars do
+					b.Position = UDim2.fromScale(math.random() * 1.1 - 0.2, math.random())
+					b.Size = UDim2.fromScale(0.1 + math.random() * 0.6, 0.01 + math.random() * 0.05)
+					b.BackgroundTransparency = 0.2 + math.random() * 0.6
+				end
+			end
+			task.wait(0.07)
+		end
+	end)
+end
+
 -- тринадцяте фото: на ньому сам гравець. Підійдеш — обличчя перекреслене
 local function portrait(folder)
 	local frame = folder:FindFirstChild("Frame13")
@@ -370,6 +396,7 @@ function Yard.init()
 		end
 		folder = lobby
 		cross = portrait(folder)
+		static(folder)
 		player:GetAttributeChangedSignal("Ride"):Connect(function()
 			ride(folder)
 		end)
@@ -445,10 +472,21 @@ function Yard.init()
 				l.Brightness = (if n > 0.42 then 0.15 else 1 + n * 0.3) * (lamp:GetAttribute("Base") or 1.5)
 			end
 		end
+		-- ліхтарі дороги світять лише поруч із гравцем: спалахують попереду, гаснуть за спиною
+		for _, lamp in CollectionService:GetTagged("RoadLamp") do
+			local away = math.abs(lamp.Position.Z - O.Z - p.Z)
+			local reach = lamp:GetAttribute("Reach")
+			local on = away < reach - 4 or (away < reach and math.noise(now * 9, 3) > 0)
+			local l = lamp:FindFirstChildOfClass("PointLight")
+			if l and l.Enabled ~= on then
+				l.Enabled = on
+				lamp.Material, lamp.Color = if on then Enum.Material.Neon else Enum.Material.Glass, if on then C(255, 196, 120) else C(24, 24, 26)
+			end
+		end
 		-- вивіска: стара трубка тріщить і гасне
 		for _, s in CollectionService:GetTagged("YardSign") do
 			local on = math.noise(now * 3.1, 4.4) < 0.3 or math.noise(now * 30, 1.7) > 0
-			s:FindFirstChildOfClass("PointLight").Brightness = if on then 1.2 else 0.1
+			s:FindFirstChildOfClass("PointLight").Brightness = if on then s:GetAttribute("Base") else 0.05
 			s:FindFirstChildOfClass("SurfaceGui"):FindFirstChildOfClass("TextLabel").TextTransparency = if on then 0 else 0.75
 		end
 		-- хитається на вітрі: ліхтар на ґанку, вивіска в залі, стулки воріт

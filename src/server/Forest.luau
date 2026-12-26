@@ -26,6 +26,9 @@ local function rnd(a, b)
 	return a + (b - a) * seed / 2147483647
 end
 
+-- наскільки рослина вросла в землю (у розмірах набору): інакше дерево стоїть на коренях, як павук
+local SINK = { Bare = 5, Pine = 2.4, BareThin = 0.55, Log = 2.2, Rock = 2, Fern = 0.15 }
+local TINT = C(150, 156, 146) -- набір зроблено для сонячного лісу, а в нас ніч
 -- рослина чи камінь із набору: cf — точка на землі, scale — від розміру в наборі. solid — у стовбур можна впертися
 function Forest.place(folder, name, cf, scale, solid)
 	local store = ServerStorage:FindFirstChild("Nature")
@@ -34,9 +37,13 @@ function Forest.place(folder, name, cf, scale, solid)
 		local m = source:Clone()
 		m:ScaleTo(scale)
 		local box, size = m:GetBoundingBox()
-		m:PivotTo(cf * CFrame.new(0, size.Y / 2, 0) * box.Rotation:Inverse() * box:ToObjectSpace(m:GetPivot()))
+		m:PivotTo(cf * CFrame.new(0, size.Y / 2 - (SINK[name] or 0) * scale, 0) * box.Rotation:Inverse() * box:ToObjectSpace(m:GetPivot()))
 		for _, p in m:GetChildren() do
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+			local look = p:FindFirstChildOfClass("SurfaceAppearance")
+			if look then
+				look.Color = TINT
+			end
 			p.Parent = folder
 		end
 		m:Destroy()
@@ -49,7 +56,7 @@ end
 -- ===== земля =====
 local function ground(folder)
 	-- запасна плита під рельєфом: ніхто не провалиться, навіть якщо рельєф ще вантажиться
-	part(folder, "Ground", Vector3.new(420, 2, 560), at(0, -1.25, 84), C(38, 36, 30), M.Ground)
+	part(folder, "Ground", Vector3.new(420, 2, 560), at(0, -1.4, 84), C(38, 36, 30), M.Ground)
 	local terrain = workspace:FindFirstChildOfClass("Terrain")
 	if not terrain then
 		return
@@ -61,28 +68,28 @@ local function ground(folder)
 	local nx, nz = 88, 104
 	local materials, solid = {}, {}
 	for i = 1, nx do
-		materials[i], solid[i] = { {}, {}, {} }, { {}, {}, {} }
+		materials[i], solid[i] = { {}, {} }, { {}, {} }
 		for k = 1, nz do
 			local wx, wz = x0 + i * 4 - 2, z0 + k * 4 - 2
 			local x, z = wx - O.X, wz - O.Z
-			local kind, bump
+			local kind, bump -- bump: горбок у стадах
 			if z > 78 then
 				-- у лісі рельєф повторюється з плиткою, інакше стрибок на плитку назад було б видно
 				local a = (wz % TILE) / TILE * math.pi * 2
 				local u, v = math.cos(a) * 1.1, math.sin(a) * 1.1
 				kind, bump = math.noise(wx * 0.07, u, v), math.noise(wx * 0.05 + 40, u * 1.4, v * 1.4)
-				bump = math.clamp((math.abs(x) - 12) / 24, 0, 1) * math.clamp(bump * 0.8 + 0.25, 0, 0.6)
+				bump = math.clamp((math.abs(x) - 12) / 24, 0, 1) * math.clamp(bump * 3 + 0.8, 0, 1.8)
 			else
 				kind, bump = math.noise(wx * 0.06, wz * 0.06, 7), math.noise(wx * 0.05, wz * 0.05, 3)
-				bump = if math.abs(x) > 80 then math.clamp(bump * 0.8 + 0.2, 0, 0.5) else 0
+				bump = if math.abs(x) > 80 then math.clamp(bump * 3 + 0.8, 0, 1.8) else 0
 			end
 			local top = if kind > 0.24 then M.Ground elseif kind < -0.3 then M.Mud elseif kind < 0 then M.LeafyGrass else M.Grass
+			-- верхній шар заповнений наполовину: тоді поверхня рівно на нулі (виміряно в Studio)
 			materials[i][1][k], solid[i][1][k] = M.Ground, 1
-			materials[i][2][k], solid[i][2][k] = top, 1
-			materials[i][3][k], solid[i][3][k] = if bump > 0 then top else M.Air, bump
+			materials[i][2][k], solid[i][2][k] = top, 0.49 + bump / 4
 		end
 	end
-	terrain:WriteVoxels(Region3.new(Vector3.new(x0, -8, z0), Vector3.new(x0 + nx * 4, 4, z0 + nz * 4)), 4, materials, solid)
+	terrain:WriteVoxels(Region3.new(Vector3.new(x0, -8, z0), Vector3.new(x0 + nx * 4, 0, z0 + nz * 4)), 4, materials, solid)
 	local clouds = Instance.new("Clouds")
 	clouds.Cover, clouds.Density, clouds.Color = 0.86, 0.75, C(52, 58, 74)
 	clouds.Parent = terrain
@@ -106,8 +113,9 @@ local function pole(tile, z)
 	local bulb = part(tile, "RoadLamp", Vector3.new(1.3, 0.5, 1), at(x + 4.4, 18.8, z), C(255, 196, 120), M.Neon, { CanCollide = false })
 	local l = Props.light(bulb, C(255, 170, 90), 32, 1.5)
 	l.Parent = bulb
-	bulb:SetAttribute("Base", 1.3)
-	CollectionService:AddTag(bulb, "YardLamp")
+	-- клієнт світить лише ті ліхтарі, що поруч: вони спалахують попереду й гаснуть за спиною
+	bulb:SetAttribute("Reach", 62)
+	CollectionService:AddTag(bulb, "RoadLamp")
 end
 
 -- дитячий візочок на узбіччі: стоїть на кожній плитці. Хто йде довго, той зрозуміє, що ходить колом
@@ -163,7 +171,7 @@ local function tiles(folder)
 		tile.Name = "Tile" .. k
 		local z = MapData.ROAD + k * TILE
 		for _, p in plan do
-			Forest.place(tile, p[1], at(p[2], -0.15, z + p[3]) * CFrame.Angles(p[7], p[6], p[7]), p[4], p[5])
+			Forest.place(tile, p[1], at(p[2], 0, z + p[3]) * CFrame.Angles(p[7], p[6], p[7]), p[4], p[5])
 		end
 		pole(tile, z + 14)
 		pram(tile, at(9.6, 0, z + 31) * CFrame.Angles(0, 2.5, 0))
@@ -192,6 +200,12 @@ local function edges(folder)
 	for _, side in { -1, 1 } do
 		part(folder, "Border", Vector3.new(1, 60, length), at(side * (Forest.HALF + 1.5), 30, mid), C(0, 0, 0), M.SmoothPlastic, { Transparency = 1 })
 	end
+	-- кінець останньої плитки: пагорб і стіна сосен у тумані, щоб дорога не впиралась у порожнє небо
+	local last = MapData.ROAD + MapData.TILES * TILE
+	part(folder, "EndHill", Vector3.new(240, 30, 6), at(0, 6, last + 14), C(20, 22, 20), M.Ground)
+	for i = -6, 6 do
+		Forest.place(folder, "Pine", at(i * 11 + rnd(-2, 2), 0, last + 6 + i % 2 * 4) * CFrame.Angles(0, i, 0), rnd(0.42, 0.56))
+	end
 	part(folder, "Border", Vector3.new(80, 60, 1), at(0, 30, MapData.ROAD + MapData.TILES * TILE - 6), C(0, 0, 0), M.SmoothPlastic, { Transparency = 1 })
 end
 
@@ -204,7 +218,7 @@ local function around(folder)
 			for _, side in { -1, 1 } do
 				local x = side * (87 + row * 14 + rnd(-4, 4))
 				local z = -62 + i * 12.6 + rnd(-4, 4)
-				Forest.place(ring, if rnd(0, 1) < 0.82 then "Pine" else "Bare", at(x, -0.2, z) * CFrame.Angles(0, rnd(0, 6.28), 0), rnd(0.4, 0.62))
+				Forest.place(ring, if rnd(0, 1) < 0.82 then "Pine" else "Bare", at(x, 0, z) * CFrame.Angles(0, rnd(0, 6.28), 0), rnd(0.4, 0.62))
 			end
 		end
 	end
