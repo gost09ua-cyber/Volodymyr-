@@ -86,7 +86,7 @@ function Yard.intro()
 			creak = true
 			Sfx.at("Gate", O + V(0, 8, 78), 1.2, 0.8, 200, 6)
 		end
-		if t > 11.6 and not seen then
+		if t > 9.6 and not seen then -- удар у скло припаде якраз на кінець прольоту
 			seen = true
 			task.spawn(Yard.tease)
 		end

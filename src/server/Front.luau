@@ -443,7 +443,13 @@ local function lift(folder, i, p)
 	for _, s in { -1, 1 } do
 		part(m, "Side", V(0.5, 11.5, 13.4), b * CFrame.new(s * 6.5, 5.75, 0), STEEL, M.Metal)
 		part(m, "HandRail", V(0.3, 0.3, 11), b * CFrame.new(s * 6, 3.6, 0), C(120, 120, 114), M.Metal, SOFT)
+		-- низ оббитий деревом, угорі шви між листами сталі
+		part(m, "Panel", V(0.12, 3.2, 13), b * CFrame.new(s * 6.2, 1.6, 0), C(58, 40, 28), M.WoodPlanks, SOFT)
+		for k = -1, 1 do
+			part(m, "Seam", V(0.1, 8, 0.12), b * CFrame.new(s * 6.24, 7.4, k * 3.3), C(34, 34, 32), M.Metal, SOFT)
+		end
 	end
+	part(m, "Panel", V(12.4, 3.2, 0.12), b * CFrame.new(0, 1.6, -6.4), C(58, 40, 28), M.WoodPlanks, SOFT)
 	local back = part(m, "Back", V(12.8, 11.5, 0.5), b * CFrame.new(0, 5.75, -6.7), STEEL, M.Metal)
 	Props.text(back, Enum.NormalId.Back, tostring(i), C(150, 30, 22), nil, 0.25)
 	for k = 0, 4 do -- подряпини зсередини
