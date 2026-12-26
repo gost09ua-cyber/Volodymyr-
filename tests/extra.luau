@@ -729,7 +729,21 @@ elseif what == "arrive" then
 	run(1)
 	assert(not m.arriving and m.calm and ws:GetAttribute("Arrive"), "світло ввімкнулось раніше за двері")
 	free(m, "вхід", porch, hall)
+	-- поки темно, у кінці коридору хтось стоїть; ввімкнулось світло — нікого
+	local FAR = client.require(Mock.clientTree:FindFirstChild("Arrive")).FAR
+	local function figure()
+		for _, c in ws:GetChildren() do
+			local p = c.Name == "Creature" and c:FindFirstChildOfClass("Part")
+			if p and (p.Position - FAR).Magnitude < 9 then
+				return true
+			end
+		end
+		return false
+	end
+	assert(figure(), "у темряві нікого")
+	free(m, "до постаті", V3.new(FAR.X, 5, 203), FAR + V3.new(0, 5, 0))
 	run(9)
+	assert(not figure(), "постать лишилась при світлі")
 	assert(not ws:GetAttribute("Arrive"), "режисер не подав струм")
 	for _, l in m.map.lamps do
 		assert(l:GetAttribute("On"), "лампа не горить")

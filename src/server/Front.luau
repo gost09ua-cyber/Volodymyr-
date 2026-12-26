@@ -242,6 +242,9 @@ local function middle(folder, old)
 		part(m, "MainDoor", V(6.9, 14, 0.5), leaf, C(62, 40, 28), M.WoodPlanks)
 		part(m, "DoorGlass", V(4, 5, 0.6), leaf * CFrame.new(0, 2.6, 0), C(14, 18, 18), M.Glass, SOFT)
 		part(m, "DoorHandle", V(0.3, 2, 1), leaf * CFrame.new(s * -2.8, -0.6, 0), C(140, 116, 60), M.Metal, SOFT)
+		if s == 1 then -- планка закриває щілину між стулками
+			part(m, "DoorStrip", V(0.6, 14, 0.2), leaf * CFrame.new(-3.46, 0, 0.3), C(48, 32, 24), M.Wood, SOFT)
+		end
 		table.insert(out.doors, { model = m, side = s, hinge = hinge })
 		part(folder, "WinFrame", V(1, 14.4, 0.8), at(s * 7.5, 10.2, -63.8), STONE, M.Limestone)
 	end

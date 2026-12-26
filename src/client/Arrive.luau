@@ -8,12 +8,14 @@ local MapData = require(game:GetService("ReplicatedStorage").Shared.MapData)
 local Sfx = require(script.Parent.Sfx)
 local Fx = require(script.Parent.CameraFx)
 local World = require(script.Parent.World)
+local Creature = require(script.Parent.Creature)
 local Yard = require(script.Parent.Yard)
 
 local Arrive = {}
 local player = Players.LocalPlayer
 local C, V = Color3.fromRGB, Vector3.new
 local DOOR = V(72, 7, 206.8) -- вхід до лікарні
+Arrive.FAR = V(72, 0, 128) -- там у темному коридорі хтось стоїть, доки не ввімкнеться світло
 
 local function outside()
 	local match = workspace:FindFirstChild("Match")
@@ -96,6 +98,29 @@ local function living(now)
 	end)
 end
 
+-- двері відчинились, а струму ще немає: у кінці коридору видно постать. Світло доходить до неї, а там нікого.
+-- Ні крику, ні удару: це ще спокійна частина гри
+local ghost: any, seen, fade = nil, false, 0
+local function figure(cam, now, dt)
+	if workspace:GetAttribute("Arrive") == "open" then
+		fade = now + 1.3 -- стільки світло йде від дверей до неї
+		if not seen and not Sfx.soft then
+			seen, ghost = true, Creature.new("shadow", workspace)
+		end
+	elseif not ghost then
+		seen = false
+	end
+	if not ghost then
+		return
+	end
+	if now > fade or (cam - Arrive.FAR).Magnitude < 44 then
+		ghost:destroy()
+		ghost = nil
+	else
+		ghost:pose(CFrame.lookAt(Arrive.FAR, V(cam.X, 0, cam.Z)), dt, 0, "idle")
+	end
+end
+
 function Arrive.init()
 	local loops: any, night: any
 	local screens = {}
@@ -134,6 +159,10 @@ function Arrive.init()
 		for _, s in loops do
 			s:Destroy()
 		end
+		if ghost then
+			ghost:destroy()
+			ghost = nil
+		end
 		loops, live = nil, nil
 		table.clear(screens)
 		table.clear(homes)
@@ -159,6 +188,7 @@ function Arrive.init()
 		loops.wind.Volume = if van then 0.07 elseif out then 0.26 else 0.05
 		night.Transparency = if out or workspace:GetAttribute("Arrive") then 1 else 0.18
 
+		figure(cam, now, dt)
 		if out then
 			local p = cam - MapData.FRONT
 			local x = cam.X - MapData.GATE_X

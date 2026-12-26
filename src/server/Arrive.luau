@@ -77,16 +77,23 @@ local function yard(folder)
 	Props.Furniture.wheelchair(folder, CFrame.new(44, 0.2, 247) * A(0, 0.9, 0))
 end
 
--- свічка на воротах: двадцять років тут нікого немає, а вона горить
-local function candle(folder)
-	local cf = at(11.6, 0, 82.4)
-	part(folder, "Ledge", V(1.4, 0.3, 1.4), cf * CFrame.new(0, 4, 0), C(104, 102, 96), M.Limestone, SOFT)
-	part(folder, "Candle", V(0.45, 1.1, 0.45), cf * CFrame.new(0, 4.7, 0), C(212, 200, 170), M.SmoothPlastic, SOFT)
-	local flame = part(folder, "Flame", V(0.22, 0.5, 0.22), cf * CFrame.new(0, 5.5, 0), C(255, 176, 80), M.Neon, SOFT)
-	Props.light(flame, C(255, 150, 70), 20, 1.4)
-	flame:SetAttribute("Base", 1.4)
-	CollectionService:AddTag(flame, "YardLamp")
-	return flame
+-- двадцять років тут нікого немає, а свічки горять: одна на воротах, три біля дверей
+local function candle(folder, cf, height, range)
+	part(folder, "Candle", V(0.45, height, 0.45), cf * CFrame.new(0, height / 2, 0), C(212, 200, 170), M.SmoothPlastic, SOFT)
+	local flame = part(folder, "Flame", V(0.22, 0.5, 0.22), cf * CFrame.new(0, height + 0.25, 0), C(255, 176, 80), M.Neon, SOFT)
+	if range then
+		Props.light(flame, C(255, 150, 70), range, 1.4)
+		flame:SetAttribute("Base", 1.4)
+		CollectionService:AddTag(flame, "YardLamp")
+	end
+end
+local function candles(folder)
+	local gate = at(11.6, 4.15, 82.4)
+	part(folder, "Ledge", V(1.4, 0.3, 1.4), gate * CFrame.new(0, -0.15, 0), C(104, 102, 96), M.Limestone, SOFT)
+	candle(folder, gate, 1.1, 20)
+	for _, c in { { 61.4, 209.2, 1.3, 17 }, { 62.4, 208.3, 0.8 }, { 62, 210.2, 0.5 } } do
+		candle(folder, CFrame.new(c[1], 0.3, c[2]), c[3], c[4])
+	end
 end
 
 local function ground(folder)
@@ -121,7 +128,7 @@ function Arrive.build(match)
 		for _, x in { -25, 25 } do
 			Forest.fence(folder, at(x, 0, 78), 24)
 		end
-		trip.candle = candle(folder)
+		candles(folder)
 		trip.van = Van.build(folder, at(-2.6, 0, VAN_Z))
 		-- дерево впало одразу за фургоном: назад не поїдеш
 		Forest.place(folder, "Pine", at(15, 2.2, VAN_Z + 21) * A(0, 0.16, math.pi / 2 - 0.05), 0.4)
@@ -190,6 +197,7 @@ function Arrive.open(match)
 	end
 	match.arriving = false
 	match.steps += 1
+	workspace:SetAttribute("Arrive", "open") -- двері відчинені, а струму ще немає
 	local trip = match.trip
 	Arrive.getOut(match)
 	trip.enter:Destroy()
