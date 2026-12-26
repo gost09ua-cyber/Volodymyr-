@@ -336,10 +336,27 @@ end
 function F.wheelchair(parent, b)
 	local m = model(parent, "Wheelchair")
 	local w = at(b, 0, 0, 2) * CFrame.Angles(0, 0.5, 0)
-	part(m, "Seat", Vector3.new(1.8, 0.2, 1.8), w * CFrame.new(0, 2, 0), DARK, M.Fabric)
-	part(m, "Back", Vector3.new(1.8, 2.2, 0.2), w * CFrame.new(0, 3.1, 0.9), DARK, M.Fabric)
-	for _, x in { -1.1, 1.1 } do
-		part(m, "Wheel", Vector3.new(0.2, 2.6, 2.6), w * CFrame.new(x, 1.3, 0.4), METAL, M.CorrodedMetal, { Shape = Enum.PartType.Cylinder })
+	local soft = { CanCollide = false }
+	local function p(name, x, y, z, sx, sy, sz, color, material, extra)
+		return part(m, name, Vector3.new(sx, sy, sz), w * CFrame.new(x, y, z), color, material, extra)
+	end
+	p("Seat", 0, 2, 0, 1.9, 0.2, 1.8, DARK, M.Leather)
+	p("Back", 0, 3.2, 0.95, 1.9, 2.2, 0.16, DARK, M.Leather)
+	for _, s in { -1, 1 } do
+		p("Post", s, 3.1, 1.05, 0.14, 3, 0.14, STEEL, M.Metal, soft)
+		p("Handle", s, 4.6, 1.4, 0.18, 0.18, 0.8, DARK, M.SmoothPlastic, soft)
+		p("Arm", s, 3, 0, 0.26, 0.16, 1.7, DARK, M.Leather, soft)
+		p("Frame", s, 1.5, -0.75, 0.14, 1.9, 0.14, STEEL, M.Metal, soft)
+		p("Foot", s * 0.5, 0.5, -1.5, 0.8, 0.1, 0.7, STEEL, M.DiamondPlate, soft)
+		p("Caster", s * 0.85, 0.35, -1, 0.16, 0.7, 0.7, DARK, M.SmoothPlastic, { CanCollide = false, Shape = Enum.PartType.Cylinder })
+		-- велике колесо: обід із відрізків і спиці
+		for k = 0, 9 do
+			local a = CFrame.new(s * 1.15, 1.3, 0.4) * CFrame.Angles(k * math.pi / 5, 0, 0)
+			part(m, "Tyre", Vector3.new(0.18, 0.16, 0.86), w * a * CFrame.new(0, 1.22, 0), C(22, 22, 22), M.SmoothPlastic, soft)
+			if k < 5 then
+				part(m, "Spoke", Vector3.new(0.05, 2.4, 0.05), w * a, STEEL, M.Metal, soft)
+			end
+		end
 	end
 	return {}
 end

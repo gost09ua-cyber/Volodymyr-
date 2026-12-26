@@ -57,8 +57,8 @@ local COLS = { -62, -48, -34, -20, 20, 34, 48, 62 }
 -- що видно у вікні: hall — справжній отвір у залу, решта живе своїм життям
 local ROWS = {
 	{ y = 11.6, h = 9, "boards", "boards", "hall", "hall", "hall", "hall", "boards", "boards" },
-	{ y = 29, h = 8, "dark", "boards", "warm", "dark", "tv", "shutter", "warm", "dark" },
-	{ y = 41.4, h = 7.4, "shutter", "torch", "dark", "boards", "dark", "warm", "dark", "boards" },
+	{ y = 29, h = 8, "dark", "boards", "dark", "shutter", "dark", "boards", "warm", "dark" },
+	{ y = 41.4, h = 7.4, "shutter", "dark", "warm", "boards", "dark", "tv", "dark", "boards" },
 }
 local PANE = {
 	warm = { C(134, 86, 38), M.Neon, C(255, 170, 80) },
@@ -85,11 +85,6 @@ local function window(folder, x, y, h, kind)
 		end
 		pane:SetAttribute("Kind", kind)
 		tag(pane, "YardWindow", 1.1)
-	elseif kind == "torch" then
-		local spot = part(folder, "TorchSpot", V(0.1, 2.6, 2.6), at(x, y, -65.5) * A(0, math.pi / 2, 0), C(210, 206, 170), M.Neon, { CanCollide = false, CastShadow = false, Transparency = 0.75, Shape = Enum.PartType.Cylinder })
-		Props.light(spot, C(255, 240, 200), 12, 1)
-		spot:SetAttribute("Kind", kind)
-		tag(spot, "YardWindow", 1)
 	elseif kind == "boards" then
 		for k, tilt in { 0.09, -0.14, 0.05 } do
 			part(folder, "Plank", V(WIN + 1.6, 1.3, 0.3), at(x, y - h / 2 + k * h / 4, -63.75) * A(0, 0, tilt), C(74, 58, 44), M.WoodPlanks, { CastShadow = false })
@@ -196,9 +191,9 @@ local function middle(folder)
 	-- ризаліт із балконними дверима: там, у червоному світлі, хтось стоїть (тінь малює клієнт)
 	wall(folder, "Bay", -11, 11, 21.5, 50, -63.2, 1.6, { { -3.8, 3.8, 21.6, 34 } }, C(126, 120, 107), M.Plaster)
 	local red = part(folder, "RedWindow", V(7.6, 12.4, 0.2), at(0, 27.8, -63.9), C(120, 14, 10), M.Neon, SOFT)
-	Props.light(red, C(255, 14, 8), 26, 1.3)
+	Props.light(red, C(255, 14, 8), 24, 1)
 	red:SetAttribute("Kind", "red")
-	tag(red, "YardWindow", 1.3)
+	tag(red, "YardWindow", 1)
 	part(folder, "RedBar", V(0.35, 12.4, 0.2), at(0, 27.8, -63.65), IRON, M.Metal, SOFT)
 	for _, y in { 26, 30.4 } do
 		part(folder, "RedBar", V(7.6, 0.3, 0.2), at(0, y, -63.65), IRON, M.Metal, SOFT)
@@ -214,8 +209,8 @@ local function middle(folder)
 	local sign = part(folder, "Sign", V(23, 5.6, 0.5), at(0, 39.2, -62.1), C(18, 15, 15), M.Metal)
 	local _, glow = Props.text(sign, Enum.NormalId.Back, Config.Title, C(255, 44, 30))
 	glow.LightInfluence, glow.Brightness = 0, 2.4
-	Props.light(sign, C(255, 14, 8), 22, 0.7)
-	tag(sign, "YardSign", 0.7)
+	Props.light(sign, C(255, 14, 8), 20, 0.4)
+	tag(sign, "YardSign", 0.4)
 	for _, x in { -9, 9 } do
 		part(folder, "SignArm", V(0.4, 1.8, 0.4), at(x, 42.2, -62.1), IRON, M.Metal, SOFT)
 	end
@@ -442,14 +437,14 @@ local function lift(folder, i, p)
 	local m = group(folder, "Lift" .. i)
 	local b = at(p.X, p.Y, p.Z)
 	local face = BACK - p.Z -- від центра кабіни до задньої стіни зали
-	local RUST = C(86, 74, 62)
+	local STEEL = C(78, 78, 74)
 	part(m, "Floor", V(12.8, 1, 13.4), b * CFrame.new(0, -0.5, 0), C(70, 70, 66), M.DiamondPlate)
-	part(m, "Ceiling", V(12.8, 0.6, 13.4), b * CFrame.new(0, 11.8, 0), C(50, 48, 46), M.CorrodedMetal)
+	part(m, "Ceiling", V(12.8, 0.6, 13.4), b * CFrame.new(0, 11.8, 0), C(50, 48, 46), M.Metal)
 	for _, s in { -1, 1 } do
-		part(m, "Side", V(0.5, 11.5, 13.4), b * CFrame.new(s * 6.5, 5.75, 0), RUST, M.CorrodedMetal)
+		part(m, "Side", V(0.5, 11.5, 13.4), b * CFrame.new(s * 6.5, 5.75, 0), STEEL, M.Metal)
 		part(m, "HandRail", V(0.3, 0.3, 11), b * CFrame.new(s * 6, 3.6, 0), C(120, 120, 114), M.Metal, SOFT)
 	end
-	local back = part(m, "Back", V(12.8, 11.5, 0.5), b * CFrame.new(0, 5.75, -6.7), RUST, M.CorrodedMetal)
+	local back = part(m, "Back", V(12.8, 11.5, 0.5), b * CFrame.new(0, 5.75, -6.7), STEEL, M.Metal)
 	Props.text(back, Enum.NormalId.Back, tostring(i), C(150, 30, 22), nil, 0.25)
 	for k = 0, 4 do -- подряпини зсередини
 		part(m, "Scratch", V(0.08, 2.4, 0.05), b * CFrame.new(3.4 + k * 0.3, 5.4, -6.42) * A(0, 0, 0.14), C(88, 12, 9), M.SmoothPlastic, SOFT)

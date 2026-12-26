@@ -154,28 +154,17 @@ local function windows(now)
 			k = if math.noise(now * 0.21, i * 5.1) > 0.33 then 0.05 else 0.85 + math.noise(now * 6, i) * 0.4
 		elseif kind == "red" then
 			k = redLight
-		elseif kind == "torch" then
-			local home = w:GetAttribute("Home")
-			if not home then
-				home = w.CFrame
-				w:SetAttribute("Home", home)
-			end
-			w.CFrame = home + V(math.sin(now * 0.7) * 2, math.sin(now * 1.13) * 2, 0)
-			k = if math.noise(now * 0.16, 9.7) > 0.2 then 0 else 1
-			w.Transparency = if k > 0 then 0.4 else 1
 		end
 		local l = w:FindFirstChildOfClass("PointLight")
 		if l then
 			l.Brightness = base * math.max(0, k)
 		end
-		if kind ~= "torch" then
-			local full = w:GetAttribute("Full")
-			if not full then
-				full = w.Color
-				w:SetAttribute("Full", full)
-			end
-			w.Color = Color3.new(0.02, 0.02, 0.03):Lerp(full, math.clamp(k, 0, 1))
+		local full = w:GetAttribute("Full")
+		if not full then
+			full = w.Color
+			w:SetAttribute("Full", full)
 		end
+		w.Color = Color3.new(0.02, 0.02, 0.03):Lerp(full, math.clamp(k, 0, 1))
 	end
 end
 

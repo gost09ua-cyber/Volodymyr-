@@ -183,7 +183,7 @@ local function tiles(folder)
 	local mid = MapData.ROAD - 6 + length / 2
 	part(folder, "Road", Vector3.new(15, 0.3, length), at(0, -0.02, mid), C(78, 66, 56), M.Mud, { MaterialVariant = "Mud MV", CastShadow = false })
 	for _, x in { -3.4, 3.4 } do
-		part(folder, "RoadTrack", Vector3.new(1.9, 0.3, length), at(x, 0.01, mid), C(46, 39, 34), M.Mud, { MaterialVariant = "Mud MV", CastShadow = false })
+		part(folder, "RoadTrack", Vector3.new(1.9, 0.3, length), at(x, 0.01, mid), C(60, 51, 44), M.Mud, { MaterialVariant = "Mud MV", CastShadow = false })
 	end
 end
 
