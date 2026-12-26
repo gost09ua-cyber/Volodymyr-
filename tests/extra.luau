@@ -1208,7 +1208,7 @@ elseif what == "film" then
 		end
 	end
 	assert(wet > 0 and #floors > 10, "немає мокрих слідів")
-	-- на телефоні кнопка світла стає камерою й блимає, а підказка в два рядки
+	-- на телефоні кнопка світла стає камерою й блимає
 	local lamp = screen.Hud.Match.Touch.Light
 	local ink = lamp.BackgroundColor3
 	assert(says(lamp, "КАМЕРА"), "кнопка не кличе взяти камеру")

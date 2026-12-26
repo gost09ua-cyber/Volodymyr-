@@ -142,9 +142,9 @@ function Story.hint(str, once, about)
 	hintToken += 1
 	local mine = hintToken
 	hint.Text = "ПІДКАЗКА: " .. str
-	if Hud.phone then -- довгу підказку на телефоні пишемо у два рядки, інакше літери задрібні
-		local tall = utf8.len(str) > 34
-		hint.Size, hint.Position = UDim2.fromScale(0.38, if tall then 0.095 else 0.05), UDim2.fromScale(0.325, if tall then 0.75 else 0.77)
+	if Hud.phone then -- довга підказка на телефоні займає ширшу смугу, інакше літери задрібні
+		local long = utf8.len(str) > 34
+		hint.Size, hint.Position = UDim2.fromScale(if long then 0.6 else 0.38, if long then 0.075 else 0.05), UDim2.fromScale(if long then 0.2 else 0.31, 0.765)
 	end
 	lampHint = about == "lamp"
 	hint.Visible = true
