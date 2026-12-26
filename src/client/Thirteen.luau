@@ -304,6 +304,7 @@ function Thirteen.init()
 
 	local root, body, pos, rot
 	local was, visit, goneAt = nil, 0, -10
+	local near = false -- поруч саме з нами. Друзі на іншому кінці лікарні нічого не помічають
 	local frame, walked, printed = 0, 0, 0
 	RunService.Heartbeat:Connect(function(dt)
 		if not root or not root.Parent then
@@ -314,17 +315,12 @@ function Thirteen.init()
 		local here = state == "come"
 		if state ~= was then
 			if here then
-				body = body or newBody() -- заздалегідь, щоб гра не смикнулась, коли ввімкнуть камеру
 				pos, rot = root.Position, root.CFrame.Rotation
-			elseif state == "gone" and was == "come" then
+			elseif state == "gone" and near then
 				goneAt = now -- камера його прогнала: плівка рветься
 				Sfx.at("Tear", pos + V(0, 5, 0), if Sfx.soft then 0.5 else 1.2, 0.9, 90, 4)
 			end
 			was = state
-			Controls.hunted = here
-			if not here then
-				Controls.lampBack()
-			end
 		end
 		local cam = workspace.CurrentCamera
 		local far = math.huge
@@ -345,6 +341,15 @@ function Thirteen.init()
 
 		-- що ближче, то тихіше довкола, гучніша плівка й більше снігу
 		local goal = if here then math.clamp(1 - (far - 10) / HEAR, 0, 1) else 0
+		if near ~= (goal > 0) then
+			near = goal > 0
+			Controls.hunted = near
+			if near then
+				body = body or newBody() -- заздалегідь, щоб гра не смикнулась, коли ввімкнуть камеру
+			else
+				Controls.lampBack()
+			end
+		end
 		visit += (goal - visit) * math.min(1, dt * 2.5)
 		World.visit = if goal == 0 and visit < 0.02 then 0 else visit
 		snow(dt, math.max(visit ^ 1.5, 1 - (now - goneAt) * 1.4) * (if Sfx.soft then 0.5 else 1))
@@ -358,7 +363,7 @@ function Thirteen.init()
 		-- тіло бачить лише камера
 		local filming = player:GetAttribute("Film") == true
 		local fading = now - goneAt < 1.1
-		local show = filming and playing and pos ~= nil and (here or fading)
+		local show = filming and playing and (near or fading)
 		if show then
 			frame += dt
 			if frame > FRAME or not body.model.Parent then
@@ -374,9 +379,9 @@ function Thirteen.init()
 			body.model.Parent = nil
 		end
 
-		Hud.callCamera(here and not filming and not player:GetAttribute("Hidden"))
+		Hud.callCamera(near and not filming and not player:GetAttribute("Hidden"))
 		local turn = nil
-		if here and filming then
+		if near and filming then
 			local rel = cam.CFrame:PointToObjectSpace(pos + V(0, 4, 0))
 			local angle = math.atan2(rel.X, -rel.Z)
 			turn = if math.abs(angle) < 0.5 then nil elseif angle < 0 then "«" else "»"

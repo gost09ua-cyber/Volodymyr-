@@ -1287,6 +1287,31 @@ elseif what == "film" then
 	assert(tostring(cam.CameraType):find("Scriptable") and seen and seen.Z < -0.5 and seen.Z > -6 and math.abs(seen.X) < 2, `у шафі дотику не видно: {seen}`)
 	run(6)
 	assert(rec.lives == lives - 1 and not rec.closet and tostring(cam.CameraType):find("Custom"), "другий дотик не забрав життя")
+	-- прийшов до друга на іншому кінці лікарні: у нас усе по-старому
+	local far = MapBuilderCenter({ x = 38, y = 26, w = 1, h = 1 }) - V3.new(0, 1, 0)
+	local q = Mock.addPlayer("B")
+	m:add(q)
+	local function apart()
+		root.CFrame = Mock.CFrame.new(spot - V3.new(0, 1, 0))
+		q.Character.HumanoidRootPart.CFrame = Mock.CFrame.new(far)
+	end
+	run(3, apart)
+	m:setHand(p, "light")
+	m.thirteen.nextAt = m.thirteen.now
+	assert((far - spot).Magnitude > 100 and run(20, function()
+		apart()
+		return m.thirteen.prey == q
+	end), "не пішов до друга")
+	run(1, apart)
+	assert(World.visit == 0 and not Controls.hunted and says(lamp, "СВІТЛО"), "друг далеко, а кнопка змінилась у нас")
+	rec.battery = 100
+	m:setHand(p, "camera")
+	m:toggleLight(p)
+	run(0.5, apart)
+	assert(p:GetAttribute("Film") and arrow() == nil, "стрілка кличе до того, хто на іншому кінці")
+	m.thirteen:leave("gone")
+	run(0.2, apart)
+	assert(not screen.Snow.Enabled, "його прогнали далеко, а сніг пішов у нас")
 	m:destroy()
 	run(2)
 	assert(World.visit == 0 and ws:FindFirstChild("FilmSound").Film.Volume < 0.05 and not screen.Snow.Enabled)
