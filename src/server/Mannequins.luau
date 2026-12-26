@@ -20,8 +20,10 @@ function Mannequins.new(nav, parent, hooks, count, doll)
 	local self = setmetatable({ nav = nav, hooks = hooks, doll = doll, list = {}, now = 0, tick = 0, restUntil = 0 }, Mannequins)
 	for i = 1, count do
 		local pos = Nav.toWorld(HOME.x + i, HOME.y + 1)
-		local model, root = Props.mannequin(parent, CFrame.new(pos), true)
-		self.list[i] = { model = model, root = root, home = pos, pos = pos, unseen = 0, close = 0, moving = false }
+		local model, root, setPose = Props.mannequin(parent, CFrame.new(pos), true)
+		model.Name = "LiveMannequin"
+		setPose(i)
+		self.list[i] = { model = model, root = root, setPose = setPose, stride = 0, pose = i, home = pos, pos = pos, unseen = 0, close = 0, moving = false }
 	end
 	return self
 end
@@ -72,6 +74,7 @@ function Mannequins:step(dt)
 		local waiting = sees and preyD < 7 and (not doll.Hurt or m.close < doll.Grace)
 		if waiting then
 			if m.close == 0 then
+				m.setPose("grab") -- завмер із піднятими руками просто за спиною
 				self.hooks.event("Mannequin", m.pos)
 			end
 			m.close += dt
@@ -85,7 +88,16 @@ function Mannequins:step(dt)
 			end
 			local d = Vector3.new(goal.X - m.pos.X, 0, goal.Z - m.pos.Z)
 			if d.Magnitude > 0.1 then
-				m.pos += d.Unit * math.min(d.Magnitude, doll.Speed * dt)
+				local step = math.min(d.Magnitude, doll.Speed * dt)
+				m.pos += d.Unit * step
+				-- кожні кілька кроків ламається в нову позу й клацає суглобами
+				m.stride += step
+				if m.stride > 3.4 then
+					m.stride = 0
+					m.pose += 1
+					m.setPose(m.pose)
+					self.hooks.event("DollStep", m.pos)
+				end
 			end
 			if not m.moving then
 				m.moving = true

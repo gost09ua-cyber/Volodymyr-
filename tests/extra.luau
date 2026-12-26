@@ -1,5 +1,5 @@
 --!nocheck
--- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | bag
+-- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | bag | turns
 local process = require("@lune/process")
 local Mock = require("./mock")
 local V3 = require("@lune/roblox").Vector3
@@ -172,6 +172,48 @@ elseif what == "bag" then
 	assert(hud.Bag.Visible)
 	hud.Tools.Settings.Activated:Fire()
 	assert(hud.Settings.Visible and not hud.Bag.Visible, "два вікна одразу")
+elseif what == "turns" then
+	-- вона ганяється за всіма по черзі, а на легших рівнях втомлюється й іде
+	local a, b = Mock.addPlayer("A"), Mock.addPlayer("B")
+	local hall = server.require(Mock.serverTree:FindFirstChild("MapBuilder")).center({ x = 38, y = 26, w = 1, h = 2 }, 3)
+	for level = 1, 3 do
+		local m = Match.new(function() end, level)
+		m:add(a)
+		m:add(b)
+		m:spawnMonster()
+		run(7)
+		local mon = m.monster
+		m.caught = function() end
+		local left = 0
+		local event = mon.hooks.event
+		mon.hooks.event = function(name, pos)
+			left += if name == "Leave" then 1 else 0
+			event(name, pos)
+		end
+		-- обидва тікають однаково швидко: вона не дістає нікого
+		local function chase(both, sec)
+			local who = {}
+			run(sec, function()
+				mon.restUntil = 0
+				mon.pos = hall
+				mon.dir = V3.new(0, 0, 1)
+				a.Character.HumanoidRootPart.CFrame = Mock.CFrame.new(hall + V3.new(0, 0, 5.6))
+				b.Character.HumanoidRootPart.CFrame = Mock.CFrame.new(hall + (if both then V3.new(0, 0, 5.5) else V3.new(0, 0, 600)))
+				if mon.state == "chase" then
+					who[mon.target.Name] = (who[mon.target.Name] or 0) + 1
+				end
+			end)
+			return who
+		end
+		local who = chase(true, 60)
+		local x, y = who.A or 0, who.B or 0
+		assert(x > 0 and y > 0 and math.max(x, y) < math.min(x, y) * 3, `рівень {level}: не по черзі {x} / {y}`)
+		left = 0
+		chase(false, 40)
+		assert((left > 0) == (level < 3), `рівень {level}: пішла {left} разів`)
+		m:destroy()
+		run(1)
+	end
 elseif what == "buttons" then
 	-- у шафі працює лише кнопка «Вийти»; вентиль видно, коли на нього дивишся, навіть якщо шафа ближче
 	local p = Mock.addPlayer("A")

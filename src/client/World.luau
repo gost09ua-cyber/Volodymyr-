@@ -132,6 +132,25 @@ local EVENTS = {
 			Fx.shake(0.35)
 		end
 	end,
+	-- хапає когось: чують усі, хто неподалік
+	Attack = function(p)
+		Sfx.at("Attack", p, if Sfx.soft then 0.6 else 2, 0.9, 200, 5)
+		Sfx.at("Bones", p, 1.2, 0.8, 90, 3)
+	end,
+	-- іде геть: плач віддаляється, і можна видихнути
+	Leave = function(p)
+		if (p - playerPos()).Magnitude < 140 then
+			Sfx.at("Cry", p + Vector3.new(0, 6, 0), 1.3, 0.72, 140, 8)
+			for i = 1, 5 do
+				task.delay(0.8 + i * 0.7, Sfx.at, "Step", p + Vector3.new(0, 0, i * 5), 1.1 - i * 0.18, 0.6, 90, 2)
+			end
+		end
+	end,
+	DollStep = function(p)
+		if (p - playerPos()).Magnitude < 55 then
+			Sfx.at("Bones", p + Vector3.new(0, 4, 0), 0.55, 1.5 + math.random() * 0.4, 55, 0.5)
+		end
+	end,
 	Mannequin = function(p)
 		if (p - playerPos()).Magnitude < 60 then
 			Sfx.at("Bang2", p, 0.5, 2.2, 60, 0.7)
@@ -239,7 +258,7 @@ local function travel(kind, floor, seconds, stuck)
 	Hud.bigText(`{floor} поверх`, nil, 1.6)
 end
 
-local stepAcc, growlAt = 0, 0
+local stepAcc, growlAt, gait = 0, 0, 0
 local function updateMonster(dt, now)
 	if not monsterRoot or not monsterRoot.Parent then
 		World.monsterDist, World.chasing = math.huge, false
@@ -275,16 +294,21 @@ local function updateMonster(dt, now)
 	World.monsterDist = (monsterPos - playerPos()).Magnitude
 	World.chasing = chase and World.monsterDist < 95
 	stepAcc += moved
-	if stepAcc > (if chase then 5.2 else 4.2) then
+	if stepAcc > (if chase then 3.1 else 4.2) then
 		stepAcc = 0
 		if World.monsterDist < 120 then
-			Sfx.at("Step", monsterPos, if chase then 1.5 else 0.8, if chase then 0.85 else 0.65, 110, 2)
+			-- біжить навкарачки: дробом б'є долонями й колінами, хрускотять суглоби
+			gait += 1
+			Sfx.at("Step", monsterPos, if chase then 1.9 else 0.8, if chase then 0.95 + gait % 2 * 0.22 else 0.65, 120, 2)
+			if chase and gait % 4 == 0 then
+				Sfx.at("Bones", monsterPos + Vector3.new(0, 3, 0), 0.8, 1.2, 80, 1)
+			end
 		end
 	end
 	if now > growlAt then
 		growlAt = now + math.random(7, 15) * (if chase then 0.35 else 1)
 		if World.monsterDist < 120 then
-			local names = if chase then { "Growl1", "ScreamShort" } else { "Breath", "Whisper2", "Growl2" }
+			local names = if chase then { "Growl1", "ScreamShort" } else { "Breath", "Whisper2", "Growl2", "Cry" }
 			Sfx.at(names[math.random(#names)], monsterPos + Vector3.new(0, 7, 0), 1.2, 0.8, 110, 9)
 		end
 	end

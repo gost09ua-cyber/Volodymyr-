@@ -1342,6 +1342,9 @@ function Match:caught(rec, kind)
 		root.Anchored = true
 	end
 	Net.send(rec.player, "Caught", rec.lives, kind)
+	if kind == "monster" then
+		self:broadcast("Event", "Attack", root and root.Position or START)
+	end
 	self:broadcast("Event", "Scream", root and root.Position or START)
 	task.delay(2.8, function()
 		rec.busy = false
@@ -1360,7 +1363,7 @@ end
 function Match:step(dt)
 	self.clock += dt
 	self:stepTimers(dt)
-	if not self.monster and (self.clock > self.diff.Delay or self:progress() >= 1) then
+	if not self.monster and (self.clock > self.diff.Delay or self:progress() >= self.diff.Early) then
 		self:spawnMonster()
 	end
 	for player, rec in self.records do

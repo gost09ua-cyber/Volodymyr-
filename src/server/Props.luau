@@ -1,5 +1,6 @@
 --!nonstrict
 -- Меблі та предмети з простих деталей. Локальна система: z = відстань від стіни в кімнату.
+local CollectionService = game:GetService("CollectionService")
 local Props = {}
 
 local M = Enum.Material
@@ -639,43 +640,149 @@ function Props.junk(parent, cf)
 end
 
 -- Манекен. Якщо alive — один корінь, до якого все приварено (сервер рухає лише корінь).
+-- Манекен із суглобами: порцелянова шкіра в тріщинах, порожні очниці, розтягнутий рот і довгі пальці.
+-- Поза — це кути суглобів, тому живий манекен щоразу завмирає інакше.
+local POSES = {
+	-- spine, head {x,y,z}, рука {плече, вбік, лікоть, кисть}, нога {стегно, коліно}
+	{ -0.05, { 0, 0.1, 0.25 }, { 0.15, 0.1, 0.35, 0.2 }, { 0.5, 0.08, 0.9, 0.3 }, { 0, 0.05 }, { 0.1, 0.15 } }, -- стоїть, рука напівзігнута
+	{ -0.3, { -0.35, -0.5, 0.3 }, { 0.05, 0.1, 0.1, 0 }, { 0.1, 0.12, 0.2, 0.2 }, { 0.15, 0.25 }, { 0, 0.05 } }, -- зсутулився, дивиться вбік
+	{ 0, { -0.5, 0, 0.1 }, { 2.7, 0.3, 0.5, 0.4 }, { 2.5, 0.2, 0.9, 0.5 }, { 0, 0.05 }, { 0, 0.05 } }, -- закинув руки за голову
+	{ -0.2, { 0.3, 0.6, -0.4 }, { 1.5, 0.05, 0.2, -0.6 }, { 0.2, 0.15, 0.5, 0.2 }, { 0.3, 0.3 }, { -0.25, 0.1 } }, -- тягне одну руку
+}
+local HUNT = {
+	{ -0.45, { 0.35, 0.2, 0.5 }, { 1.7, 0.1, 0.25, -0.5 }, { 1.2, 0.2, 0.9, 0.3 }, { 0.65, 0.6 }, { -0.4, 0.35 } },
+	{ -0.6, { 0.55, -0.3, -0.6 }, { 1.0, 0.35, 0.7, 0.4 }, { 2.0, 0.1, 0.15, -0.7 }, { -0.4, 0.4 }, { 0.7, 0.7 } },
+	{ -0.35, { 0.2, 0.9, 0.2 }, { 0.3, 0.5, 1.3, 0.5 }, { 1.6, 0.4, 0.4, -0.3 }, { 0.5, 0.9 }, { -0.2, 0.2 } },
+	{ -0.75, { 0.8, 0, 0.7 }, { 1.4, 0.3, 0.1, -0.2 }, { 1.4, 0.3, 0.1, -0.2 }, { 0.8, 1 }, { -0.35, 0.6 } },
+}
+local GRAB = { -0.35, { 0.25, 0, 0.35 }, { 1.75, 0.35, 0.15, 0.5 }, { 1.75, 0.35, 0.15, 0.5 }, { 0.2, 0.2 }, { -0.15, 0.1 } }
+
+local function joints(pose)
+	local A, J = CFrame.Angles, {}
+	-- таз стоїть на тій нозі, що довша, тому ступні не провалюються й не висять
+	local function reach(leg)
+		return 1.65 * math.cos(leg[1]) + 1.7 * math.cos(leg[1] - leg[2])
+	end
+	local hips = CFrame.new(0, math.max(reach(pose[5]), reach(pose[6])) + 0.15, 0)
+	J.hips = hips
+	J.chest = hips * CFrame.new(0, 0.3, 0) * A(pose[1], 0, 0)
+	J.head = J.chest * CFrame.new(0, 2.5, 0) * A(pose[2][1], pose[2][2], pose[2][3])
+	for i, side in { -1, 1 } do
+		local arm, leg = pose[2 + i], pose[4 + i]
+		J["up" .. i] = J.chest * CFrame.new(side * 1, 2, 0) * A(arm[1], 0, side * arm[2])
+		J["fore" .. i] = J["up" .. i] * CFrame.new(0, -1.6, 0) * A(arm[3], 0, 0)
+		J["hand" .. i] = J["fore" .. i] * CFrame.new(0, -1.6, 0) * A(arm[4], 0, 0)
+		J["thigh" .. i] = hips * CFrame.new(side * 0.45, 0, 0) * A(leg[1], 0, side * 0.05)
+		J["shin" .. i] = J["thigh" .. i] * CFrame.new(0, -1.65, 0) * A(-leg[2], 0, 0)
+		J["foot" .. i] = J["shin" .. i] * CFrame.new(0, -1.7, 0) * A(leg[2] - leg[1], 0, 0)
+	end
+	return J
+end
+
+-- повертає model, root, setPose(номер | "grab"); живий стоїть на зварках, декорація закріплена
 function Props.mannequin(parent, cf, alive)
 	local m = model(parent, "Mannequin")
-	local skin = C(176, 164, 148)
-	local root = part(m, "Root", Vector3.new(0.4, 0.4, 0.4), cf * CFrame.new(0, 0.2, 0), skin, M.SmoothPlastic, { Transparency = 1, CanCollide = false })
-	local function limb(name, size, off, color, shape)
-		local p = part(m, name, size, cf * off, color or skin, M.SmoothPlastic, { CanCollide = false })
-		if shape then
-			p.Shape = shape
+	local V, A = Vector3.new, CFrame.Angles
+	local skin = if alive then C(196, 186, 172) else C(176, 164, 148)
+	local SEAM, HOLE, BLOOD = C(40, 32, 30), C(6, 3, 3), C(84, 10, 8)
+	local base = cf * CFrame.new(0, 0.2, 0)
+	local root = part(m, "Root", V(0.4, 0.4, 0.4), base, skin, M.SmoothPlastic, { Transparency = 1, CanCollide = false })
+	local pieces = {}
+	local J = joints(if alive then HUNT[1] else POSES[math.random(#POSES)])
+	local function place(p, joint, off)
+		local rel = CFrame.new(0, -0.2, 0) * J[joint] * off
+		if p.Anchored then
+			p.CFrame = base * rel
+		else
+			p:FindFirstChild("Joint").C0 = rel
+		end
+	end
+	local function add(holder, joint, size, off, color, round, name)
+		local p = part(holder, name or "Limb", size, base, color or skin, M.SmoothPlastic, { CanCollide = false, CanTouch = false })
+		if round then
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = Enum.MeshType.Sphere
+			mesh.Parent = p
 		end
 		if alive then
-			local w = Instance.new("WeldConstraint")
+			p.Massless, p.Anchored = true, false
+			local w = Instance.new("Weld")
+			w.Name = "Joint"
 			w.Part0, w.Part1 = root, p
 			w.Parent = p
-			p.Massless = true
-			p.Anchored = false
 		end
+		place(p, joint, off)
+		table.insert(pieces, { p, joint, off })
 		return p
 	end
-	limb("LegL", Vector3.new(0.7, 3, 0.8), CFrame.new(-0.5, 1.5, 0))
-	limb("LegR", Vector3.new(0.7, 3, 0.8), CFrame.new(0.5, 1.5, 0))
-	limb("Hips", Vector3.new(1.8, 0.8, 1), CFrame.new(0, 3.2, 0))
-	limb("Torso", Vector3.new(1.9, 2, 1), CFrame.new(0, 4.5, 0))
-	limb("Neck", Vector3.new(0.5, 0.5, 0.5), CFrame.new(0, 5.7, 0))
-	local head = limb("Head", Vector3.new(1.35, 1.35, 1.35), CFrame.new(0.05, 6.4, -0.1) * CFrame.Angles(0, 0, 0.18), nil, Enum.PartType.Ball)
+	-- тулуб із видимими швами
+	add(m, "hips", V(1.75, 1.15, 1.1), CFrame.new(0, 0.05, 0), nil, true)
+	add(m, "chest", V(1.15, 1.3, 0.85), CFrame.new(0, 0.55, 0), nil, true)
+	add(m, "chest", V(1.05, 0.12, 0.8), CFrame.new(0, 0.32, 0), SEAM, true)
+	add(m, "chest", V(1.95, 1.75, 1.15), CFrame.new(0, 1.5, 0), nil, true)
+	add(m, "chest", V(0.06, 1.1, 0.1), CFrame.new(0.25, 1.4, -0.55) * A(0, 0, 0.35), SEAM)
+	add(m, "chest", V(0.05, 0.6, 0.1), CFrame.new(-0.05, 1.75, -0.55) * A(0, 0, -0.6), SEAM)
+	add(m, "chest", V(0.46, 0.8, 0.46), CFrame.new(0, 2.4, 0), nil, true)
+	add(m, "chest", V(0.54, 0.12, 0.54), CFrame.new(0, 2.42, 0), SEAM, true)
+	-- голова окремою групою: декорації вміють повертати її на клієнті
+	local head = Instance.new("Model")
+	head.Name = "Head"
+	head.Parent = m
+	local neck = add(head, "head", V(0.3, 0.3, 0.3), CFrame.new(), SEAM, true, "Neck")
+	head.PrimaryPart = neck
+	add(head, "head", V(1.2, 1.6, 1.3), CFrame.new(0, 0.85, 0), nil, true)
+	add(head, "head", V(0.85, 0.9, 0.9), CFrame.new(0, 0.42, -0.12), nil, true)
+	add(head, "head", V(0.18, 0.4, 0.24), CFrame.new(0, 0.78, -0.62) * A(0.2, 0, 0), nil, true)
+	for _, x in { -1, 1 } do
+		add(head, "head", V(0.36, 0.42, 0.2), CFrame.new(x * 0.27, 0.98, -0.54) * A(0, 0, x * -0.2), HOLE, true, "Eye")
+		add(head, "head", V(0.07, 0.75, 0.06), CFrame.new(x * 0.3, 0.6, -0.55) * A(-0.12, 0, 0), if alive then BLOOD else SEAM, true)
+	end
+	-- рот: у живого роззявлений, з рідкими зубами; у декорації — тонка надто широка посмішка
 	if alive then
-		limb("ArmL", Vector3.new(0.5, 0.5, 2.8), CFrame.new(-1.2, 5, -1.3) * CFrame.Angles(0.1, 0.1, 0))
-		limb("ArmR", Vector3.new(0.5, 0.5, 2.8), CFrame.new(1.2, 4.7, -1.3) * CFrame.Angles(-0.1, -0.1, 0))
-		limb("Mouth", Vector3.new(0.7, 0.5, 0.2), CFrame.new(0.05, 6.1, -0.72), C(12, 4, 4))
-		for _, x in { -0.27, 0.3 } do
-			limb("Eye", Vector3.new(0.24, 0.24, 0.2), CFrame.new(x, 6.6, -0.68), C(10, 6, 6))
+		add(head, "head", V(0.6, 0.8, 0.24), CFrame.new(0, 0.26, -0.5), HOLE, true, "Mouth")
+		for i = -2, 2 do
+			add(head, "head", V(0.06, 0.2, 0.06), CFrame.new(i * 0.1, 0.52 - math.abs(i) * 0.04, -0.6), C(170, 156, 120))
+			add(head, "head", V(0.06, 0.16, 0.06), CFrame.new(i * 0.1, 0.0 + math.abs(i) * 0.04, -0.57), C(170, 156, 120))
 		end
 	else
-		limb("ArmL", Vector3.new(0.5, 2.7, 0.5), CFrame.new(-1.25, 4.2, 0) * CFrame.Angles(0.2, 0, -0.08))
-		limb("ArmR", Vector3.new(0.5, 2.7, 0.5), CFrame.new(1.25, 4.2, -0.2) * CFrame.Angles(0.5, 0, 0.08))
+		add(head, "head", V(0.72, 0.07, 0.1), CFrame.new(0, 0.38, -0.54), HOLE, false, "Mouth")
+		for _, x in { -1, 1 } do
+			add(head, "head", V(0.05, 0.24, 0.1), CFrame.new(x * 0.37, 0.47, -0.46) * A(0, 0, x * -0.5), HOLE)
+		end
+	end
+	-- тріщина через усе обличчя
+	add(head, "head", V(0.045, 0.6, 0.06), CFrame.new(-0.2, 1.35, -0.46) * A(0.42, 0, 0.4), HOLE)
+	add(head, "head", V(0.04, 0.36, 0.06), CFrame.new(-0.02, 1.2, -0.56) * A(0.2, 0, -0.7), HOLE)
+	for i = 1, 2 do
+		local hand = "hand" .. i
+		add(m, "up" .. i, V(0.6, 0.6, 0.6), CFrame.new(), SEAM, true)
+		add(m, "up" .. i, V(0.5, 1.7, 0.52), CFrame.new(0, -0.8, 0), nil, true)
+		add(m, "fore" .. i, V(0.4, 0.4, 0.4), CFrame.new(), SEAM, true)
+		add(m, "fore" .. i, V(0.4, 1.7, 0.42), CFrame.new(0, -0.8, 0), nil, true)
+		add(m, hand, V(0.44, 0.6, 0.2), CFrame.new(0, -0.2, 0), if alive then BLOOD else nil, true, "Hand")
+		for k = -1, 1 do
+			add(m, hand, V(0.09, if alive then 0.95 else 0.55, 0.1), CFrame.new(k * 0.14, if alive then -0.8 else -0.6, -0.04) * A(0.18, 0, k * 0.16), if alive then BLOOD else nil, true)
+		end
+		add(m, "thigh" .. i, V(0.72, 1.85, 0.76), CFrame.new(0, -0.8, 0), nil, true)
+		add(m, "shin" .. i, V(0.5, 0.5, 0.5), CFrame.new(), SEAM, true)
+		add(m, "shin" .. i, V(0.52, 1.85, 0.56), CFrame.new(0, -0.82, 0), nil, true)
+		add(m, "foot" .. i, V(0.5, 0.34, 1.1), CFrame.new(0, 0, -0.25), nil, true)
+	end
+	if alive then
+		add(m, "chest", V(0.7, 1, 0.12), CFrame.new(-0.3, 1.2, -0.52), BLOOD, true)
+		-- лікарняна бирка на шиї
+		add(m, "chest", V(0.5, 0.34, 0.05), CFrame.new(0.05, 1.85, -0.62) * A(-0.1, 0, 0.12), C(190, 180, 150))
 	end
 	m.PrimaryPart = root
-	return m, root, head
+	if not alive then
+		CollectionService:AddTag(head, "DollHead")
+	end
+	return m, root, function(which)
+		J = joints(if which == "grab" then GRAB else HUNT[(which - 1) % #HUNT + 1])
+		for _, q in pieces do
+			place(q[1], q[2], q[3])
+		end
+	end
 end
 
 -- ===== ШАФА, де можна сховатися =====

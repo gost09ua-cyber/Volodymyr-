@@ -38,6 +38,9 @@ function Monster.new(nav, root, hooks, diff)
 		speedBonus = 0,
 		calmUntil = 0,
 		enraged = false,
+		heat = {}, -- гравець -> скільки секунд вона вже за ним ганялася: черга, щоб діставалося всім
+		hunt = 0, -- скільки триває погоня за тим, хто зараз у неї на оці
+		blindUntil = 0, -- втомилася: іде геть і ні на кого не зважає
 		sendAt = 0,
 	}, Monster)
 end
@@ -52,8 +55,54 @@ function Monster:setState(s)
 	end
 end
 
+-- кого з гравців вона вполювала найменше: до нього й черга
+function Monster:turn(targets)
+	local best, low = nil, math.huge
+	for _, t in targets do
+		local h = (self.heat[t.id] or 0) + math.random() * 4
+		if h < low then
+			best, low = t, h
+		end
+	end
+	return best
+end
+
+-- на кого кинутися з тих, кого видно. Тримається своєї жертви, але не довше за Hunt секунд
+function Monster:choose(targets)
+	local best, bestD, bestScore = nil, math.huge, math.huge
+	local own, ownD
+	for _, t in targets do
+		local seen = if self.enraged then not t.hidden else self:canSee(t)
+		if seen then
+			local d = (t.pos - self.pos).Magnitude
+			if self.state == "chase" and t.id == self.target then
+				own, ownD = t, d
+			else
+				local score = d + (self.heat[t.id] or 0) * 2
+				if score < bestScore then
+					best, bestD, bestScore = t, d, score
+				end
+			end
+		end
+	end
+	if own and not (best and (self.hunt >= self.diff.Hunt or bestD < ownD * 0.35)) then
+		return own, ownD
+	end
+	return best, bestD
+end
+
+-- набридло: плаче й іде в інший кінець лікарні
+function Monster:leave()
+	self.hooks.event("Leave", self.pos)
+	self.goal, self.path, self.target, self.pullFrom = nil, nil, nil, nil
+	self.alert, self.hunt = 0, 0
+	self.blindUntil = self.now + 9
+	self.calmUntil = self.now + Config.RestAfterLost * self.diff.Rest
+	self:setState("patrol")
+end
+
 function Monster:canSee(t)
-	if t.hidden then
+	if t.hidden or self.now < self.blindUntil then
 		return false
 	end
 	local to = Vector3.new(t.pos.X - self.pos.X, 0, t.pos.Z - self.pos.Z)
@@ -70,7 +119,7 @@ end
 
 -- шум: біг, вентилі, помилковий код...
 function Monster:hear(pos, radius)
-	if self.state == "chase" or self.state == "alert" or self.now < self.restUntil then
+	if self.state == "chase" or self.state == "alert" or self.now < self.restUntil or self.now < self.blindUntil then
 		return
 	end
 	if (pos - self.pos).Magnitude <= radius * self.diff.Sight then
@@ -133,7 +182,7 @@ end
 function Monster:pickPatrol(targets)
 	-- частіше блукає десь неподалік від гравців, щоб було напружено
 	if #targets > 0 and self.now > self.calmUntil and math.random() < self.diff.Near then
-		local t = targets[math.random(#targets)]
+		local t = self:turn(targets)
 		local p = self.nav:randomNear(t.pos, 6, 15)
 		if p and self.nav:path(self.pos, p) then
 			return p
@@ -181,7 +230,7 @@ function Monster:retreat(targets)
 	end
 	self.path, self.goal, self.target, self.pullFrom = nil, nil, nil, nil
 	self.restUntil = self.now + (if self.enraged then 3 else Config.RestAfterCatch * self.diff.Rest)
-	self.alert = 0
+	self.alert, self.hunt = 0, 0
 	self:setState("patrol")
 end
 
@@ -191,13 +240,7 @@ function Monster:step(dt)
 
 	if self.now >= self.restUntil and #targets > 0 then
 		-- 1. Кого бачимо?
-		local seen, seenD = nil, math.huge
-		for _, t in targets do
-			local d = (t.pos - self.pos).Magnitude
-			if d < seenD and ((self.enraged and not t.hidden) or self:canSee(t)) then
-				seen, seenD = t, d
-			end
-		end
+		local seen, seenD = self:choose(targets)
 		-- спершу придивляється: є час погасити світло, присісти або втекти
 		local sure = self.enraged or self.state == "chase"
 		if seen and not sure then
@@ -224,6 +267,12 @@ function Monster:step(dt)
 		end
 		if seen and sure then
 			self.alert = 1
+			if self.state ~= "chase" or self.target ~= seen.id then
+				if self.state == "chase" then
+					self.hooks.event("Spotted", self.pos) -- кинулася на іншого
+				end
+				self.hunt = 0
+			end
 			self.target = seen.id
 			self.lastSeen = self.now
 			self.lastPos = seen.pos
@@ -256,6 +305,16 @@ function Monster:step(dt)
 		-- 3. Дія
 		local chaseSpeed = (if self.enraged then Config.FinalSpeed else Config.ChaseSpeed + self.speedBonus) * self.diff.Speed
 		if self.state == "chase" then
+			self.hunt += dt
+			if self.target then
+				self.heat[self.target] = (self.heat[self.target] or 0) + dt
+			end
+			if self.diff.Tires and not self.enraged and self.hunt > self.diff.Hunt + 0.3 then -- іншого поруч не знайшлося
+				self:leave()
+				targets = {} -- цього кроку вже нікого не ловить
+			end
+		end
+		if self.state == "chase" then
 			local current
 			for _, t in targets do
 				if t.id == self.target then
@@ -272,7 +331,9 @@ function Monster:step(dt)
 				if (not current.hidden and d < Config.CatchDistance and self.nav:los(self.pos, current.pos))
 					or (current.hidden and self.pullFrom and d < 6)
 				then
+					self.heat[current.id] = (self.heat[current.id] or 0) + 20
 					self.hooks.catch(current)
+					self.hooks.event("Leave", self.pos)
 					self:retreat(self.hooks.targets())
 				elseif self.pullFrom and not current.hidden then
 					self.pullFrom = nil
@@ -302,9 +363,7 @@ function Monster:step(dt)
 			end
 			if self.now > self.searchUntil then
 				-- нікого не знайшла: на якийсь час лишає гравців у спокої
-				self.goal = nil
-				self.calmUntil = self.now + Config.RestAfterLost * self.diff.Rest
-				self:setState("patrol")
+				self:leave()
 			end
 		else
 			if not self.goal or self:moveTo(self.goal, Config.PatrolSpeed + self.speedBonus, dt) then

@@ -18,10 +18,13 @@ local Config = {
 	Difficulty = {
 		{
 			Name = "ЛЕГКО", Info = "5 життів. Вона повільна й неуважна, мапа показує її поруч",
-			Lives = 5, Delay = 110, -- скільки секунд спокою на початку
-			Reaction = 3, -- скільки секунд придивляється, перш ніж погнатися
-			Sight = 0.65, Speed = 0.82, Rest = 1.6, -- зір, швидкість, перепочинок (множники)
-			Near = 0.04, -- як часто ходить туди, де гравець
+			Lives = 5, Delay = 150, -- скільки секунд спокою на початку
+			Early = 2, -- після скількох завдань вона приходить раніше
+			Hunt = 9, -- скільки секунд женеться за однією людиною, потім береться за іншу
+			Tires = true, -- нікого іншого не видно — втомлюється й іде геть
+			Reaction = 4, -- скільки секунд придивляється, перш ніж погнатися
+			Sight = 0.55, Speed = 0.76, Rest = 2, -- зір, швидкість, перепочинок (множники)
+			Near = 0.03, -- як часто ходить туди, де гравець
 			Avoid = 0.85, -- як часто обходить кімнати поруч із гравцем
 			Lose = 2, -- за скільки секунд губить слід
 			Scares = 1.5, -- пауза між скрімерами (множник)
@@ -34,13 +37,13 @@ local Config = {
 		},
 		{
 			Name = "СТРАШНО", Info = "3 життя. Можна втекти, сховатися і перехитрити",
-			Lives = 3, Delay = 75, Reaction = 1.7, Sight = 1, Speed = 1, Rest = 1,
-			Near = 0.14, Avoid = 0.5, Lose = 3, Scares = 1, ShowMonster = false, Goals = 2, PullOut = false,
+			Lives = 3, Delay = 100, Early = 1, Hunt = 18, Tires = true, Reaction = 2.2, Sight = 0.88, Speed = 0.93, Rest = 1.3,
+			Near = 0.1, Avoid = 0.6, Lose = 2.5, Scares = 1, ShowMonster = false, Goals = 2, PullOut = false,
 			Doll = { Speed = 7, Range = 42, Wake = 1.8, Grace = 3, Rest = 90, Hurt = true },
 		},
 		{
 			Name = "КОШМАР", Info = "2 життя. Вона швидка, а мапа не підказує",
-			Lives = 2, Delay = 35, Reaction = 0.6, Sight = 1.35, Speed = 1.08, Rest = 0.6,
+			Lives = 2, Delay = 35, Early = 1, Hunt = 14, Tires = false, Reaction = 0.6, Sight = 1.35, Speed = 1.08, Rest = 0.6,
 			Near = 0.4, Avoid = 0, Lose = 4.5, Scares = 0.6, ShowMonster = false, Goals = 0, PullOut = true,
 			Doll = { Speed = 9.5, Range = 65, Wake = 0.8, Grace = 1.4, Rest = 50, Hurt = true },
 		},

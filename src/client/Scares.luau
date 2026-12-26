@@ -503,6 +503,37 @@ function Scares.peek()
 end
 
 -- ===== тебе спіймали =====
+-- напав манекен: його лице просто перед очима, голова сіпається
+local function dollFace(at)
+	local live = workspace:FindFirstChild("LiveMannequin", true)
+	if not live then
+		return false
+	end
+	local m = live:Clone()
+	for _, p in m:GetDescendants() do
+		if p:IsA("Weld") then
+			p:Destroy()
+		elseif p:IsA("BasePart") then
+			p.Anchored = true
+		end
+	end
+	local head = m:FindFirstChild("Head")
+	m.PrimaryPart = head.PrimaryPart
+	local lamp = Fx.make("PointLight", { Color = Color3.fromRGB(255, 190, 160), Range = 10, Brightness = 1.6 }, head.PrimaryPart)
+	m.Parent = workspace
+	local t = 0
+	while t < 1.5 do
+		t += task.wait()
+		local near = 4.2 - math.min(1, t / 0.18) * 2.3
+		local jerk = math.floor(t * 14)
+		local turn = CFrame.Angles(math.noise(jerk, 1) * 0.25, math.pi + math.noise(jerk, 2) * 0.35, math.noise(jerk, 3) * 0.6)
+		m:PivotTo(at * CFrame.new(0, -0.8, -near) * turn)
+		lamp.Brightness = 1.2 + math.random()
+	end
+	m:Destroy()
+	return true
+end
+
 local function onCaught(livesLeft, kind)
 	caughtNow = true
 	Hud.closeSafe()
@@ -522,7 +553,9 @@ local function onCaught(livesLeft, kind)
 		end
 	end)
 	cam.CFrame = frozen
-	lunge("nurse", 1.5, 6)
+	if not (kind == "mannequin" and dollFace(frozen)) then
+		lunge("nurse", 1.5, 6)
+	end
 	Fx.setBlack(0)
 	Sfx.play("Thud", 1, 0.7)
 	task.wait(1.15) -- за цей час сервер переносить нас на початок
