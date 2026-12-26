@@ -264,8 +264,9 @@ end
 -- ===== безкінечний ліс =====
 -- плитки дороги однакові, тож крок назад на одну плитку непомітний: туман ховає все далі
 function Yard.wrap(root)
-	local z = root.Position.Z - O.Z
-	if z < MapData.WRAP then
+	local p = root.Position - O
+	-- лише на самій дорозі: на початку гри гравець уже в лікарні, а InMatch сюди ще не долетів
+	if p.Z < MapData.WRAP or p.Z > MapData.WRAP + MapData.TILE * 2 or math.abs(p.X) > 60 then
 		return false
 	end
 	root.CFrame -= V(0, 0, MapData.TILE)

@@ -23,7 +23,7 @@ Match.onWin = nil -- (гравець, складність): хтось утік
 
 local SPEED = { walk = Config.WalkSpeed, sprint = Config.SprintSpeed, crouch = Config.CrouchSpeed }
 local START = MapBuilder.center(MapData.Start, 3)
-local LOBBY_EDGE = -200 -- лобі стоїть далеко позаду лікарні (z ≈ -400), лікарня починається з z = 0
+local LOBBY_EDGE = -50 -- лікарня починається з z = 0, а все, що далеко позаду неї, це вже лобі та його ліс
 local RED_HALL = MapBuilder.center({ x = 25, y = 8, w = 2, h = 2 }, 3)
 local BLUE_HALL = MapBuilder.center({ x = 34, y = 18, w = 2, h = 2 }, 3)
 

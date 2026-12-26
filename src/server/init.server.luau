@@ -14,6 +14,9 @@ local Stats = require(script.Stats)
 
 local IS_MATCH_SERVER = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
 
+if IS_MATCH_SERVER then
+	workspace:SetAttribute("MatchServer", true) -- до побудови: клієнт не має плутати цей сервер із лобі
+end
 Lobby.build(IS_MATCH_SERVER)
 Stats.start()
 Match.onWin = Stats.win
@@ -141,7 +144,6 @@ end)
 
 if IS_MATCH_SERVER then
 	-- чекаємо всю команду (але не вічно) і починаємо
-	workspace:SetAttribute("MatchServer", true)
 	local first = Players:GetPlayers()[1] or Players.PlayerAdded:Wait()
 	local data = first:GetJoinData().TeleportData
 	local expected = if type(data) == "table" and type(data.party) == "number" then data.party else 1

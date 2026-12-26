@@ -61,6 +61,15 @@ if what == "teleport" then
 	assert(Match.current, "немає запасного варіанту")
 elseif what == "reserved" then
 	local a = Mock.addPlayer("A")
+	-- разом із клієнтом: код двору не сміє нічого робити на сервері матчу
+	Mock.localPlayer = a
+	Mock.service("Players").LocalPlayer = a
+	local client = Mock.context(false)
+	client.client = true
+	Mock.task.spawn(function()
+		client.load(Mock.clientTree)
+	end)
+	table.insert(contexts, client)
 	run(2)
 	assert(not Match.current, "не дочекався команди")
 	local b = Mock.addPlayer("B")
@@ -419,6 +428,11 @@ elseif what == "lobby" then
 	root.CFrame = Mock.CFrame.new(O + V3.new(3, 3, MapData.WRAP + 1))
 	run(0.2)
 	assert(math.abs(root.Position.Z - (O.Z + MapData.WRAP + 1 - MapData.TILE)) < 0.1 and root.Position.X - O.X == 3, "ліс скінчився")
+	-- гравця вже перенесло в лікарню, а позначка InMatch ще летить (у Studio так і буває): дорога не сміє його чіпати
+	local START = server.require(Mock.serverTree:FindFirstChild("MapBuilder")).center(MapData.Start, 3)
+	root.CFrame = Mock.CFrame.new(START)
+	run(0.3)
+	assert((root.Position - START).Magnitude < 1, `дорога витягла гравця з лікарні на {root.Position}`)
 	-- ліфт: гра не почалась, бо хтось уже грає
 	Mock.failTeleport = true
 	Match.current = { stub = true }
@@ -440,6 +454,10 @@ elseif what == "lobby" then
 	assert(Match.current, "матч не почався")
 	run(1)
 	assert(a:GetAttribute("InMatch") and a:GetAttribute("Ride") == nil)
+	-- хто під час гри опинився в лісі лобі, той повертається в лікарню
+	root.CFrame = Mock.CFrame.new(O + V3.new(0, 3, MapData.WRAP + 90))
+	run(0.5)
+	assert(root.Position.Z > 0, `лишився в лісі: {root.Position}`)
 elseif what == "host" then
 	-- складність вибирає і гру починає лише той, хто зайшов у ліфт першим; вийшов — ведучим стає наступний
 	local a, b, c = Mock.addPlayer("Anna"), Mock.addPlayer("Bob"), Mock.addPlayer("Cara")
