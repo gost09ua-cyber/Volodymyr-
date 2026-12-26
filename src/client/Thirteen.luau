@@ -99,10 +99,16 @@ local function newBody(close) -- close: побачимо впритул, тож 
 		for i = 0, 2 do
 			coil("fore" .. side, CFrame.new(0, -0.6 - i * 0.42, 0) * A(0.3 * (i % 2 * 2 - 1), 0, 0.24 * s), 0.14, 0.15, 0.22, 5)
 		end
-		add("fore" .. side, V(0.3, 0.6, 0.13), CFrame.new(0, -2.02, 0), SKIN, true)
+		add("fore" .. side, V(0.34, 0.66, 0.14), CFrame.new(0, -2.04, 0), SKIN, true)
+		-- пальці надто довгі: три фаланги й суглоби
 		for i = -1.5, 1.5 do
-			add("fore" .. side, V(0.06, 0.55, 0.065), CFrame.new(i * 0.085, -2.45, 0) * A(0.1, 0, i * 0.09), SKIN)
-			add("fore" .. side, V(0.045, 0.6, 0.05), CFrame.new(i * 0.13, -2.95, 0.07) * A(-0.22, 0, i * 0.05), SKIN)
+			local tip = CFrame.new(i * 0.08, -2.26, 0) * A(0, 0, i * 0.1)
+			for k, long in { 0.46, 0.4, 0.34 } do
+				local w = 0.085 - k * 0.011
+				add("fore" .. side, V(long, w, w), tip * CFrame.new(0, -long / 2, 0) * A(0, 0, math.pi / 2), SKIN).Shape = Enum.PartType.Cylinder
+				tip *= CFrame.new(0, -long, 0) * A(if close then 0.17 else -0.17, 0, 0) -- close: згинаються до тебе, а не до себе
+				add("fore" .. side, V(w, w, w) * 1.12, tip, SKIN).Shape = Enum.PartType.Ball
+			end
 		end
 		add("leg" .. side, V(0.25, 2.6, 0.28), CFrame.new(0, -1.3, 0), SKIN)
 		add("leg" .. side, V(0.34, 0.2, 0.95), CFrame.new(0, -2.62, -0.24), SKIN, true)
@@ -129,14 +135,13 @@ local function newBody(close) -- close: побачимо впритул, тож 
 		J["fore" .. side] = CFrame.lookAt(mid, from + dir * len, front) * A(math.pi / 2, 0, 0)
 	end
 	-- step — скільки пройшов; cover — 0..1: затуляє обличчя; burst — 0..1: плівка розлітається; grab — 0..1: закриває очі тобі
-	local function pose(root, step, cover, t, burst, grab)
+	local function pose(root, step, cover, t, burst, grab: number)
 		local swing = math.sin(step) * 0.26
 		J.trunk = root * A(-0.04 - cover * 0.1, 0, math.sin(t * 0.7) * 0.03)
 		J.head = J.trunk * CFrame.new(0, 6.6, -0.1) * A(-cover * 0.25, math.sin(t * 0.5) * 0.15, 0.36 - cover * 0.3)
 		for side, s in { L = -1, R = 1 } do
-			local to = V(s * 1.02, 2.15, -0.1 + swing * s * 1.2):Lerp(V(s * 0.42, 6.75, -0.98), cover):Lerp(V(s * 0.5, 6.75, -1.35), grab or 0)
-			local bent = math.max(cover, grab or 0)
-			reach(side, J.trunk * V(s * 0.8, 5.72, 0), J.trunk * to, J.trunk:VectorToWorldSpace(V(s * 0.5, 0, 1):Lerp(V(s * 0.9, -1, -0.2), bent)), J.trunk.LookVector)
+			local to = V(s * 1.02, 2.15, -0.1 + swing * s * 1.2):Lerp(V(s * 0.42, 6.75, -0.98), cover):Lerp(V(s * 0.34, 6.62, -1.35), grab)
+			reach(side, J.trunk * V(s * 0.8, 5.72, 0), J.trunk * to, J.trunk:VectorToWorldSpace(V(s * 0.5, 0, 1):Lerp(V(s * 0.9, -1, -0.2), cover):Lerp(V(s * 0.25, -1, -0.3), grab)), J.trunk.LookVector)
 			J["leg" .. side] = root * CFrame.new(s * 0.26, 2.72, 0) * A(swing * s, 0, 0)
 		end
 		for i, r in ribbons do
@@ -149,7 +154,7 @@ local function newBody(close) -- close: побачимо впритул, тож 
 		end
 		for i, off in offs do
 			cfs[i] = J[joints[i]] * off
-			if burst and burst > 0 and tape[i] then -- плівка рветься й осипається
+			if burst > 0 and tape[i] then -- плівка рветься й осипається
 				local n = V(math.noise(i, 1.5), math.noise(i, 2.5), math.noise(i, 3.5))
 				cfs[i] = CFrame.new(n * burst * 5 - V(0, burst * burst * 4, 0)) * cfs[i] * A(n.X * burst * 7, n.Y * burst * 7, n.Z * burst * 7)
 			end
@@ -361,7 +366,7 @@ function Thirteen.init()
 				local cover = if fading then 1 else math.clamp((player:GetAttribute("Shot") or 0) * 2 - 0.9, 0, 1)
 				local burst = if fading then (now - goneAt) / 1.1 else 0
 				local shake = CFrame.new(math.random(-5, 5) / 100, 0, math.random(-5, 5) / 100)
-				body.pose(CFrame.new(pos.X, GROUND - 0.1, pos.Z) * rot * shake, walked * 0.85, cover, now, burst)
+				body.pose(CFrame.new(pos.X, GROUND - 0.1, pos.Z) * rot * shake, walked * 0.85, cover, now, burst, 0)
 				body.fade(burst)
 			end
 			body.model.Parent = workspace
