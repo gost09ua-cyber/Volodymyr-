@@ -683,8 +683,8 @@ end
 function Props.mannequin(parent, cf, alive)
 	local m = model(parent, "Mannequin")
 	local V, A = Vector3.new, CFrame.Angles
-	local skin = if alive then C(196, 186, 172) else C(176, 164, 148)
-	local SEAM, HOLE, BLOOD = C(40, 32, 30), C(6, 3, 3), C(84, 10, 8)
+	local skin = if alive then C(104, 96, 82) else C(112, 106, 94)
+	local SEAM, HOLE, BLOOD = C(26, 20, 18), C(1, 0, 0), C(58, 6, 5)
 	local base = cf * CFrame.new(0, 0.2, 0)
 	local root = part(m, "Root", V(0.4, 0.4, 0.4), base, skin, M.SmoothPlastic, { Transparency = 1, CanCollide = false })
 	local pieces = {}
@@ -698,7 +698,8 @@ function Props.mannequin(parent, cf, alive)
 		end
 	end
 	local function add(holder, joint, size, off, color, round, name)
-		local p = part(holder, name or "Limb", size, base, color or skin, M.SmoothPlastic, { CanCollide = false, CanTouch = false })
+		-- шкіра — брудний потрісканий гіпс; очниці й рот не відбивають світла, тому здаються бездонними
+		local p = part(holder, name or "Limb", size, base, color or skin, if color == HOLE then M.Neon elseif color then M.SmoothPlastic else M.Plaster, { CanCollide = false, CanTouch = false })
 		if round then
 			local mesh = Instance.new("SpecialMesh")
 			mesh.MeshType = Enum.MeshType.Sphere
@@ -716,10 +717,10 @@ function Props.mannequin(parent, cf, alive)
 		return p
 	end
 	-- тулуб із видимими швами
-	add(m, "hips", V(1.75, 1.15, 1.1), CFrame.new(0, 0.05, 0), nil, true)
-	add(m, "chest", V(1.15, 1.3, 0.85), CFrame.new(0, 0.55, 0), nil, true)
+	add(m, "hips", V(1.5, 1.2, 0.95), CFrame.new(0, 0.05, 0), nil, true)
+	add(m, "chest", V(1.12, 1.6, 0.75), CFrame.new(0, 0.55, 0), nil, true)
 	add(m, "chest", V(1.05, 0.12, 0.8), CFrame.new(0, 0.32, 0), SEAM, true)
-	add(m, "chest", V(1.95, 1.75, 1.15), CFrame.new(0, 1.5, 0), nil, true)
+	add(m, "chest", V(1.8, 1.9, 0.98), CFrame.new(0, 1.5, 0), nil, true)
 	add(m, "chest", V(0.06, 1.1, 0.1), CFrame.new(0.25, 1.4, -0.55) * A(0, 0, 0.35), SEAM)
 	add(m, "chest", V(0.05, 0.6, 0.1), CFrame.new(-0.05, 1.75, -0.55) * A(0, 0, -0.6), SEAM)
 	add(m, "chest", V(0.46, 0.8, 0.46), CFrame.new(0, 2.4, 0), nil, true)
@@ -755,17 +756,17 @@ function Props.mannequin(parent, cf, alive)
 	add(head, "head", V(0.04, 0.36, 0.06), CFrame.new(-0.02, 1.2, -0.56) * A(0.2, 0, -0.7), HOLE)
 	for i = 1, 2 do
 		local hand = "hand" .. i
-		add(m, "up" .. i, V(0.6, 0.6, 0.6), CFrame.new(), SEAM, true)
-		add(m, "up" .. i, V(0.5, 1.7, 0.52), CFrame.new(0, -0.8, 0), nil, true)
-		add(m, "fore" .. i, V(0.4, 0.4, 0.4), CFrame.new(), SEAM, true)
-		add(m, "fore" .. i, V(0.4, 1.7, 0.42), CFrame.new(0, -0.8, 0), nil, true)
+		add(m, "up" .. i, V(0.48, 0.48, 0.48), CFrame.new(), SEAM, true)
+		add(m, "up" .. i, V(0.42, 1.85, 0.44), CFrame.new(0, -0.8, 0), nil, true)
+		add(m, "fore" .. i, V(0.34, 0.34, 0.34), CFrame.new(), SEAM, true)
+		add(m, "fore" .. i, V(0.33, 1.85, 0.35), CFrame.new(0, -0.8, 0), nil, true)
 		add(m, hand, V(0.44, 0.6, 0.2), CFrame.new(0, -0.2, 0), if alive then BLOOD else nil, true, "Hand")
 		for k = -1, 1 do
 			add(m, hand, V(0.09, if alive then 0.95 else 0.55, 0.1), CFrame.new(k * 0.14, if alive then -0.8 else -0.6, -0.04) * A(0.18, 0, k * 0.16), if alive then BLOOD else nil, true)
 		end
-		add(m, "thigh" .. i, V(0.72, 1.85, 0.76), CFrame.new(0, -0.8, 0), nil, true)
-		add(m, "shin" .. i, V(0.5, 0.5, 0.5), CFrame.new(), SEAM, true)
-		add(m, "shin" .. i, V(0.52, 1.85, 0.56), CFrame.new(0, -0.82, 0), nil, true)
+		add(m, "thigh" .. i, V(0.6, 2, 0.64), CFrame.new(0, -0.8, 0), nil, true)
+		add(m, "shin" .. i, V(0.4, 0.4, 0.4), CFrame.new(), SEAM, true)
+		add(m, "shin" .. i, V(0.42, 2, 0.46), CFrame.new(0, -0.82, 0), nil, true)
 		add(m, "foot" .. i, V(0.5, 0.34, 1.1), CFrame.new(0, 0, -0.25), nil, true)
 	end
 	if alive then
