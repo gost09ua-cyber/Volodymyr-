@@ -165,6 +165,17 @@ Terima kasih sudah bermain!
 Kembali ke lobi: {1} dtk
 Gerbang terbuka dalam {1} dtk
 Kunci utama
+LOBI ADMIN
+TERBANG
+KECEPATAN
+LOMPAT
+ABADI
+RAKSASA
+TAK TERLIHAT
+TEMBUS DINDING
+CAHAYA
+RESET
+Kamu menang! Sekarang kamu admin. Perintah chat: /cmds
 Label
 Gas
 BAGIAN 1: SIF MALAM

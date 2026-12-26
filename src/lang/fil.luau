@@ -165,6 +165,17 @@ Salamat sa paglalaro!
 Babalik sa lobby: {1} s
 Bubukas ang tarangkahan sa loob ng {1} s
 Pangunahing susi
+ADMIN LOBBY
+LIPAD
+BILIS
+TALON
+IMORTAL
+HIGANTE
+DI-NAKIKITA
+TAGOS SA PADER
+KINANG
+I-RESET
+Nanalo ka! Admin ka na. Mga utos sa chat: /cmds
 Mga tag
 Gas
 ]==]

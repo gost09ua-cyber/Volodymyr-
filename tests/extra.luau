@@ -79,7 +79,7 @@ elseif what == "reserved" then
 	local m = Match.current
 	m:endChoice(a, "lobby")
 	run(1)
-	assert(#Mock.teleports == 1 and #Mock.teleports[1].players == 1 and Mock.teleports[1].options == nil, "не повернуло в лобі того, хто вибрав")
+	assert(#Mock.teleports == 1 and #Mock.teleports[1].players == 1 and Mock.teleports[1].options._p.Data.admin == false, "не повернуло в лобі того, хто вибрав")
 	Mock.removePlayer(a)
 	m:endChoice(b, "again")
 	m:endChoice(late, "again")
@@ -191,6 +191,64 @@ elseif what == "buttons" then
 		end
 		run(m.plan.Pressure + 1)
 	end
+elseif what == "admin" then
+	-- нагорода лише переможцям; сили діють у лобі й не йдуть у матч
+	local a, b = Mock.addPlayer("Anna"), Mock.addPlayer("Bob")
+	local Admin = server.require(Mock.serverTree:FindFirstChild("Admin"))
+	local remote = Mock.service("ReplicatedStorage"):FindFirstChild("Remotes"):FindFirstChild("Admin")
+	local function hum(p)
+		return p.Character:FindFirstChildOfClass("Humanoid")
+	end
+	Admin.command(a, "/speed 200")
+	remote.OnServerEvent:Fire(a, "Fly")
+	assert(not a:GetAttribute("AdminFly") and hum(a).WalkSpeed ~= 200, "сили без права адміна")
+	for _, won in { false, true } do
+		onPad(a, 0)
+		run(23)
+		local m = Match.current
+		assert(m and m.records[a], "матч не почався")
+		assert(not a:GetAttribute("Admin"), "адмін пішов у матч")
+		if won then
+			m.records[a].escaped = true
+		else
+			m.records[a].alive = false
+		end
+		m:checkEnd()
+		m:endChoice(a, "admin")
+		run(1)
+		assert((a:GetAttribute("Admin") == true) == won, "адмін не за перемогу")
+		if not won then
+			m:endChoice(a, "lobby")
+			run(1)
+		end
+	end
+	assert(a.Character.Head:FindFirstChild("AdminTag"), "немає напису над головою")
+	Admin.command(a, "/speed 9999")
+	assert(hum(a).WalkSpeed == 300 and a:GetAttribute("AdminSpeed"))
+	Admin.command(a, "/speed nan")
+	assert(hum(a).WalkSpeed == 60)
+	Admin.command(a, "/tp bo")
+	assert((a.Character.HumanoidRootPart.Position - b.Character.HumanoidRootPart.Position).Magnitude < 6, "/tp")
+	for _, power in { "Fly", "Jump", "God", "Giant", "Ghost", "Noclip", "Glow" } do
+		remote.OnServerEvent:Fire(a, power)
+		run(0.4)
+		assert(a:GetAttribute("Admin" .. power), power)
+	end
+	remote.OnServerEvent:Fire(a, { 1 })
+	remote.OnServerEvent:Fire(a, "Nothing")
+	onPad(a, 0)
+	run(23)
+	assert(Match.current and not a:GetAttribute("Admin") and not a:GetAttribute("AdminFly"), "сили лишились у матчі")
+	-- на справжньому сервері: право приїжджає лише з нашого місця
+	Mock.teleportData = { admin = true }
+	Mock.sourcePlace = 7
+	local x = Mock.addPlayer("X")
+	run(0.5)
+	assert(not x:GetAttribute("Admin"), "адмін із чужого місця")
+	Mock.sourcePlace = 42
+	local y = Mock.addPlayer("Y")
+	run(0.5)
+	assert(y:GetAttribute("Admin"), "нагорода загубилась дорогою")
 elseif what == "leave" then
 	local a, b = Mock.addPlayer("A"), Mock.addPlayer("B")
 	onPad(a, 0)

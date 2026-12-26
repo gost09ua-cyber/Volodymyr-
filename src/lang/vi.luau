@@ -165,6 +165,17 @@ Cảm ơn bạn đã chơi!
 Trở về sảnh sau: {1} giây
 Cổng mở sau {1} giây
 Chìa khóa chính
+SẢNH ADMIN
+BAY
+TỐC ĐỘ
+NHẢY
+BẤT TỬ
+KHỔNG LỒ
+TÀNG HÌNH
+XUYÊN TƯỜNG
+PHÁT SÁNG
+ĐẶT LẠI
+Bạn đã thắng! Giờ bạn là admin. Lệnh trò chuyện: /cmds
 Thẻ
 Khí ga
 PHẦN 1: CA ĐÊM

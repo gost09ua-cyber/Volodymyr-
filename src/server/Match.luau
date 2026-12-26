@@ -1437,21 +1437,22 @@ function Match:checkEnd()
 		end
 	end
 	self.running = false
-	self.votes = {}
+	self.votes, self.won = {}, #escaped > 0
 	self:broadcast("Ending", #escaped > 0, escaped, math.floor(self.clock), Config.EndTime)
 	task.delay(if next(self.records) then Config.EndTime else 0, function()
 		self:destroy()
 	end)
 end
 
--- вибір після фіналу: "again" — ще раз тією ж командою, "lobby" — одразу в лобі
+-- вибір після фіналу: "again" — ще раз тією ж командою, "lobby" — одразу в лобі,
+-- "admin" — у лобі з правами адміна (лише якщо команда втекла)
 function Match:endChoice(player, choice)
 	if self.running or self.destroyed or not self.records[player] then
 		return
 	end
-	if choice == "lobby" then
+	if choice == "lobby" or (choice == "admin" and self.won) then
 		self:release(player)
-		self.onDone({ player }, {}, self.level)
+		self.onDone({ player }, {}, self.level, choice == "admin")
 		self:remove(player) -- сам перерахує голоси решти
 		return
 	elseif choice == "again" then

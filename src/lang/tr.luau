@@ -165,6 +165,17 @@ Oynadığın için teşekkürler!
 Lobiye dönüş: {1} sn
 Kapı {1} sn sonra açılacak
 Ana anahtar
+YÖNETİCİ LOBİSİ
+UÇUŞ
+HIZ
+ZIPLAMA
+ÖLÜMSÜZLÜK
+DEV
+GÖRÜNMEZ
+DUVARDAN GEÇ
+PARILTI
+SIFIRLA
+Kazandın! Artık yöneticisin. Sohbet komutları: /cmds
 Künyeler
 Gaz
 BÖLÜM 1: GECE NÖBETİ

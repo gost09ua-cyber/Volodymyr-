@@ -165,6 +165,17 @@ Ačiū, kad žaidei!
 Grįžimas į fojė: {1} s
 Vartai atsidarys po {1} s
 Pagrindinis raktas
+ADMINO FOJĖ
+SKRYDIS
+GREITIS
+ŠUOLIS
+NEMIRTINGUMAS
+MILŽINAS
+NEMATOMAS
+KIAURAI SIENAS
+ŠVYTĖJIMAS
+ATSTATYTI
+Tu laimėjai! Dabar esi adminas. Pokalbio komandos: /cmds
 Kortelės
 Dujos
 ]==]

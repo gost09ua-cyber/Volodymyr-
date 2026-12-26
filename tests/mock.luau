@@ -284,7 +284,10 @@ function methods:SetTeleportData(d)
 	self._p.Data = d
 end
 function methods:GetJoinData()
-	return { TeleportData = Mock.teleportData }
+	return { TeleportData = Mock.teleportData, SourcePlaceId = Mock.sourcePlace }
+end
+function methods:ScaleTo(n)
+	self._p.Scale = n
 end
 function methods:LoadCharacter()
 	Mock.spawnCharacter(self)

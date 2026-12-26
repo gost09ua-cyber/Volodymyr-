@@ -165,6 +165,17 @@ Aitäh mängimast!
 Tagasi fuajeesse: {1} s
 Värav avaneb {1} s pärast
 Peavõti
+ADMINI FUAJEE
+LENDAMINE
+KIIRUS
+HÜPE
+SUREMATUS
+HIIGLANE
+NÄHTAMATU
+LÄBI SEINTE
+HELENDUS
+LÄHTESTA
+Sa võitsid! Nüüd oled admin. Vestluse käsud: /cmds
 Sildid
 Gaas
 ]==]

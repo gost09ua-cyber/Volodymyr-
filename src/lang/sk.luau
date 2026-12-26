@@ -165,6 +165,17 @@ ODÍSŤ Z HRY
 Návrat do lobby: {1} s
 Brána sa otvorí o {1} s
 Hlavný kľúč
+ADMIN LOBBY
+LIETANIE
+RÝCHLOSŤ
+SKOK
+NESMRTEĽNOSŤ
+OBOR
+NEVIDITEĽNOSŤ
+CEZ STENY
+ŽIARA
+RESET
+Výhra! Teraz si admin. Príkazy do chatu: /cmds
 Štítky
 Plyn
 ]==]

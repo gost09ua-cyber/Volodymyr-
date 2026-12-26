@@ -165,6 +165,17 @@ Danke fürs Spielen!
 Zurück zur Lobby: {1} s
 Das Tor öffnet sich in {1} s
 Hauptschlüssel
+ADMIN-LOBBY
+FLIEGEN
+TEMPO
+SPRUNG
+UNSTERBLICH
+RIESE
+UNSICHTBAR
+DURCH WÄNDE
+LEUCHTEN
+ZURÜCKSETZEN
+Gewonnen! Du bist jetzt Admin. Chatbefehle: /cmds
 Marken
 Gas
 TEIL 1: NACHTSCHICHT

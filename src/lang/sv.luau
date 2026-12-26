@@ -165,6 +165,17 @@ Tack för att du spelade!
 Tillbaka till lobbyn: {1} s
 Porten öppnas om {1} s
 Huvudnyckel
+ADMINLOBBY
+FLYG
+FART
+HOPP
+ODÖDLIG
+JÄTTE
+OSYNLIG
+GENOM VÄGGAR
+GLÖD
+ÅTERSTÄLL
+Du vann! Nu är du admin. Chattkommandon: /cmds
 Brickor
 Gas
 ]==]

@@ -165,6 +165,17 @@ Mulțumim că ai jucat!
 Înapoi în lobby: {1} s
 Poarta se deschide în {1} s
 Cheia principală
+LOBBY ADMIN
+ZBOR
+VITEZĂ
+SALT
+NEMURITOR
+URIAȘ
+INVIZIBIL
+PRIN PEREȚI
+STRĂLUCIRE
+RESETEAZĂ
+Ai câștigat! Acum ești admin. Comenzi de chat: /cmds
 Ecusoane
 Gaz
 ]==]

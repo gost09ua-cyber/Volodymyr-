@@ -165,6 +165,17 @@ Bedankt voor het spelen!
 Terug naar de lobby: {1} s
 De poort gaat open over {1} s
 Hoofdsleutel
+ADMIN-LOBBY
+VLIEGEN
+SNELHEID
+SPRONG
+ONSTERFELIJK
+REUS
+ONZICHTBAAR
+DOOR MUREN
+GLOED
+RESETTEN
+Gewonnen! Je bent nu admin. Chatcommando's: /cmds
 Labels
 Gas
 ]==]

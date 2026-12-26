@@ -165,6 +165,17 @@ Faleminderit që luajte!
 Kthimi në lobi: {1} s
 Porta hapet për {1} s
 Çelësi kryesor
+LOBI E ADMINIT
+FLUTURIM
+SHPEJTËSI
+KËRCIM
+PAVDEKËSI
+GJIGANT
+I PADUKSHËM
+PËRMES MUREVE
+SHKËLQIM
+RIVENDOS
+Fitove! Tani je admin. Komandat e bisedës: /cmds
 Etiketat
 Gazi
 ]==]

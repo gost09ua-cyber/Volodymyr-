@@ -165,6 +165,17 @@ Hvala na igranju!
 Povratak u lobi: {1} s
 Vrata se otvaraju za {1} s
 Glavni ključ
+ADMIN LOBI
+LET
+BRZINA
+SKOK
+BESMRTNOST
+DIV
+NEVIDLJIV
+KROZ ZIDOVE
+SJAJ
+RESETIRAJ
+Pobijedio si! Sada si admin. Naredbe za chat: /cmds
 Pločice
 Plin
 ]==]

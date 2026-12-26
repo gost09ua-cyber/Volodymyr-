@@ -165,6 +165,17 @@ Tak for spillet!
 Tilbage til lobbyen: {1} s
 Porten åbner om {1} s
 Hovednøgle
+ADMIN-LOBBY
+FLYV
+FART
+HOP
+UDØDELIG
+KÆMPE
+USYNLIG
+GENNEM VÆGGE
+GLØD
+NULSTIL
+Du vandt! Nu er du admin. Chatkommandoer: /cmds
 Skilte
 Gas
 ]==]

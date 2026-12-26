@@ -165,6 +165,17 @@ Köszönjük a játékot!
 Vissza a lobbiba: {1} mp
 A kapu {1} mp múlva nyílik
 Főkulcs
+ADMIN LOBBI
+REPÜLÉS
+SEBESSÉG
+UGRÁS
+HALHATATLAN
+ÓRIÁS
+LÁTHATATLAN
+FALAKON ÁT
+RAGYOGÁS
+VISSZAÁLLÍTÁS
+Nyertél! Mostantól admin vagy. Chatparancsok: /cmds
 Táblák
 Gáz
 ]==]

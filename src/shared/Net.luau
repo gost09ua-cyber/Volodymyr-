@@ -6,7 +6,7 @@ local Players = game:GetService("Players")
 
 local NAMES = {
 	-- клієнт -> сервер
-	"ToggleLight", "SetMode", "TryCode", "StartNow", "SetDifficulty", "EndChoice",
+	"ToggleLight", "SetMode", "TryCode", "StartNow", "SetDifficulty", "EndChoice", "Admin",
 	-- сервер -> клієнт
 	"Msg", "State", "Caught", "Ending", "OpenSafe", "Event", "MatchBegin", "Page", "Radio", "Travel", "Votes",
 }

@@ -165,6 +165,17 @@ Obrigado por jogar!
 Volta ao lobby: {1} s
 O portão abre em {1} s
 Chave mestra
+LOBBY DE ADMIN
+VOAR
+VELOCIDADE
+PULO
+IMORTAL
+GIGANTE
+INVISÍVEL
+ATRAVESSAR PAREDES
+BRILHO
+REDEFINIR
+Você venceu! Agora você é admin. Comandos do chat: /cmds
 Plaquetas
 Gás
 PARTE 1: TURNO DA NOITE

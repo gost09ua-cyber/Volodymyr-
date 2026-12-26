@@ -165,6 +165,17 @@ SALIR DEL JUEGO
 Vuelta al lobby: {1} s
 La puerta se abre en {1} s
 Llave maestra
+LOBBY DE ADMIN
+VOLAR
+VELOCIDAD
+SALTO
+INMORTAL
+GIGANTE
+INVISIBLE
+ATRAVESAR MUROS
+BRILLO
+REINICIAR
+¡Has ganado! Ahora eres admin. Comandos del chat: /cmds
 Placas
 Gas
 PARTE 1: TURNO DE NOCHE
