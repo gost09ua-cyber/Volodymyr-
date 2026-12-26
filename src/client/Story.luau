@@ -132,7 +132,7 @@ end
 -- ===== підказки =====
 local told = {}
 local lampHint = false -- зараз на екрані підказка «увімкни...»
-function Story.hint(str, once)
+function Story.hint(str, once, about)
 	if once then
 		if told[once] then
 			return false
@@ -142,7 +142,7 @@ function Story.hint(str, once)
 	hintToken += 1
 	local mine = hintToken
 	hint.Text = "ПІДКАЗКА: " .. str
-	lampHint = string.find(str, "Увімкни", 1, true) ~= nil
+	lampHint = about == "lamp"
 	hint.Visible = true
 	task.delay(7, function()
 		if mine == hintToken then
@@ -171,7 +171,7 @@ local function watchHints()
 			if workspace:GetAttribute("Calm") then
 				-- ефір: учимо лише знімати
 				if not lit then
-					Story.hint(if keyboard then "[F] Увімкни камеру" else "Увімкни камеру")
+					Story.hint(if keyboard then "[F] Увімкни камеру" else "Увімкни камеру", nil, "lamp")
 				else
 					Story.hint("Підійди ближче й тримай камеру рівно", "shot")
 				end
@@ -187,7 +187,7 @@ local function watchHints()
 				said = Story.hint("Вона близько. Присядь і вимкни ліхтарик", "near")
 			elseif not lit then
 				local what = if camera then "Увімкни камеру" else "Увімкни ліхтарик"
-				said = Story.hint(if keyboard then "[F] " .. what else what, "light")
+				said = Story.hint(if keyboard then "[F] " .. what else what, "light", "lamp")
 			end
 			if not said and not workspace:GetAttribute("MapFound") then
 				said = Story.hint("Знайди мапу: вона світиться блакитним", "findmap")
