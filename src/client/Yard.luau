@@ -168,7 +168,7 @@ function Yard.init()
 			local l = lamp:FindFirstChildOfClass("PointLight")
 			if l then
 				local n = math.noise(now * 5, i * 7.3)
-				l.Brightness = if n > 0.42 then 0.25 else 1.5 + n * 0.5
+				l.Brightness = (if n > 0.42 then 0.15 else 1 + n * 0.3) * (lamp:GetAttribute("Base") or 1.5)
 			end
 		end
 		if now > sirenAt then
@@ -177,7 +177,7 @@ function Yard.init()
 				local on = (now * 1.7 + (s:GetAttribute("Phase") or 0) * 0.5) % 1 < 0.45
 				local l = s:FindFirstChildOfClass("PointLight")
 				if l then
-					l.Brightness = if on then 3 else 0
+					l.Brightness = if on then 1.8 else 0
 				end
 				s.Transparency = if on then 0 else 0.6
 			end

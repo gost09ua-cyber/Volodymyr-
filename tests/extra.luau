@@ -157,7 +157,7 @@ elseif what == "bag" then
 	local before = rec.battery
 	run(2)
 	assert(rec.battery < before and Mock.service("Lighting").NightVision.Enabled, "камера не працює")
-	assert(hud.Match.Touch.Light.Text == "КАМЕРА", "кнопка не змінилась")
+	assert(hud.Match.Touch.Light.Text == "CAMERA", "кнопка не змінилась") -- переклад англійською
 	m:setHand(p, "сокира")
 	m:setHand(p, nil)
 	assert(rec.hand == "camera", "чужа річ у руках")

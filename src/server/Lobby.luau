@@ -73,10 +73,10 @@ local function fence(folder, cf, length)
 	part(folder, "FenceBase", Vector3.new(length, 3.4, 1.8), cf * CFrame.new(0, 1.7, 0), BRICK, M.Brick)
 	part(folder, "FenceCap", Vector3.new(length, 0.4, 2.3), cf * CFrame.new(0, 3.6, 0), STONE, M.Limestone)
 	for _, y in { 4.6, 9.4 } do
-		part(folder, "FenceRail", Vector3.new(length, 0.3, 0.3), cf * CFrame.new(0, y, 0), IRON, M.CorrodedMetal)
+		part(folder, "FenceRail", Vector3.new(length, 0.3, 0.3), cf * CFrame.new(0, y, 0), IRON, M.Metal)
 	end
 	for i = 0, length // 3 do
-		part(folder, "FenceBar", Vector3.new(0.28, 7, 0.28), cf * CFrame.new(-length / 2 + i * 3, 7.2, 0), IRON, M.CorrodedMetal, { CastShadow = false })
+		part(folder, "FenceBar", Vector3.new(0.28, 7, 0.28), cf * CFrame.new(-length / 2 + i * 3, 7.2, 0), IRON, M.Metal, { CastShadow = false })
 	end
 	for i = 0, length // 24 do
 		part(folder, "FencePost", Vector3.new(2.6, 12, 2.6), cf * CFrame.new(-length / 2 + i * 24, 6, 0), BRICK, M.Brick)
@@ -116,19 +116,19 @@ local function gates(folder)
 		-- стулка воріт: клієнт відчиняє її під час прольоту камери
 		local leaf = Instance.new("Model")
 		leaf.Name = if side < 0 then "GateL" else "GateR"
-		local hinge = part(leaf, "Hinge", Vector3.new(0.6, 14, 0.6), at(side * 11, 7.4, 78), IRON, M.CorrodedMetal)
+		local hinge = part(leaf, "Hinge", Vector3.new(0.6, 14, 0.6), at(side * 11, 7.4, 78), IRON, M.Metal)
 		leaf.PrimaryPart = hinge
 		for k = 1, 7 do
 			local x = side * (11 - k * 1.5)
-			part(leaf, "Bar", Vector3.new(0.35, 12 + k * 0.5, 0.35), at(x, 6.6 + k * 0.25, 78), IRON, M.CorrodedMetal)
-			part(leaf, "Spike", Vector3.new(0.6, 0.6, 0.6), at(x, 13 + k * 0.5, 78) * CFrame.Angles(0.8, 0, 0.8), IRON, M.CorrodedMetal)
+			part(leaf, "Bar", Vector3.new(0.35, 12 + k * 0.5, 0.35), at(x, 6.6 + k * 0.25, 78), IRON, M.Metal)
+			part(leaf, "Spike", Vector3.new(0.6, 0.6, 0.6), at(x, 13 + k * 0.5, 78) * CFrame.Angles(0.8, 0, 0.8), IRON, M.Metal)
 		end
 		for _, y in { 1.6, 7, 11.6 } do
-			part(leaf, "Rail", Vector3.new(11, 0.5, 0.5), at(side * 5.5, y, 78), IRON, M.CorrodedMetal)
+			part(leaf, "Rail", Vector3.new(11, 0.5, 0.5), at(side * 5.5, y, 78), IRON, M.Metal)
 		end
 		leaf.Parent = folder
 	end
-	part(folder, "Arch", Vector3.new(24, 0.5, 0.5), at(0, 18, 78), IRON, M.CorrodedMetal)
+	part(folder, "Arch", Vector3.new(24, 0.5, 0.5), at(0, 18, 78), IRON, M.Metal)
 	local sign = part(folder, "ArchSign", Vector3.new(18, 3, 0.4), at(0, 19.8, 78), C(16, 14, 14), M.Metal)
 	Props.text(sign, Enum.NormalId.Front, "ТИХА ГАВАНЬ", C(200, 188, 150))
 	Props.text(sign, Enum.NormalId.Back, "ТИХА ГАВАНЬ", C(200, 188, 150))
@@ -210,8 +210,8 @@ local function fountain(folder)
 			part(folder, "BenchBack", Vector3.new(7, 0.6, 0.2), b * CFrame.new(0, 2.7 + k * 0.75, 1.15 + k * 0.12), C(74, 52, 36), M.WoodPlanks)
 		end
 		for _, x in { -3, 3 } do
-			part(folder, "BenchLeg", Vector3.new(0.4, 1.9, 2.2), b * CFrame.new(x, 0.95, 0), IRON, M.CorrodedMetal)
-			part(folder, "BenchArm", Vector3.new(0.4, 0.3, 2.2), b * CFrame.new(x, 3.1, 0), IRON, M.CorrodedMetal)
+			part(folder, "BenchLeg", Vector3.new(0.4, 1.9, 2.2), b * CFrame.new(x, 0.95, 0), IRON, M.Metal)
+			part(folder, "BenchArm", Vector3.new(0.4, 0.3, 2.2), b * CFrame.new(x, 3.1, 0), IRON, M.Metal)
 			seat(folder, b * CFrame.new(x / 2, 2.05, 0))
 		end
 	end
@@ -257,7 +257,7 @@ local function swing(folder, x, doll)
 		return p
 	end
 	for _, side in { -1.5, 1.5 } do
-		weld(part(m, "Chain", Vector3.new(0.14, 9.6, 0.14), at(x + side, 7.7, 34), IRON, M.CorrodedMetal))
+		weld(part(m, "Chain", Vector3.new(0.14, 9.6, 0.14), at(x + side, 7.7, 34), IRON, M.Metal))
 	end
 	if doll then
 		weld(part(m, "DollBody", Vector3.new(1.2, 1.8, 0.8), at(x, 3.9, 34), C(120, 40, 44), M.Fabric))
@@ -306,7 +306,7 @@ end
 -- швидка: можна зайти ззаду, сісти поруч із ношами або за кермо
 local function ambulance(folder)
 	local car = at(48, 0, -4) * CFrame.Angles(0, -0.85, 0)
-	local WHITE, RED = C(176, 174, 164), C(140, 22, 20)
+	local WHITE, RED = C(112, 112, 106), C(130, 20, 18)
 	local function p(name, x, y, z, sx, sy, sz, color, material, extra)
 		return part(folder, name, Vector3.new(sx, sy, sz), car * CFrame.new(x, y, z), color, material, extra)
 	end
@@ -359,13 +359,14 @@ local function ambulance(folder)
 	CollectionService:AddTag(screen, "YardLamp")
 	Props.light(screen, C(80, 255, 140), 10, 1)
 	local lamp = p("CabinLamp", 0, 10.3, 4, 1.2, 0.2, 4, C(230, 240, 240), M.Neon)
-	Props.light(lamp, C(210, 230, 235), 16, 1.2)
+	Props.light(lamp, C(200, 220, 225), 13, 0.5)
+	lamp:SetAttribute("Base", 0.5)
 	CollectionService:AddTag(lamp, "YardLamp")
 	p("Step", 0, 1, 11.8, 6, 0.4, 1.6, IRON, M.DiamondPlate)
 	for k, x in { -2.4, 2.4 } do
 		local col = if k == 1 then C(255, 30, 24) else C(40, 90, 255)
 		local siren = p("Siren", x, 11.1, -5.6, 2.6, 0.7, 1.2, col, M.Neon)
-		Props.light(siren, col, 34, 2)
+		Props.light(siren, col, 28, 1.6)
 		siren:SetAttribute("Phase", k)
 		CollectionService:AddTag(siren, "YardSiren")
 	end
@@ -424,7 +425,7 @@ local function facade(folder)
 	CollectionService:AddTag(lamp, "YardLamp")
 	local sign = part(folder, "Sign", Vector3.new(46, 9, 0.6), at(0, 41, -63.4), C(16, 14, 14), M.Metal)
 	Props.text(sign, Enum.NormalId.Back, Config.Title, C(210, 30, 24))
-	Props.light(sign, C(255, 40, 30), 40, 1.6)
+	Props.light(sign, C(255, 40, 30), 34, 1)
 end
 
 -- бруківка від воріт повз фонтан і до кожного майданчика
@@ -439,7 +440,7 @@ local function roads(folder)
 	end
 	road(14, 36, 0, 60)
 	road(14, 10, 0, -12.5, 0.03)
-	part(folder, "Path", Vector3.new(96, 0.2, 11), at(0, 0.035, -22.5), ROAD, M.Cobblestone)
+	part(folder, "Path", Vector3.new(96, 0.2, 13.4), at(0, 0.035, -23.7), ROAD, M.Cobblestone)
 	part(folder, "Curb", Vector3.new(41, 0.4, 0.6), at(-27.5, 0.1, -16.7), STONE, M.Limestone)
 	part(folder, "Curb", Vector3.new(41, 0.4, 0.6), at(27.5, 0.1, -16.7), STONE, M.Limestone)
 end
@@ -449,12 +450,11 @@ local function buildPads(folder)
 		local x = (i - (Config.PadCount + 1) / 2) * 24
 		local pos = O + Vector3.new(x, 0.15, -38)
 		local cf = CFrame.new(pos)
-		part(folder, "Path", Vector3.new(9, 0.2, 4), cf * CFrame.new(0, -0.1, PAD / 2 + 1.4), ROAD, M.Cobblestone)
 		-- суцільна кам'яна плита (трави крізь неї не видно) з червоною світляною рамкою
 		part(folder, "PadBase", Vector3.new(PAD + 1.4, 0.5, PAD + 1.4), cf * CFrame.new(0, -0.05, 0), C(84, 80, 76), M.Limestone)
 		local floor = part(folder, "Pad", Vector3.new(PAD - 1.2, 0.2, PAD - 1.2), cf * CFrame.new(0, 0.24, 0), C(44, 40, 40), M.Slate)
-		local number = Props.text(floor, Enum.NormalId.Top, tostring(i), C(190, 34, 28))
-		number.Rotation = 180
+		local number = Props.text(floor, Enum.NormalId.Top, tostring(i), C(230, 60, 46))
+		number.Parent.LightInfluence = 0
 		local strips = {}
 		for k = 0, 3 do
 			local s = part(folder, "PadGlow", Vector3.new(PAD, 0.24, 0.5), cf * CFrame.Angles(0, k * math.pi / 2, 0) * CFrame.new(0, 0.26, PAD / 2 - 0.3), C(170, 26, 20), M.Neon)
@@ -463,7 +463,7 @@ local function buildPads(folder)
 		local light = Props.light(floor, C(255, 50, 40), 18, 1.2)
 		-- навіс на двох стовпах, під ним табло й ліхтар
 		for _, sx in { -PAD / 2, PAD / 2 } do
-			part(folder, "GatePost", Vector3.new(1, 13, 1), cf * CFrame.new(sx, 6.5, -PAD / 2), IRON, M.CorrodedMetal)
+			part(folder, "GatePost", Vector3.new(1, 13, 1), cf * CFrame.new(sx, 6.5, -PAD / 2), IRON, M.Metal)
 			part(folder, "GateFoot", Vector3.new(2, 1.6, 2), cf * CFrame.new(sx, 0.8, -PAD / 2), STONE, M.Limestone)
 		end
 		part(folder, "PadRoof", Vector3.new(PAD + 4, 0.5, 6), cf * CFrame.new(0, 15.2, -PAD / 2 + 1.6) * CFrame.Angles(0.24, 0, 0), C(34, 30, 30), M.CorrodedMetal)
@@ -495,9 +495,9 @@ function Lobby.build()
 	end
 	-- ліхтарі
 	for _, p in { { -11, 52 }, { 11, 52 }, { -24, -4 }, { 24, -4 }, { -50, -20 }, { 28, 24 } } do
-		part(folder, "Post", Vector3.new(0.6, 14, 0.6), at(p[1], 7, p[2]), IRON, M.CorrodedMetal)
-		part(folder, "PostFoot", Vector3.new(1.6, 1.4, 1.6), at(p[1], 0.7, p[2]), IRON, M.CorrodedMetal)
-		part(folder, "PostCap", Vector3.new(2.2, 0.4, 2.2), at(p[1], 15.4, p[2]), IRON, M.CorrodedMetal)
+		part(folder, "Post", Vector3.new(0.6, 14, 0.6), at(p[1], 7, p[2]), IRON, M.Metal)
+		part(folder, "PostFoot", Vector3.new(1.6, 1.4, 1.6), at(p[1], 0.7, p[2]), IRON, M.Metal)
+		part(folder, "PostCap", Vector3.new(2.2, 0.4, 2.2), at(p[1], 15.4, p[2]), IRON, M.Metal)
 		local bulb = part(folder, "Bulb", Vector3.new(1.3, 1.6, 1.3), at(p[1], 14.5, p[2]), C(255, 190, 110), M.Neon)
 		Props.light(bulb, C(255, 170, 90), 38, 1.5)
 		CollectionService:AddTag(bulb, "YardLamp")
