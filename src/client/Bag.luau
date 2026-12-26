@@ -22,7 +22,7 @@ local function viewfinder()
 	local film = make("Frame", { Name = "Film", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 0 }, Hud.matchFrame())
 	for _, x in { 0, 1 } do
 		for _, y in { 0, 1 } do
-			local px, py = 0.14 + x * 0.72, 0.16 + y * 0.6
+			local px, py = 0.27 + x * 0.46, 0.18 + y * 0.56
 			make("Frame", { Name = "Corner", AnchorPoint = Vector2.new(x, y), Position = UDim2.fromScale(px, py), Size = UDim2.new(0.05, 0, 0, 2), BackgroundColor3 = C(220, 255, 220), BorderSizePixel = 0 }, film)
 			make("Frame", { Name = "Corner", AnchorPoint = Vector2.new(x, y), Position = UDim2.fromScale(px, py), Size = UDim2.new(0, 2, 0.08, 0), BackgroundColor3 = C(220, 255, 220), BorderSizePixel = 0 }, film)
 		end

@@ -69,8 +69,8 @@ local function applyMood()
 			Lighting.OutdoorAmbient = C(190, 200, 190)
 			Lighting.FogEnd = 80
 		elseif calm then
-			Lighting.Ambient = C(128, 122, 110)
-			Lighting.OutdoorAmbient = C(128, 122, 110)
+			Lighting.Ambient = C(176, 168, 150)
+			Lighting.OutdoorAmbient = C(176, 168, 150)
 			Lighting.FogColor = C(20, 20, 18)
 			Lighting.FogEnd = 260
 		end
@@ -240,6 +240,7 @@ local EVENTS = {
 
 local function updateLamps(now)
 	local final = workspace:GetAttribute("Final") == true
+	local calm = workspace:GetAttribute("Calm") == true -- під час ефіру лампи світять тепло й на повну
 	local dark = now < World.blackoutUntil
 	for i, lamp in CollectionService:GetTagged("Lamp") do
 		local light = lamp:FindFirstChildOfClass("PointLight")
@@ -260,8 +261,8 @@ local function updateLamps(now)
 				level = 0
 			end
 			light.Enabled = level > 0.03
-			light.Brightness = base * level
-			light.Color = if final then C(255, 40, 30) else C(196, 214, 190)
+			light.Brightness = base * level * (if calm then 1.9 else 1)
+			light.Color = if final then C(255, 40, 30) elseif calm then C(255, 236, 200) else C(196, 214, 190)
 			lamp.Material = if level > 0.03 then Enum.Material.Neon else Enum.Material.SmoothPlastic
 			lamp.Color = if level > 0.03 then (if final then C(200, 30, 24) else C(170, 186, 166)) else C(52, 54, 50)
 		end

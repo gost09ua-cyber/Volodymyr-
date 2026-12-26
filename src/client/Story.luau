@@ -131,6 +131,7 @@ end
 
 -- ===== підказки =====
 local told = {}
+local lampHint = false -- зараз на екрані підказка «увімкни...»
 function Story.hint(str, once)
 	if once then
 		if told[once] then
@@ -141,6 +142,7 @@ function Story.hint(str, once)
 	hintToken += 1
 	local mine = hintToken
 	hint.Text = "ПІДКАЗКА: " .. str
+	lampHint = string.find(str, "Увімкни", 1, true) ~= nil
 	hint.Visible = true
 	task.delay(7, function()
 		if mine == hintToken then
@@ -252,6 +254,14 @@ function Story.init()
 	make("UICorner", { CornerRadius = UDim.new(0.25, 0) }, hint)
 	make("UIPadding", { PaddingLeft = UDim.new(0.02, 0), PaddingRight = UDim.new(0.02, 0), PaddingTop = UDim.new(0.1, 0), PaddingBottom = UDim.new(0.1, 0) }, hint)
 
+	-- увімкнув камеру чи ліхтарик: підказка про це більше не потрібна
+	for _, name in { "Film", "Light" } do
+		player:GetAttributeChangedSignal(name):Connect(function()
+			if player:GetAttribute(name) and lampHint then
+				hint.Visible = false
+			end
+		end)
+	end
 	Net.onClient("Page", Story.page)
 	Net.onClient("Radio", Story.radio)
 	player:GetAttributeChangedSignal("InMatch"):Connect(function()
