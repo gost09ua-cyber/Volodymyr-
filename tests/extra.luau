@@ -1,5 +1,5 @@
 --!nocheck
--- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | dolls | buttons | bag | turns | show | stats | retry | guide | work | steps | lobby | host
+-- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | dolls | buttons | bag | turns | show | stats | retry | guide | work | steps | lobby | host | arrive
 local process = require("@lune/process")
 local Mock = require("./mock")
 local V3 = require("@lune/roblox").Vector3
