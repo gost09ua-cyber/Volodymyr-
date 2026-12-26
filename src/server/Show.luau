@@ -92,7 +92,7 @@ local function hatch(parent)
 		leaves[x] = leaf
 		part(m, "Edge", Vector3.new(0.3, 0.35, 6.6), at * CFrame.new(x * 3.2, 0.2, 0), C(40, 38, 36), M.Metal, SOFT)
 	end
-	local sign = part(m, "Sign", Vector3.new(3.4, 0.08, 1.2), at * CFrame.new(0, 0.46, 1.7), C(120, 16, 14), M.Metal, SOFT)
+	local sign = part(m, "Sign", Vector3.new(1.2, 0.08, 3.4), at * CFrame.new(0, 0.46, 1.7) * CFrame.Angles(0, -math.pi / 2, 0), C(120, 16, 14), M.Metal, SOFT)
 	Props.text(sign, Enum.NormalId.Top, "Підвал", C(230, 220, 200))
 	local chain = {}
 	for i = 1, 9 do
@@ -102,7 +102,7 @@ local function hatch(parent)
 	local lamp = part(m, "LockLamp", Vector3.new(0.5, 0.3, 0.5), at * CFrame.new(0, 0.55, -2.2), C(255, 50, 36), M.Neon, SOFT)
 	Props.light(lamp, C(255, 60, 40), 10, 1)
 	return at.Position + Vector3.new(0, 1, 0), nil, function()
-		sign.CFrame *= CFrame.new(5, 0.1, 2) * CFrame.Angles(0, 0.7, 0)
+		sign.CFrame *= CFrame.new(2, -0.3, -5) * CFrame.Angles(0, 0.7, 0)
 		lamp:Destroy()
 		for i, c in chain do
 			c.CFrame *= CFrame.new(math.random(-20, 20) / 10, 0, (i - 5) * 0.6)

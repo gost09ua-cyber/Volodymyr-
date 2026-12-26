@@ -433,7 +433,7 @@ function MapBuilder.build(parent, valveCount, fuseCount)
 	end
 
 	-- місячне світло за виходом
-	local moon = part(folder, "Moon", Vector3.new(CELL * 2, 11, 0.4), CFrame.new(center(MapData.Porch, 5.5) + Vector3.new(0, 0, CELL / 2 - 0.2)), C(34, 46, 66), M.Neon)
+	local moon = part(folder, "Moon", Vector3.new(CELL * 2, 11, 0.4), CFrame.new(center(MapData.Porch, 5.5) + Vector3.new(0, 0, CELL / 2 - 0.2)), C(26, 30, 40), M.Neon)
 	Props.light(moon, C(160, 190, 235), 40, 1.5)
 
 	shuffle(out.valves)

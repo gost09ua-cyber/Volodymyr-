@@ -249,7 +249,7 @@ function Story.init()
 	page.Activated:Connect(function()
 		page.Visible = false
 	end)
-	radio = label({ Name = "Radio", Text = "", TextColor3 = C(190, 205, 215), TextStrokeTransparency = 1, TextTransparency = 1, Size = UDim2.fromScale(0.56, 0.05), Position = UDim2.fromScale(0.22, 0.62), ZIndex = 4 }, parent)
+	radio = label({ Name = "Radio", Text = "", TextColor3 = C(190, 205, 215), TextStrokeTransparency = 1, TextTransparency = 1, Size = if Hud.phone then UDim2.fromScale(0.36, 0.11) else UDim2.fromScale(0.56, 0.05), Position = if Hud.phone then UDim2.fromScale(0.32, 0.585) else UDim2.fromScale(0.22, 0.62), ZIndex = 4 }, parent)
 	hint = label({ Name = "Hint", Text = "", Visible = false, TextColor3 = C(255, 222, 150), BackgroundTransparency = 0.35, BackgroundColor3 = C(12, 10, 8), Size = UDim2.fromScale(0.38, 0.05), Position = UDim2.fromScale(0.325, 0.77), ZIndex = 4 }, parent)
 	make("UICorner", { CornerRadius = UDim.new(0.25, 0) }, hint)
 	make("UIPadding", { PaddingLeft = UDim.new(0.02, 0), PaddingRight = UDim.new(0.02, 0), PaddingTop = UDim.new(0.1, 0), PaddingBottom = UDim.new(0.1, 0) }, hint)
