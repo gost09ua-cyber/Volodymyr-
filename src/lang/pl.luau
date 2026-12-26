@@ -165,17 +165,6 @@ Dzięki za grę!
 Powrót do lobby: {1} s
 Brama otworzy się za {1} s
 Klucz główny
-LOBBY ADMINA
-LATANIE
-SZYBKOŚĆ
-SKOK
-NIEŚMIERTELNOŚĆ
-OLBRZYM
-NIEWIDZIALNOŚĆ
-PRZEZ ŚCIANY
-BLASK
-RESETUJ
-Wygrana! Teraz jesteś adminem. Komendy czatu: /cmds
 PLECAK
 plecak
 USTAWIENIA

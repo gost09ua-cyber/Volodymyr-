@@ -165,17 +165,6 @@ Merci d'avoir joué !
 Retour au lobby : {1} s
 Le portail s'ouvre dans {1} s
 Passe-partout
-LOBBY ADMIN
-VOLER
-VITESSE
-SAUT
-IMMORTEL
-GÉANT
-INVISIBLE
-PASSE-MURAILLE
-LUEUR
-RÉINITIALISER
-Gagné ! Tu es maintenant admin. Commandes du chat : /cmds
 SAC À DOS
 sac à dos
 PARAMÈTRES

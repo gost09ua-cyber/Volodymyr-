@@ -581,9 +581,9 @@ function Props.lift(parent, b, floor)
 	return {
 		model = m,
 		handle = panel,
-		-- генератор запрацював: ліфт ожив
-		power = function()
-			button.Color, digit.TextColor3, light.Enabled = C(70, 230, 110), C(255, 60, 40), true
+		-- генератор запрацював: ліфт ожив. Заглох — знову мертвий
+		power = function(on)
+			button.Color, digit.TextColor3, light.Enabled = if on then C(70, 230, 110) else C(60, 20, 16), if on then C(255, 60, 40) else C(80, 20, 16), on
 		end,
 	}
 end
@@ -918,7 +918,16 @@ function Props.generator(parent, b, fuses)
 	for i = 1, fuses do
 		slots[i] = part(m, "Slot", Vector3.new(1.5 / fuses, 1.1, 0.15), at(b, -0.4 + ((i - 0.5) / fuses - 0.5) * 2.9, 2.4, 3.12), C(50, 14, 10), M.SmoothPlastic)
 	end
-	return { model = m, panel = panel, slots = slots }
+	return {
+		model = m,
+		panel = panel,
+		-- перші n гнізд світяться
+		fill = function(n)
+			for i, slot in slots do
+				slot.Color, slot.Material = if i <= n then C(255, 190, 90) else C(50, 14, 10), if i <= n then M.Neon else M.SmoothPlastic
+			end
+		end,
+	}
 end
 
 function Props.valve(parent, b)

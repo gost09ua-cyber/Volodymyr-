@@ -302,22 +302,26 @@ for _, spot in match.map.spots[1] do
 		break
 	end
 end
-seek("fuse")
+-- знайти запобіжники, вставити й дочекатися, поки генератор розженеться
 local gen = match.map.generator
-use(gen.panel, promptOf(gen.panel), function()
-	return match.warm or match.power
-end)
-assert(not match.power, "генератор увімкнувся без розгону")
-for _ = 1, 40 do
-	local b = any()
-	if not b or match.power or not match.running then
-		break
-	end
-	walk(b, gen.panel.Position, 12)
-	run(8, function()
-		return match.power
+local function startPower()
+	seek("fuse")
+	use(gen.panel, promptOf(gen.panel), function()
+		return match.warm or match.power
 	end)
+	assert(not match.power, "генератор увімкнувся без розгону")
+	for _ = 1, 40 do
+		local b = any()
+		if not b or match.power or not match.running then
+			break
+		end
+		walk(b, gen.panel.Position, 12)
+		run(8, function()
+			return match.power
+		end)
+	end
 end
+startPower()
 collect("Battery", 1)
 if match.running then
 	assert(match.power, "генератор не запустився")
@@ -350,6 +354,11 @@ if match.running then
 	use(board, promptOf(board), function()
 		return match.team.hung == match.plan.Tags
 	end)
+end
+if match.running then
+	-- останній розділ: Віра зламала генератор, без струму сейф не відкрити
+	assert(not match.power and match.chapter == 5, "генератор мав заглохнути")
+	startPower()
 end
 if match.running then
 	local safe = match.map.safe

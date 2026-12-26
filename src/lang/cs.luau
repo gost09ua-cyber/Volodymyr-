@@ -165,17 +165,6 @@ Díky za hru!
 Návrat do lobby: {1} s
 Brána se otevře za {1} s
 Hlavní klíč
-ADMIN LOBBY
-LÉTÁNÍ
-RYCHLOST
-SKOK
-NESMRTELNOST
-OBR
-NEVIDITELNOST
-SKRZ ZDI
-ZÁŘE
-RESET
-Výhra! Teď jsi admin. Příkazy do chatu: /cmds
 BATOH
 batoh
 NASTAVENÍ

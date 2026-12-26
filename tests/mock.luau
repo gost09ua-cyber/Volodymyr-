@@ -279,7 +279,16 @@ function methods:PivotTo(cf)
 	local root = self:FindFirstChild("HumanoidRootPart") or self._p.PrimaryPart
 	root.CFrame = cf
 end
-function methods:Play() end
+function methods:Play()
+	if Mock.onPlay then
+		Mock.onPlay(self)
+	end
+end
+-- підлога є всюди нижче за 5 студів
+Mock.floor = "Concrete"
+function methods:Raycast(from, dir)
+	return if from.Y < 8 and from.Y + dir.Y < 0 then { Material = rbx.Enum.Material[Mock.floor], Position = rbx.Vector3.new(from.X, 0, from.Z) } else nil
+end
 function methods:SetTeleportData(d)
 	self._p.Data = d
 end
@@ -531,6 +540,9 @@ function Mock.context(isServer)
 		task = task,
 		Instance = { new = function(class)
 			return new(class)
+		end },
+		RaycastParams = { new = function()
+			return {}
 		end },
 		TweenInfo = { new = function(t, _, _, _, _, delay)
 			return { t = (t or 1) + (delay or 0) }

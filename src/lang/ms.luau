@@ -165,17 +165,6 @@ Terima kasih kerana bermain!
 Kembali ke lobi: {1} s
 Pintu pagar dibuka dalam {1} s
 Kunci utama
-LOBI ADMIN
-TERBANG
-KELAJUAN
-LOMPAT
-KEBAL
-GERGASI
-HALIMUNAN
-TEMBUS DINDING
-CAHAYA
-TETAP SEMULA
-Anda menang! Kini anda admin. Arahan sembang: /cmds
 BEG GALAS
 beg galas
 TETAPAN

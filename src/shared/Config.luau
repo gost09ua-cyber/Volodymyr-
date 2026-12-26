@@ -41,6 +41,8 @@ local Config = {
 			ShowMonster = true,
 			Goals = 9, -- скільки місць із предметами мапа показує одночасно (0 = жодного)
 			PullOut = false, -- чи може витягти з шафи, якщо залізти в неї на очах
+			Work = {}, -- у скільки разів більше роботи, ніж у таблиці Plan
+			Break = {}, -- на початку яких розділів Віра ламає генератор: темно, ліфт і сейф без струму
 			-- манекени: швидкість, звідки помічають, скільки секунд не дивитися, щоб ожив,
 			-- скільки стоїть за спиною перед нападом, скільки відпочивають після нього; Hurt — чи забирають життя
 			Doll = { Speed = 5, Range = 34, Wake = 2.5, Grace = 4, Rest = 120, Hurt = false },
@@ -48,9 +50,11 @@ local Config = {
 		{
 			Name = "СТРАШНО", Info = "3 життя. Можна втекти, сховатися і перехитрити",
 			Points = 3,
-			Lives = 3, Release = 15, Delay = 300, Hunt = 18, Tires = true, Reaction = 2.2, Sight = 0.88, Speed = 0.93, Rest = 1.3,
-			Near = 0.1, Avoid = 0.6, Lose = 2.5, Scares = 1, ShowMonster = false, Goals = 2, PullOut = false,
-			Stuck = 90, -- значок просто в кімнатах з'являється, лише коли команда стільки секунд нічого не зробила
+			Lives = 3, Release = 10, Delay = 300, Hunt = 18, Tires = true, Reaction = 1.9, Sight = 0.94, Speed = 0.96, Rest = 1.15,
+			Near = 0.16, Avoid = 0.45, Lose = 2.5, Scares = 1, ShowMonster = false, Goals = 2, PullOut = false,
+			Stuck = 90, -- мапа й значок показують, де шукати, лише коли команда стільки секунд нічого не зробила
+			Work = { Valves = 1.35, Tags = 1.6, WarmUp = 1.2, Pressure = 1.3 },
+			Break = { 5 },
 			Doll = { Speed = 7, Range = 42, Wake = 1.8, Grace = 3, Rest = 90, Hurt = true },
 		},
 		{
@@ -58,6 +62,8 @@ local Config = {
 			Points = 10,
 			Lives = 2, Release = 4, Delay = 180, Hunt = 14, Tires = false, Reaction = 0.6, Sight = 1.35, Speed = 1.08, Rest = 0.6,
 			Near = 0.4, Avoid = 0, Lose = 4.5, Scares = 0.6, ShowMonster = false, Goals = 0, PullOut = true,
+			Work = { Fuses = 1.35, Valves = 1.7, Tags = 2.2, WarmUp = 1.4, Pressure = 1.5 },
+			Break = { 4, 5 },
 			Doll = { Speed = 9.5, Range = 65, Wake = 0.8, Grace = 1.4, Rest = 50, Hurt = true },
 		},
 	},
@@ -86,7 +92,7 @@ local Config = {
 	RestAfterLost = 24, -- і після того, як від неї втекли
 	CatchDistance = 4.6,
 
-	-- ДОВЖИНА ГРИ: скільки роботи для команди з 1, 2, 3, 4, 5 і 6 гравців.
+	-- ДОВЖИНА ГРИ: скільки роботи на «ЛЕГКО» для команди з 1, 2, 3, 4, 5 і 6 гравців. На важчих рівнях — помножити на Work.
 	-- Час очікування не можна розділити на всіх, тому велика команда теж не пробіжить гру за дві хвилини.
 	Plan = {
 		Fuses = { 3, 4, 6, 7, 8, 9 }, -- запобіжники
@@ -98,6 +104,8 @@ local Config = {
 		Batteries = { 4, 5, 5, 6, 6, 7 }, -- половина з них лежить просто на столах кожної частини лікарні
 		Mannequins = { 2, 2, 3, 3, 4, 4 },
 	},
+	PlanMax = { Valves = 5, Tags = 12 } :: { [string]: number }, -- більше в лікарні не вміститься
+	BreakFuses = { 2, 2, 3, 3, 4, 4 }, -- скільки запобіжників згорає, коли Віра ламає генератор
 	Loot = { 0.5, 0.4, 0.28 }, -- у якій частці шухляд є припаси (ЛЕГКО, СТРАШНО, КОШМАР)
 	LiftStuckChance = 0.2, -- як часто ліфт застрягає між поверхами
 	EndTime = 75, -- скільки секунд можна вибирати у фіналі: ще раз, лобі чи вихід
@@ -113,5 +121,15 @@ local Config = {
 	FalseAlarmChance = 0.35, -- як часто після моторошної тиші спершу НІЧОГО не стається
 	ClosetPeekChance = 0.25, -- як часто вона зазирає в шафу
 }
+
+-- скільки роботи на цьому рівні для такої команди
+function Config.work(level: number, party: number): { [string]: number }
+	local plan = {}
+	local times = Config.Difficulty[level].Work :: { [string]: number }
+	for name, list in Config.Plan :: { [string]: { number } } do
+		plan[name] = math.min(Config.PlanMax[name] or math.huge, math.floor(list[party] * (times[name] or 1) + 0.5))
+	end
+	return plan
+end
 
 return Config

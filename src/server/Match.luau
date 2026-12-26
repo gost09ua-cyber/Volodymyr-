@@ -42,10 +42,7 @@ function Match.new(onDone, level, party, quick)
 		level = Config.DefaultDifficulty
 	end
 	party = math.clamp(party or 1, 1, Config.MaxParty)
-	local plan = {}
-	for name, list in Config.Plan do
-		plan[name] = list[party]
-	end
+	local plan = Config.work(level, party)
 	-- за великою командою вона стежить пильніше
 	local diff = table.clone(Config.Difficulty[level])
 	diff.Rest /= 1 + 0.07 * (party - 1)
@@ -58,6 +55,8 @@ function Match.new(onDone, level, party, quick)
 		plan = plan,
 		chapter = 1,
 		steps = 0, -- росте з кожним успіхом: клієнт бачить, що команда не застрягла
+		stepAt = 0, -- коли був останній успіх
+		helped = diff.Stuck == nil, -- чи показує мапа зараз кімнати зі схованими речами
 		warm = nil, -- скільки секунд ще розганяється генератор
 		pressure = nil, -- скільки секунд ще спадає тиск
 		valve = 0, -- номер вентиля, який зараз можна крутити
@@ -301,6 +300,10 @@ end
 local function off(prompt)
 	prompt.Enabled = false
 	prompt.Parent:SetAttribute("Off", true)
+end
+local function on(prompt)
+	prompt.Enabled = true
+	prompt.Parent:SetAttribute("Off", nil)
 end
 
 function Match:noise(pos, radius)
@@ -675,6 +678,9 @@ function Match:startChapter(n)
 	elseif n == 5 then
 		self:openDoor("Bolt") -- короткий шлях із палати 13 назад до сходів і виходу
 	end
+	if table.find(self.diff.Break, n) then
+		self:breakPower()
+	end
 	if n > 2 then
 		self:broadcast("Event", "Scene" .. n, START) -- після кожного завдання в лікарні щось міняється
 	end
@@ -723,24 +729,66 @@ function Match:nextValve()
 end
 
 function Match:powerOn()
-	local gen = self.map.generator
 	self.warm = nil
-	self.power = true
-	workspace:SetAttribute("Power", true)
-	self:setLamps(0.5)
-	for _, p in self.map.portals do
-		if p.power then
-			p.power()
-		end
+	self:setPower(true)
+	self:broadcast("Event", "Power", self.map.generator.panel.Position)
+	if self.dark then -- полагодили після Віри
+		self.diff.Near, self.diff.Avoid, self.dark = self.dark.Near, self.dark.Avoid, nil
+		self:pushState()
+		return
 	end
-	self:broadcast("Event", "Power", gen.panel.Position)
 	self:radio("Power") -- струм відмикає замки підвалу
 	self.freeAt = self.clock + self.diff.Release
 	self:startChapter(2)
 end
 
+function Match:setPower(on_)
+	self.power = on_
+	workspace:SetAttribute("Power", on_)
+	self:setLamps(if on_ then 0.5 else 0)
+	for _, p in self.map.portals do
+		if p.power then
+			p.power(on_)
+		end
+	end
+end
+
+-- Віра ламає генератор: темно, ліфт і сейф мертві. Команда шукає нові запобіжники в старому крилі й запускає його знову
+function Match:breakPower()
+	local team, gen = self.team, self.map.generator
+	if not self.power or self.exitOpening or team.exit then
+		return
+	end
+	local burnt = math.min(Config.BreakFuses[self.party], team.inserted)
+	team.inserted -= burnt
+	gen.fill(team.inserted)
+	self:setPower(false)
+	for _ = 1, burnt do
+		self:hideFuse()
+	end
+	on(self.genPrompt)
+	-- у темряві вона сміливіша: частіше йде до гравців і рідше обходить їхні кімнати
+	self.dark = { Near = self.diff.Near, Avoid = self.diff.Avoid }
+	self.diff.Near, self.diff.Avoid = self.diff.Near + 0.2, self.diff.Avoid * 0.4
+	self:broadcast("Event", "PowerOff", gen.panel.Position)
+	self:broadcast("Msg", "ГЕНЕРАТОР ЗЛАМАНО! Знайдіть нові запобіжники", "bad")
+	self:radio("Break")
+end
+
+-- чи пора підказувати, де лежить схована річ: на «СТРАШНО» — лише коли команда довго нічого не знаходить
+function Match:helps()
+	return not self.diff.Stuck or (self.steps == self.stepsSeen and self.clock - self.stepAt > self.diff.Stuck)
+end
+
 -- таймери розділів
 function Match:stepTimers(dt)
+	if self.steps ~= self.stepsSeen then
+		self.stepsSeen, self.stepAt = self.steps, self.clock
+	end
+	if self:helps() ~= self.helped then
+		self.helped = not self.helped
+		self:pushState()
+	end
 	if self.exitLeft then
 		local was = math.ceil(self.exitLeft)
 		self.exitLeft -= dt
@@ -833,6 +881,7 @@ function Match:wireObjectives()
 	-- 1. генератор
 	local gen = map.generator
 	local genPrompt = Props.prompt(gen.panel, "Вставити запобіжники", "Генератор", 1.5)
+	self.genPrompt = genPrompt
 	self:onPrompt(genPrompt, function(player)
 		if self.calm or self.power or self.warm then
 			return
@@ -843,16 +892,13 @@ function Match:wireObjectives()
 		end
 		team.inserted += team.fuses
 		team.fuses = 0
-		for i = 1, math.min(team.inserted, #gen.slots) do
-			gen.slots[i].Color = Color3.fromRGB(255, 190, 90)
-			gen.slots[i].Material = Enum.Material.Neon
-		end
+		gen.fill(team.inserted)
 		self:broadcast("Event", "Spark", gen.panel.Position)
 		self:noise(gen.panel.Position, 90)
 		self.steps += 1
 		if team.inserted >= self.plan.Fuses then
 			off(genPrompt)
-			self.warm = self.plan.WarmUp
+			self.warm = self.plan.WarmUp * (if self.dark then 0.6 else 1)
 			self:broadcast("Msg", "Генератор розганяється. Тримайтеся поруч! Вона теж це чує...", "bad")
 			self:radio("WarmUp")
 		end
@@ -1022,6 +1068,11 @@ function Match:tryCode(player, code)
 	if self.safeOpen or (safe.pad.Position - root.Position).Magnitude > 16 then
 		return
 	end
+	if not self.power then
+		Net.send(player, "Event", "Locked", safe.pad.Position)
+		Net.send(player, "Msg", "Сейф без струму. Спершу увімкни генератор", "info")
+		return
+	end
 	if code ~= self.code then
 		self:broadcast("Event", "WrongCode", safe.pad.Position)
 		Net.send(player, "Msg", "Неправильний код! Вона почула сигнал...", "bad")
@@ -1081,6 +1132,9 @@ function Match:pushState()
 		add(if self.warmNear == false then "ГЕНЕРАТОР ГЛУХНЕ! Поверніться до нього" else `Тримайтеся біля генератора: {math.ceil(self.warm)} с`)
 	elseif not self.power then
 		add(`Запобіжники в генератор: {t.inserted}/{self.plan.Fuses}` .. (if t.fuses > 0 then ` (+{t.fuses})` else ""))
+	end
+	if self.chapter == 1 then
+		-- інші завдання відкриє струм
 	elseif not self.doors.Red then
 		add(if t.red then "Відімкни червоні двері" else "Знайди червоний ключ")
 	elseif t.valves < self.plan.Valves then
@@ -1095,7 +1149,7 @@ function Match:pushState()
 		-- поряд із кодом — кімната, де лежить наступна записка (крім «Кошмару»)
 		local where = ""
 		for _, item in self.lost do
-			if item.kind == "note" and self.diff.Goals > 0 and where == "" then
+			if item.kind == "note" and self.diff.Goals > 0 and self:helps() and where == "" then
 				where = ` · {item.room}`
 			end
 		end
@@ -1155,7 +1209,7 @@ function Match:goals()
 	end
 	local shown = 0
 	for _, item in self.lost do
-		if shown >= self.diff.Goals then
+		if shown >= self.diff.Goals or not self:helps() then
 			break
 		end
 		if item.zone == 1 or (item.zone == 2 and self.doors.Red) or (item.zone == 3 and self.doors.Blue) then
@@ -1503,22 +1557,21 @@ function Match:checkEnd()
 		end
 	end
 	self.running = false
-	self.votes, self.won = {}, #escaped > 0
+	self.votes = {}
 	self:broadcast("Ending", #escaped > 0, escaped, math.floor(self.clock), Config.EndTime)
 	task.delay(if next(self.records) then Config.EndTime else 0, function()
 		self:destroy()
 	end)
 end
 
--- вибір після фіналу: "again" — ще раз тією ж командою, "lobby" — одразу в лобі,
--- "admin" — у лобі з правами адміна (лише якщо команда втекла)
+-- вибір після фіналу: "again" — ще раз тією ж командою, "lobby" — одразу в лобі
 function Match:endChoice(player, choice)
 	if self.running or self.destroyed or not self.records[player] then
 		return
 	end
-	if choice == "lobby" or (choice == "admin" and self.won) then
+	if choice == "lobby" then
 		self:release(player)
-		self.onDone({ player }, {}, self.level, choice == "admin")
+		self.onDone({ player }, {}, self.level)
 		self:remove(player) -- сам перерахує голоси решти
 		return
 	elseif choice == "again" then

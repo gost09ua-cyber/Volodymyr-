@@ -63,11 +63,13 @@ function Sfx.at(name, pos, volume, speed, range, maxTime)
 	return s, p
 end
 
-function Sfx.loop(name, volume, speed, parent)
+function Sfx.loop(name, volume, speed, parent, once)
 	local s = create(name, volume, speed)
-	s.Looped = true
+	s.Looped = not once -- once: лише готуємо звук, гратиме той, хто просив
 	s.Parent = parent or SoundService
-	s:Play()
+	if not once then
+		s:Play()
+	end
 	return s
 end
 

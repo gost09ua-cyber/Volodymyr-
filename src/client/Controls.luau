@@ -6,6 +6,7 @@ local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Net = require(ReplicatedStorage.Shared.Net)
 local Sfx = require(script.Parent.Sfx)
+local Steps = require(script.Parent.Steps)
 local Hud = require(script.Parent.Hud)
 local Fx = require(script.Parent.CameraFx)
 
@@ -182,7 +183,7 @@ function Controls.init()
 		end
 	end)
 
-	local bob, slow = 0, 0
+	local slow = 0
 	RunService:BindToRenderStep("Flashlight", Enum.RenderPriority.Camera.Value + 6, function(dt)
 		local cam = workspace.CurrentCamera
 		local char = player.Character
@@ -208,8 +209,8 @@ function Controls.init()
 		if hum and root and playing() then
 			local v = root.AssemblyLinearVelocity
 			local speed = Vector3.new(v.X, 0, v.Z).Magnitude
-			bob += speed * dt * 0.55
-			local y = math.sin(bob) * math.min(speed, 18) * 0.011
+			local bob = (Steps.mine - 0.25) * math.pi * 2 -- найнижче — саме тоді, коли стопа торкається підлоги
+			local y = math.sin(bob) * math.min(speed, 18) * 0.008
 			local down = if crouched then -1.7 else 0
 			local cur = hum.CameraOffset
 			hum.CameraOffset = cur:Lerp(Vector3.new(math.cos(bob / 2) * math.min(speed, 18) * 0.006, y + down, 0), 1 - math.exp(-10 * dt))

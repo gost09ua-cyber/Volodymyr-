@@ -165,17 +165,6 @@ Thanks for playing!
 Back to the lobby: {1} s
 The gate opens in {1} s
 Master key
-ADMIN LOBBY
-FLY
-SPEED
-JUMP
-GOD MODE
-GIANT
-INVISIBLE
-NOCLIP
-GLOW
-RESET
-You won! You are an admin now. Chat commands: /cmds
 BACKPACK
 backpack
 SETTINGS

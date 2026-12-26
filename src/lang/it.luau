@@ -165,17 +165,6 @@ Grazie per aver giocato!
 Ritorno alla lobby: {1} s
 Il cancello si apre tra {1} s
 Passe-partout
-LOBBY ADMIN
-VOLO
-VELOCITÀ
-SALTO
-IMMORTALE
-GIGANTE
-INVISIBILE
-ATTRAVERSA MURI
-BAGLIORE
-RIPRISTINA
-Hai vinto! Ora sei admin. Comandi della chat: /cmds
 ZAINO
 zaino
 IMPOSTAZIONI

@@ -1,11 +1,12 @@
 --!nocheck
--- Скільки триває гра, коли ВСЯ команда шукає одночасно. Запуск: lune run tests/team <зерно> <гравців>
+-- Скільки триває гра, коли ВСЯ команда шукає одночасно. Запуск: lune run tests/team <зерно> <гравців> <складність 1–3> [quiet]
+-- quiet: вона нікого не бачить. Це найшвидша можлива гра — скільки часу забирає сама робота
 -- Боти грають як добрі гравці: знають правила, діляться кімнатами, але не знають, у яких саме меблях лежить річ.
 local process = require("@lune/process")
 local rbx = require("@lune/roblox")
 local Mock = require("./mock")
 local V3, CF = rbx.Vector3, Mock.CFrame
-local seed, count = tonumber(process.args[1]) or 1, tonumber(process.args[2]) or 6
+local seed, count, level = tonumber(process.args[1]) or 1, tonumber(process.args[2]) or 6, tonumber(process.args[3]) or 2
 math.randomseed(seed)
 Mock.studio = true
 Mock.setup()
@@ -32,10 +33,13 @@ end
 local Match = server.require(Mock.serverTree:FindFirstChild("Match"))
 local Nav = server.require(Mock.service("ReplicatedStorage").Shared.Nav)
 server.require(Mock.service("ReplicatedStorage").Shared.Config).Show = false
-local match = Match.new(function() end, 2, count)
+local match = Match.new(function() end, level, count)
 for _, b in bots do
 	match:add(b)
 	match.records[b].lives = 999
+	if process.args[4] == "quiet" then
+		match.records[b].safeUntil = math.huge
+	end
 end
 local claimed = {} -- меблі, до яких уже хтось іде
 local function pause(s)
@@ -129,7 +133,7 @@ local function act(b)
 	if match.safeOpen and free("key") then
 		return press(b, map.safe.ring, promptOf(map.safe.ring), "key")
 	end
-	if not match.safeOpen and t.digits[1] and t.digits[2] and t.digits[3] and t.digits[4] and free("safe") then
+	if not match.safeOpen and match.power and t.digits[1] and t.digits[2] and t.digits[3] and t.digits[4] and free("safe") then
 		claimed.safe = b
 		if walk(b, map.safe.pad.Position) then
 			pause(4)
@@ -140,9 +144,10 @@ local function act(b)
 	end
 	if match.warm and free("gen") then
 		claimed.gen = b
-		walk(b, map.generator.panel.Position, 12)
-		while match.warm and not match.records[b].busy do
-			coroutine.yield()
+		if walk(b, map.generator.panel.Position, 12) then
+			while match.warm and not match.records[b].busy do
+				coroutine.yield()
+			end
 		end
 		claimed.gen = nil
 		return
@@ -163,21 +168,22 @@ local function act(b)
 	if match.doors.Blue and t.tags > 0 and (t.tags + t.hung >= match.plan.Tags) and free("board") then
 		return press(b, map.board.wood, promptOf(map.board.wood), "board")
 	end
-	-- шукаємо: перші дві кімнати показує мапа, решта — навмання у відкритій частині
+	-- шукаємо: перші кілька кімнат показує мапа (Goals), решта — навмання у відкритій частині
 	local pos = b.Character.HumanoidRootPart.Position
-	local rooms, n = {}, 0
+	local rooms, n, any = {}, 0, false
 	for _, e in match.lost do
 		local open = e.zone == 1 or (e.zone == 2 and match.doors.Red) or (e.zone == 3 and match.doors.Blue)
 		if open and e.prompt and free(e) then
 			return press(b, e.handle, e.prompt, e) -- уже видно
 		end
-		if open and n < 2 then
+		any = any or open
+		if open and n < match.diff.Goals and (not match.helps or match:helps()) then
 			rooms[e.room] = true
 			n += 1
 		end
 	end
 	local best, bestScore
-	if n > 0 then
+	if any then
 		for zone, list in map.spots do
 			if zone == 1 or (zone == 2 and match.doors.Red) or (zone == 3 and match.doors.Blue) then
 				for _, s in list do
@@ -227,4 +233,4 @@ local lost = 0
 for _, rec in match.records do
 	lost += 999 - rec.lives
 end
-print(`гравців {count}: {math.floor(match.clock / 60)} хв {math.floor(match.clock % 60)} с, розділи [{table.concat(marks, ", ")}], спіймано {lost}`)
+print(`складність {level}, гравців {count}: {math.floor(match.clock / 60)} хв {math.floor(match.clock % 60)} с, розділи [{table.concat(marks, ", ")}], спіймано {lost}`)

@@ -116,6 +116,13 @@ local EVENTS = {
 		World.blackout(0.8)
 		Fx.shake(0.5)
 	end,
+	PowerOff = function(p) -- Віра зламала генератор: гуркіт, іскри, темрява й тиша
+		Sfx.at("Spark", p, 2, 0.7, 400)
+		Sfx.at("Bang1", p, 2, 0.55, 500, 4)
+		Sfx.play("Boom", 0.9, 0.6)
+		World.blackout(6)
+		Fx.shake(0.7)
+	end,
 	Awake = function(p) -- люк підвалу вибито
 		Sfx.at("Bang1", p, 2, 0.6, 400, 4)
 		Sfx.at("Gate", p, 1.2, 1.4, 300, 3)

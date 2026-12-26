@@ -10,7 +10,6 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Lobby = require(script.Lobby)
 local Match = require(script.Match)
-local Admin = require(script.Admin)
 local Stats = require(script.Stats)
 
 local IS_MATCH_SERVER = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
@@ -21,15 +20,10 @@ Match.onWin = Stats.win
 
 local localMatch
 -- again — ті, хто у фіналі вибрав «ще раз»: граємо тут-таки, тією ж складністю
-local function toLobby(players, again, diff, admin)
+local function toLobby(players, again, diff)
 	for _, player in players do
 		if player.Parent then
-			task.spawn(function()
-				player:LoadCharacter()
-				if admin then
-					Admin.grant(player)
-				end
-			end)
+			task.spawn(player.LoadCharacter, player)
 		end
 	end
 	if #again > 0 then
@@ -48,7 +42,6 @@ function localMatch(players, diff, quick)
 	local match = Match.new(toLobby, diff, #players, quick)
 	for _, player in players do
 		if player.Parent then
-			Admin.revoke(player)
 			match:add(player)
 		end
 	end
@@ -162,13 +155,10 @@ if IS_MATCH_SERVER then
 		end
 	end
 	local start
-	local function done(players, again, diff, admin)
+	local function done(players, again, diff)
 		if #again > 0 then
 			task.delay(1, start, again, diff, true)
 		end
-		-- нагорода їде разом із гравцем: лобі бачить, що його прислав наш сервер
-		local options = Instance.new("TeleportOptions")
-		options:SetTeleportData({ admin = admin == true })
 		task.spawn(function()
 			for attempt = 1, 5 do
 				local left = {}
@@ -181,7 +171,7 @@ if IS_MATCH_SERVER then
 					return
 				end
 				local ok, err = pcall(function()
-					TeleportService:TeleportAsync(game.PlaceId, left, options)
+					TeleportService:TeleportAsync(game.PlaceId, left)
 				end)
 				if not ok then
 					warn("[Матч] повернення в лобі:", err)
@@ -220,16 +210,4 @@ if IS_MATCH_SERVER then
 else
 	Lobby.start(launch)
 	Lobby.showTop(Stats.top)
-	Admin.start()
-	local function welcome(player)
-		local join = player:GetJoinData()
-		local data = join.TeleportData
-		if join.SourcePlaceId == game.PlaceId and type(data) == "table" and data.admin == true then
-			Admin.grant(player)
-		end
-	end
-	Players.PlayerAdded:Connect(welcome)
-	for _, p in Players:GetPlayers() do
-		task.spawn(welcome, p)
-	end
 end

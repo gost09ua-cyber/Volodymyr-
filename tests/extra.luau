@@ -1,5 +1,5 @@
 --!nocheck
--- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | dolls | buttons | admin | bag | turns | show | stats | retry | guide
+-- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | dolls | buttons | bag | turns | show | stats | retry | guide | work | steps
 local process = require("@lune/process")
 local Mock = require("./mock")
 local V3 = require("@lune/roblox").Vector3
@@ -83,7 +83,7 @@ elseif what == "reserved" then
 	local m = Match.current
 	m:endChoice(a, "lobby")
 	run(1)
-	assert(#Mock.teleports == 1 and #Mock.teleports[1].players == 1 and Mock.teleports[1].options._p.Data.admin == false, "не повернуло в лобі того, хто вибрав")
+	assert(#Mock.teleports == 1 and #Mock.teleports[1].players == 1, "не повернуло в лобі того, хто вибрав")
 	Mock.removePlayer(a)
 	m:endChoice(b, "again")
 	m:endChoice(late, "again")
@@ -236,6 +236,137 @@ elseif what == "guide" then
 		p:SetAttribute("InMatch", nil)
 		run(2)
 	end
+elseif what == "work" then
+	-- на важчому рівні роботи більше за будь-якої команди
+	for party = 1, Config.MaxParty do
+		local was
+		for level = 1, 3 do
+			local plan = Config.work(level, party)
+			assert(plan.Valves <= 5 and plan.Tags <= 12, "роботи більше, ніж місця в лікарні")
+			local sum = plan.Fuses + plan.Valves + plan.Tags + #Config.Difficulty[level].Break * Config.BreakFuses[party]
+			assert(not was or sum > was, `рівень {level}, гравців {party}: роботи не більше, ніж на легшому`)
+			was = sum
+		end
+	end
+	Config.Show = false
+	local p = Mock.addPlayer("A")
+	for level = 1, 2 do
+		p:SetAttribute("InMatch", nil)
+		local m = Match.new(function() end, level, 1)
+		m.spawnMonster = function() end
+		m:add(p)
+		run(1)
+		local rec, map = m.records[p], m.map
+		local gen = map.generator.panel
+		local function press(handle)
+			p.Character.HumanoidRootPart.CFrame = Mock.CFrame.new(handle.Position + V3.new(0, 0, 3))
+			handle:FindFirstChildOfClass("ProximityPrompt").Triggered:Fire(p)
+		end
+		local function hidden()
+			local n = 0
+			for _, g in m:goals() do
+				if g.kind ~= "safe" and not g.main then
+					n += 1
+				end
+			end
+			return n
+		end
+		-- мапа: на «ЛЕГКО» кімнати видно одразу, на «СТРАШНО» — лише коли команда застрягла
+		m.mapFound = true
+		assert((hidden() > 0) == (level == 1), "кімнати на мапі: не ті правила")
+		run(m.diff.Stuck and m.diff.Stuck + 2 or 1)
+		assert(hidden() > 0, "команда застрягла, а мапа мовчить")
+		local function light()
+			m.team.fuses = m.plan.Fuses - m.team.inserted
+			table.clear(m.lost)
+			press(gen)
+			assert(m.warm, "генератор не розганяється")
+			m.warm = 0.1
+			run(0.5)
+			assert(m.power, "струму немає")
+		end
+		light()
+		assert(m.chapter == 2)
+		m.team.red, m.team.blue, m.team.valves = true, true, m.plan.Valves
+		m:openDoor("Red")
+		m:openDoor("Blue")
+		m:startChapter(4)
+		table.clear(m.lost)
+		m.team.digits = { string.sub(m.code, 1, 1), string.sub(m.code, 2, 2), string.sub(m.code, 3, 3) }
+		m.team.tags = m.plan.Tags
+		press(map.board.wood)
+		assert(m.chapter == 5)
+		if level == 2 then
+			-- останній розділ на «СТРАШНО»: генератор зламано, сейф без струму
+			assert(not m.power and Mock.service("Workspace"):GetAttribute("Power") == false, "генератор не зламався")
+			assert(#m.lost > 0 and m.lost[1].kind == "fuse", "нових запобіжників ніде немає")
+			p.Character.HumanoidRootPart.CFrame = Mock.CFrame.new(map.safe.pad.Position)
+			m:tryCode(p, m.code)
+			assert(not m.safeOpen, "сейф відкрився без струму")
+			light()
+			assert(m.chapter == 5, "після ремонту розділ змінився")
+		end
+		assert(m.power)
+		p.Character.HumanoidRootPart.CFrame = Mock.CFrame.new(map.safe.pad.Position)
+		m:tryCode(p, m.code)
+		assert(m.safeOpen, "сейф не відкрився")
+		assert(rec.alive)
+		m.running = false
+		m:destroy()
+	end
+elseif what == "steps" then
+	-- власні кроки: стандартний «пластиковий» звук мовчить, свій — у ритмі швидкості й лише коли людина справді йде
+	local a, b = Mock.addPlayer("Anna"), Mock.addPlayer("Bob")
+	local running = {}
+	for _, p in { a, b } do
+		local s = Mock.new("Sound")
+		s.Name, s.Volume = "Running", 0.65
+		s.Parent = p.Character.HumanoidRootPart
+		running[p] = s
+	end
+	Mock.localPlayer = a
+	Mock.service("Players").LocalPlayer = a
+	local client = Mock.context(false)
+	client.client = true
+	Mock.task.spawn(function()
+		client.load(Mock.clientTree)
+	end)
+	table.insert(contexts, client)
+	run(1)
+	assert(running[a].Volume == 0 and running[b].Volume == 0, "стандартні кроки ще звучать")
+	local played = {}
+	Mock.onPlay = function(s)
+		if string.match(s.Name, "^Foot") then
+			table.insert(played, { volume = s.Volume, name = s.Name, who = s })
+		end
+	end
+	local loud = {}
+	for name, case in { crouch = { 5.5, 4, 7 }, walk = { 10, 9, 13 }, run = { 17.5, 13, 18 }, still = { 0, 0, 0 } } do
+		table.clear(played)
+		local root = a.Character.HumanoidRootPart
+		run(5, function()
+			root.AssemblyLinearVelocity = V3.new(case[1], 0, 0)
+		end)
+		assert(#played >= case[2] and #played <= case[3], `{name}: кроків за 5 с {#played}`)
+		loud[name] = if played[1] then played[1].volume else 0
+		for i = 2, #played do
+			assert(played[i].name ~= played[i - 1].name, "дві однакові стопи поспіль: звучить як машина")
+		end
+		root.AssemblyLinearVelocity = V3.zero
+		run(0.5)
+	end
+	assert(loud.crouch < loud.walk * 0.6 and loud.walk < loud.run, "гучність не залежить від того, як ідеш")
+	-- друга людина теж чутна, а той, хто сидить на гойдалці, — ні
+	table.clear(played)
+	run(3, function()
+		b.Character.HumanoidRootPart.AssemblyLinearVelocity = V3.new(10, 0, 0)
+	end)
+	assert(#played >= 4, "кроків товариша не чути")
+	table.clear(played)
+	run(3, function()
+		b.Character.Humanoid.Sit = true
+	end)
+	assert(#played == 0, "кроки, коли сидиш")
 elseif what == "retry" then
 	-- справжній сервер: сховище мовчить саме під час втечі, а перемога однаково зберігається, коли гравець виходить
 	local Stats = server.require(Mock.serverTree:FindFirstChild("Stats"))
@@ -502,68 +633,6 @@ elseif what == "buttons" then
 		end
 		run(m.plan.Pressure + 1)
 	end
-elseif what == "admin" then
-	-- нагорода лише переможцям; сили діють у лобі й не йдуть у матч
-	local a, b = Mock.addPlayer("Anna"), Mock.addPlayer("Bob")
-	local Admin = server.require(Mock.serverTree:FindFirstChild("Admin"))
-	local remote = Mock.service("ReplicatedStorage"):FindFirstChild("Remotes"):FindFirstChild("Admin")
-	local function hum(p)
-		return p.Character:FindFirstChildOfClass("Humanoid")
-	end
-	Admin.command(a, "/speed 200")
-	remote.OnServerEvent:Fire(a, "Fly")
-	assert(not a:GetAttribute("AdminFly") and hum(a).WalkSpeed ~= 200, "сили без права адміна")
-	for _, won in { false, true } do
-		onPad(a, 0)
-		run(23)
-		local m = Match.current
-		assert(m and m.records[a], "матч не почався")
-		assert(not a:GetAttribute("Admin"), "адмін пішов у матч")
-		if won then
-			m.records[a].escaped = true
-		else
-			m.records[a].alive = false
-		end
-		m:checkEnd()
-		m:endChoice(a, "admin")
-		run(1)
-		assert((a:GetAttribute("Admin") == true) == won, "адмін не за перемогу")
-		if not won then
-			m:endChoice(a, "lobby")
-			run(1)
-		end
-	end
-	assert(a.Character.Head:FindFirstChild("AdminTag"), "немає напису над головою")
-	Admin.command(a, "/speed 9999")
-	assert(hum(a).WalkSpeed == 300 and a:GetAttribute("AdminSpeed"))
-	Admin.command(a, "/speed nan")
-	assert(hum(a).WalkSpeed == 60)
-	Admin.command(a, "/tp bo")
-	assert((a.Character.HumanoidRootPart.Position - b.Character.HumanoidRootPart.Position).Magnitude < 6, "/tp")
-	for _, power in { "Fly", "Jump", "God", "Giant", "Ghost", "Noclip", "Glow" } do
-		remote.OnServerEvent:Fire(a, power)
-		run(0.4)
-		assert(a:GetAttribute("Admin" .. power), power)
-	end
-	assert(hum(a).WalkSpeed == 60, "велетень змінив швидкість")
-	Admin.command(a, "/reset")
-	assert(hum(a).WalkSpeed == 16 and not a:GetAttribute("AdminGiant"), "після /reset швидкість не звичайна")
-	remote.OnServerEvent:Fire(a, "Fly")
-	remote.OnServerEvent:Fire(a, { 1 })
-	remote.OnServerEvent:Fire(a, "Nothing")
-	onPad(a, 0)
-	run(23)
-	assert(Match.current and not a:GetAttribute("Admin") and not a:GetAttribute("AdminFly"), "сили лишились у матчі")
-	-- на справжньому сервері: право приїжджає лише з нашого місця
-	Mock.teleportData = { admin = true }
-	Mock.sourcePlace = 7
-	local x = Mock.addPlayer("X")
-	run(0.5)
-	assert(not x:GetAttribute("Admin"), "адмін із чужого місця")
-	Mock.sourcePlace = 42
-	local y = Mock.addPlayer("Y")
-	run(0.5)
-	assert(y:GetAttribute("Admin"), "нагорода загубилась дорогою")
 elseif what == "leave" then
 	local a, b = Mock.addPlayer("A"), Mock.addPlayer("B")
 	onPad(a, 0)

@@ -165,17 +165,6 @@ Takk for at du spilte!
 Tilbake til lobbyen: {1} s
 Porten åpnes om {1} s
 Hovednøkkel
-ADMIN-LOBBY
-FLY
-FART
-HOPP
-UDØDELIG
-KJEMPE
-USYNLIG
-GJENNOM VEGGER
-GLØD
-NULLSTILL
-Du vant! Nå er du admin. Chatkommandoer: /cmds
 RYGGSEKK
 ryggsekk
 INNSTILLINGER

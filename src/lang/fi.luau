@@ -165,17 +165,6 @@ Kiitos pelaamisesta!
 Paluu aulaan: {1} s
 Portti avautuu {1} s kuluttua
 Yleisavain
-ADMIN-AULA
-LENTO
-NOPEUS
-HYPPY
-KUOLEMATON
-JÄTTI
-NÄKYMÄTÖN
-SEINIEN LÄPI
-HEHKU
-NOLLAA
-Voitit! Olet nyt admin. Chat-komennot: /cmds
 REPPU
 reppu
 ASETUKSET

@@ -326,14 +326,11 @@ function Hud.setSpectate(name)
 	end
 end
 
-local endFrame, endAgain, endAdmin, endTimer
+local endFrame, endAgain, endTimer
 local endAt = 0
 function Hud.showEnding(won, names, seconds, limit)
 	endAt = os.clock() + (limit or 60)
 	endFrame.Visible, endTimer.Visible = false, false
-	-- адмін — нагорода лише за втечу; без неї три кнопки стоять посередині
-	endAdmin.Visible = won
-	endFrame.Position = UDim2.fromScale(if won then 0.05 else 0.17, 0.68)
 	ending.Visible = true
 	ending.BackgroundTransparency = 1
 	TweenService:Create(ending, TweenInfo.new(1.5), { BackgroundTransparency = 0.12 }):Play()
@@ -360,10 +357,10 @@ function Hud.endButtons()
 	end)
 end
 local function buildEndButtons()
-	endFrame = make("Frame", { Name = "Buttons", Size = UDim2.fromScale(0.9, 0.12), Position = UDim2.fromScale(0.05, 0.68), BackgroundTransparency = 1, Visible = false }, ending)
+	endFrame = make("Frame", { Name = "Buttons", Size = UDim2.fromScale(0.72, 0.12), Position = UDim2.fromScale(0.14, 0.68), BackgroundTransparency = 1, Visible = false }, ending)
 	local function choice(i, name, str, color, fn)
 		-- Modal звільняє курсор у режимі від першої особи
-		return button({ Name = name, Text = str, Modal = true, BackgroundColor3 = color, Size = UDim2.fromScale(0.235, 1), Position = UDim2.fromScale((i - 1) * 0.255, 0) }, endFrame, fn)
+		return button({ Name = name, Text = str, Modal = true, BackgroundColor3 = color, Size = UDim2.fromScale(0.31, 1), Position = UDim2.fromScale((i - 1) * 0.345, 0) }, endFrame, fn)
 	end
 	endAgain = choice(1, "Again", "ГРАТИ ЩЕ РАЗ", C(120, 20, 16), function()
 		Net.fire("EndChoice", "again")
@@ -373,9 +370,6 @@ local function buildEndButtons()
 	end)
 	choice(3, "Leave", "ВИЙТИ З ГРИ", C(26, 22, 22), function()
 		player:Kick(Lang.t("Дякуємо за гру!"))
-	end)
-	endAdmin = choice(4, "Admin", "АДМІН-ЛОБІ", C(150, 104, 14), function()
-		Net.fire("EndChoice", "admin")
 	end)
 	endTimer = text({ Name = "Timer", Text = "", TextColor3 = DIM, Size = UDim2.fromScale(0.6, 0.05), Position = UDim2.fromScale(0.2, 0.83) }, ending)
 	Net.onClient("Votes", function(yes, all)

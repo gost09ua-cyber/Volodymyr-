@@ -165,17 +165,6 @@ Paldies par spēli!
 Atpakaļ uz vestibilu: {1} s
 Vārti atvērsies pēc {1} s
 Galvenā atslēga
-ADMINA VESTIBILS
-LIDOT
-ĀTRUMS
-LĒCIENS
-NEMIRSTĪBA
-MILZIS
-NEREDZAMS
-CAUR SIENĀM
-MIRDZUMS
-ATIESTATĪT
-Tu uzvarēji! Tagad esi admins. Čata komandas: /cmds
 MUGURSOMA
 mugursoma
 IESTATĪJUMI
