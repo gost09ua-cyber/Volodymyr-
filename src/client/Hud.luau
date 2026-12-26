@@ -156,11 +156,11 @@ function Hud.placeTouch(right)
 	end
 end
 
-local lobbyHint, diffFrame, diffInfo
+local lobbyHint, diffFrame, diffInfo, hostInfo, help
 local diffButtons = {}
 local function buildLobby()
 	lobbyFrame = make("Frame", { Name = "Lobby", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, gui)
-	lobbyHint = text({ Text = "Стань на червоний майданчик біля лікарні. Команда: 1–6 гравців · " .. Story.Part, Size = UDim2.fromScale(0.5, 0.042), Position = UDim2.fromScale(0.25, 0.1) }, lobbyFrame)
+	lobbyHint = text({ Text = "Зайди в лікарню й стань у ліфт. Команда: 1–6 гравців · " .. Story.Part, Size = UDim2.fromScale(0.5, 0.042), Position = UDim2.fromScale(0.25, 0.1) }, lobbyFrame)
 	local mine = text({ Name = "Mine", Text = "", Size = UDim2.fromScale(0.36, 0.036), Position = UDim2.fromScale(0.32, 0.146), TextColor3 = C(255, 205, 70) }, lobbyFrame)
 	local function refresh()
 		mine.Text = `Твій статус: {Config.Statuses[player:GetAttribute("Status") or 1]} · Твої бали: {player:GetAttribute("Points") or 0}`
@@ -168,7 +168,8 @@ local function buildLobby()
 	player:GetAttributeChangedSignal("Status"):Connect(refresh)
 	player:GetAttributeChangedSignal("Points"):Connect(refresh)
 	refresh()
-	local help = make("Frame", { Size = UDim2.fromScale(0.27, 0.36), Position = UDim2.fromScale(0.02, 0.32), BackgroundColor3 = C(12, 10, 10), BackgroundTransparency = 0.35, BorderSizePixel = 0 }, lobbyFrame)
+	-- поради видно в залі біля ліфтів: у дворі вони заступали б лікарню
+	help = make("Frame", { Size = UDim2.fromScale(0.27, 0.36), Position = UDim2.fromScale(0.02, 0.32), BackgroundColor3 = C(12, 10, 10), BackgroundTransparency = 0.35, BorderSizePixel = 0, Visible = false }, lobbyFrame)
 	make("UICorner", { CornerRadius = UDim.new(0.04, 0) }, help)
 	make("UISizeConstraint", { MaxSize = Vector2.new(420, 330) }, help)
 	text({
@@ -178,7 +179,7 @@ local function buildLobby()
 	startButton = button({ Text = "ПОЧАТИ ЗАРАЗ", Size = UDim2.fromScale(0.24, 0.09), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.9), BackgroundColor3 = C(120, 20, 16), Visible = false }, lobbyFrame, function()
 		Net.fire("StartNow")
 	end)
-	-- вибір складності для всієї команди на майданчику
+	-- складність для всієї команди в ліфті вибирає той, хто зайшов першим
 	diffFrame = make("Frame", { Name = "Difficulty", AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromScale(0.46, 0.075), Position = UDim2.fromScale(0.5, 0.79), BackgroundTransparency = 1, Visible = false }, lobbyFrame)
 	for i, d in Config.Difficulty do
 		diffButtons[i] = button({ Name = "Level" .. i, Text = d.Name, Size = UDim2.fromScale(0.32, 1), Position = UDim2.fromScale((i - 1) * 0.34, 0) }, diffFrame, function()
@@ -186,6 +187,7 @@ local function buildLobby()
 		end)
 	end
 	diffInfo = text({ Name = "Info", Size = UDim2.fromScale(1.3, 0.5), Position = UDim2.fromScale(-0.15, -0.62) }, diffFrame)
+	hostInfo = text({ Name = "Host", Size = UDim2.fromScale(1.3, 0.5), Position = UDim2.fromScale(-0.15, -1.2), TextColor3 = C(255, 205, 70) }, diffFrame)
 	if Config.GoldLightPassId ~= 0 then
 		local gold = button({ Text = "Золотий ліхтарик (за бажанням)", Size = UDim2.fromScale(0.18, 0.05), Position = UDim2.fromScale(0.8, 0.9), TextColor3 = C(255, 196, 70) }, lobbyFrame, function()
 			MarketplaceService:PromptGamePassPurchase(player, Config.GoldLightPassId)
@@ -392,13 +394,19 @@ local function refreshPlayer()
 	batteryFill.Size = UDim2.fromScale(math.clamp((player:GetAttribute("Battery") or 0) / 100, 0, 1), 1)
 	staminaFill.Size = UDim2.fromScale(math.clamp((player:GetAttribute("Stamina") or 0) / 100, 0, 1), 1)
 	local onPad = player:GetAttribute("Pad") ~= nil
-	startButton.Visible = onPad
+	local host = player:GetAttribute("PadHost")
+	local mine = host == player.UserId
+	local first = host and Players:GetPlayerByUserId(host)
+	startButton.Visible = onPad and mine
 	diffFrame.Visible = onPad
+	hostInfo.Text = if mine or not first then "Складність вибираєш ти" else `Складність вибирає перший у ліфті · {first.DisplayName}`
 	local level = player:GetAttribute("PadDiff") or Config.DefaultDifficulty
 	diffInfo.Text = Config.Difficulty[level].Info
 	for i, b in diffButtons do
 		b.BackgroundColor3 = if i == level then C(226, 214, 186) else C(26, 22, 22)
 		b.TextColor3 = if i == level then C(110, 10, 8) else PAPER
+		b.Active, b.AutoButtonColor = mine, mine
+		b.BackgroundTransparency, b.TextTransparency = if mine or i == level then 0.1 else 0.6, if mine or i == level then 0 else 0.55
 	end
 	-- значки ⚙ і 🎒: у лобі в самому кутку, у лікарні — ліворуч від мапи
 	tools.Visible = not mapOpen
@@ -412,6 +420,10 @@ local function refreshPlayer()
 	if touchFrame then
 		touchFrame.Visible = PHONE and not mapOpen and player:GetAttribute("Alive") == true
 	end
+end
+
+function Hud.showHelp(on)
+	help.Visible = on
 end
 
 -- велика мапа: ховаємо завдання й кнопки, щоб не налазили одне на одне

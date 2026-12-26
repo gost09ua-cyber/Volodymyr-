@@ -7,7 +7,7 @@ correr
 agachar
 usar
 mapa
-Fique numa plataforma vermelha perto do hospital. Equipe: 1–6 jogadores
+Entre no hospital e fique no elevador. Equipe: 1–6 jogadores
 COMO SOBREVIVER
 Procure nos móveis: há fusíveis, chaves e bilhetes com o código
 Ela observa primeiro: apague a luz e suma
@@ -200,6 +200,10 @@ Seja o primeiro da tabela!
 Seu status: {1}
 Seus pontos: {1}
 Novo status: {1}
+O GERADOR QUEBROU! Encontrem novos fusíveis
+O cofre está sem energia. Ligue o gerador primeiro
+Você escolhe a dificuldade
+Quem entrou primeiro no elevador escolhe a dificuldade
 Plaquetas
 Gás
 PARTE 1: TRANSMISSÃO NOTURNA
@@ -266,5 +270,6 @@ ELA NÃO DORME
 CADÊ MEU ROSTO?
 OLHE PARA ELES
 FIQUE CONOSCO
+Eu quebrei o gerador. No escuro, ele dorme. Não o acordem.
 PORTO CALMO
 ]==]

@@ -7,7 +7,7 @@ jookse
 kükita
 võta
 kaart
-Seisa haigla juures punasel alal. Meeskond: 1–6 mängijat
+Mine haiglasse ja astu lifti. Meeskond: 1–6 mängijat
 KUIDAS ELLU JÄÄDA
 Otsi mööblist: seal on kaitsmed, võtmed ja koodiga sedelid
 Alguses ta vaatab: kustuta tuli ja kao
@@ -200,6 +200,10 @@ Ole tabelis esimene!
 Sinu staatus: {1}
 Sinu punktid: {1}
 Uus staatus: {1}
+GENERAATOR ON KATKI! Otsige uued kaitsmed
+Seifil pole voolu. Käivita kõigepealt generaator
+Sina valid raskusastme
+Raskusastme valib esimene liftis olija
 Sildid
 Gaas
 ]==]

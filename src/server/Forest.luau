@@ -27,7 +27,7 @@ local function rnd(a, b)
 end
 
 -- наскільки рослина вросла в землю (у розмірах набору): інакше дерево стоїть на коренях, як павук
-local SINK = { Bare = 5, Pine = 2.4, BareThin = 0.55, Log = 2.2, Rock = 2, Fern = 0.15 }
+local SINK = { Bare = 12, Pine = 2.4, BareThin = 0.55, Log = 2.2, Rock = 2, Fern = 0.15 }
 local TINT = C(150, 156, 146) -- набір зроблено для сонячного лісу, а в нас ніч
 -- рослина чи камінь із набору: cf — точка на землі, scale — від розміру в наборі. solid — у стовбур можна впертися
 function Forest.place(folder, name, cf, scale, solid)
@@ -181,9 +181,9 @@ local function tiles(folder)
 	-- мокра ґрунтівка з двома коліями
 	local length = MapData.TILES * TILE + 6
 	local mid = MapData.ROAD - 6 + length / 2
-	part(folder, "Road", Vector3.new(15, 0.3, length), at(0, -0.02, mid), C(78, 66, 56), M.Mud, { MaterialVariant = "Mud MV", CastShadow = false })
+	part(folder, "Road", Vector3.new(15, 0.3, length), at(0, -0.02, mid), C(96, 82, 70), M.Mud, { MaterialVariant = "Mud MV", CastShadow = false })
 	for _, x in { -3.4, 3.4 } do
-		part(folder, "RoadTrack", Vector3.new(1.9, 0.3, length), at(x, 0.01, mid), C(60, 51, 44), M.Mud, { MaterialVariant = "Mud MV", CastShadow = false })
+		part(folder, "RoadTrack", Vector3.new(1.9, 0.3, length), at(x, 0.01, mid), C(74, 63, 54), M.Mud, { MaterialVariant = "Mud MV", CastShadow = false })
 	end
 end
 

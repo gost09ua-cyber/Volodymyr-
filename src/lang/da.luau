@@ -7,7 +7,7 @@ løb
 duk dig
 brug
 kort
-Stil dig på et rødt felt ved hospitalet. Hold: 1–6 spillere
+Gå ind på hospitalet og stil dig i elevatoren. Hold: 1–6 spillere
 SÅDAN OVERLEVER DU
 Gennemsøg møblerne: der er sikringer, nøgler og kodesedler
 Først kigger hun: sluk lyset og forsvind
@@ -200,6 +200,10 @@ Bliv den første på listen!
 Din status: {1}
 Dine point: {1}
 Ny status: {1}
+GENERATOREN ER ØDELAGT! Find nye sikringer
+Pengeskabet har ingen strøm. Start generatoren først
+Du vælger sværhedsgraden
+Den første i elevatoren vælger sværhedsgraden
 Skilte
 Gas
 ]==]

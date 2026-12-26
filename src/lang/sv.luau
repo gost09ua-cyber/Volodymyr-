@@ -7,7 +7,7 @@ spring
 huka dig
 använd
 karta
-Ställ dig på en röd platta vid sjukhuset. Lag: 1–6 spelare
+Gå in på sjukhuset och ställ dig i hissen. Lag: 1–6 spelare
 SÅ ÖVERLEVER DU
 Sök igenom möblerna: där finns säkringar, nycklar och kodlappar
 Först tittar hon: släck ljuset och försvinn
@@ -200,6 +200,10 @@ Bli först på listan!
 Din status: {1}
 Dina poäng: {1}
 Ny status: {1}
+GENERATORN ÄR TRASIG! Hitta nya säkringar
+Kassaskåpet har ingen ström. Starta generatorn först
+Du väljer svårighetsgraden
+Den första i hissen väljer svårighetsgraden
 Brickor
 Gas
 ]==]

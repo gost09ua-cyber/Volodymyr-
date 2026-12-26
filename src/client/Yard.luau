@@ -437,6 +437,7 @@ function Yard.init()
 			end
 			return
 		end
+		Hud.showHelp(hall or p.Z < -113) -- у залі й у ліфтах
 		weather(p, dt)
 		windows(now)
 		watcher(p, now, dt)

@@ -7,7 +7,7 @@ skrien
 pietupies
 ņem
 karte
-Nostājies uz sarkanā laukuma pie slimnīcas. Komanda: 1–6 spēlētāji
+Ieej slimnīcā un iekāp liftā. Komanda: 1–6 spēlētāji
 KĀ IZDZĪVOT
 Pārmeklē mēbeles: tur ir drošinātāji, atslēgas un zīmītes ar kodu
 Vispirms viņa vēro: izslēdz gaismu un pazūdi
@@ -200,6 +200,10 @@ Esi pirmais tabulā!
 Tavs statuss: {1}
 Tavi punkti: {1}
 Jauns statuss: {1}
+ĢENERATORS IR SALAUZTS! Atrodiet jaunus drošinātājus
+Seifam nav strāvas. Vispirms iedarbini ģeneratoru
+Grūtību izvēlies tu
+Grūtību izvēlas pirmais liftā
 Birkas
 Gāze
 ]==]

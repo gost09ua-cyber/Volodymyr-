@@ -1,5 +1,5 @@
 --!nocheck
--- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | dolls | buttons | bag | turns | show | stats | retry | guide | work | steps | lobby
+-- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | dolls | buttons | bag | turns | show | stats | retry | guide | work | steps | lobby | host
 local process = require("@lune/process")
 local Mock = require("./mock")
 local V3 = require("@lune/roblox").Vector3
@@ -440,6 +440,51 @@ elseif what == "lobby" then
 	assert(Match.current, "матч не почався")
 	run(1)
 	assert(a:GetAttribute("InMatch") and a:GetAttribute("Ride") == nil)
+elseif what == "host" then
+	-- складність вибирає і гру починає лише той, хто зайшов у ліфт першим; вийшов — ведучим стає наступний
+	local a, b, c = Mock.addPlayer("Anna"), Mock.addPlayer("Bob"), Mock.addPlayer("Cara")
+	local remotes = Mock.service("ReplicatedStorage"):FindFirstChild("Remotes")
+	local function fire(p, name, ...)
+		Mock.localPlayer = p
+		remotes:FindFirstChild(name):FireServer(...)
+		run(0.6)
+	end
+	run(1)
+	onPad(b, 0) -- Боб заходить першим, хоч у списку гравців він другий
+	run(1)
+	onPad(a, 2)
+	onPad(c, -2)
+	run(1)
+	for _, p in { a, b, c } do
+		assert(p:GetAttribute("PadHost") == b.UserId, "ведучий не той, хто зайшов першим")
+	end
+	fire(a, "SetDifficulty", 3)
+	assert(a:GetAttribute("PadDiff") == Config.DefaultDifficulty, "складність змінив не перший")
+	fire(b, "SetDifficulty", 3)
+	for _, p in { a, b, c } do
+		assert(p:GetAttribute("PadDiff") == 3, "вибір першого не діє для всіх")
+	end
+	run(1.5)
+	fire(c, "StartNow")
+	run(5)
+	assert(not Match.current and not a:GetAttribute("Ride"), "гру почав не перший")
+	-- перший вийшов: вибирає наступний, хто стояв довше
+	b.Character.HumanoidRootPart.CFrame = Mock.CFrame.new(MapData.LOBBY + V3.new(0, 6, -90))
+	run(1)
+	assert(b:GetAttribute("Pad") == nil and b:GetAttribute("PadHost") == nil, "Боб вийшов, а гра думає, що він у ліфті")
+	local host = a:GetAttribute("PadHost")
+	assert(host == a.UserId and c:GetAttribute("PadHost") == host, "ніхто не став ведучим замість першого")
+	onPad(b, 0) -- повернувся, але тепер він останній
+	run(1)
+	assert(b:GetAttribute("PadHost") == a.UserId, "хто вийшов і повернувся, знову став першим")
+	run(1.5)
+	fire(a, "SetDifficulty", 1)
+	fire(a, "StartNow")
+	run(8, function()
+		return Match.current ~= nil
+	end)
+	assert(Match.current, "гра не почалась")
+	assert(Match.current.level == 1, `гра почалась не з тією складністю: {Match.current.level}`)
 elseif what == "retry" then
 	-- справжній сервер: сховище мовчить саме під час втечі, а перемога однаково зберігається, коли гравець виходить
 	local Stats = server.require(Mock.serverTree:FindFirstChild("Stats"))

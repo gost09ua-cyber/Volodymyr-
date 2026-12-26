@@ -7,7 +7,7 @@ bieg
 kucnij
 użyj
 mapa
-Stań na czerwonym polu przy szpitalu. Drużyna: 1–6 graczy
+Wejdź do szpitala i stań w windzie. Drużyna: 1–6 graczy
 JAK PRZEŻYĆ
 Przeszukuj meble: są tam bezpieczniki, klucze i kartki z kodem
 Najpierw się przygląda: zgaś światło i zniknij
@@ -200,6 +200,10 @@ Bądź pierwszy w tabeli!
 Twój status: {1}
 Twoje punkty: {1}
 Nowy status: {1}
+GENERATOR ZEPSUTY! Znajdźcie nowe bezpieczniki
+Sejf nie ma prądu. Najpierw uruchom generator
+Ty wybierasz poziom trudności
+Poziom trudności wybiera pierwsza osoba w windzie
 Plakietki
 Gaz
 CZĘŚĆ 1: NOCNA AUDYCJA
@@ -266,5 +270,6 @@ ONA NIE ŚPI
 GDZIE MOJA TWARZ?
 PATRZ NA NICH
 ZOSTAŃ Z NAMI
+Zepsułam generator. W ciemności on śpi. Nie budźcie go.
 CICHA PRZYSTAŃ
 ]==]

@@ -7,7 +7,7 @@ koş
 çömel
 kullan
 harita
-Hastanenin yanındaki kırmızı alana gel. Takım: 1–6 oyuncu
+Hastaneye gir ve asansöre bin. Takım: 1–6 oyuncu
 NASIL HAYATTA KALINIR
 Mobilyaları ara: sigortalar, anahtarlar ve kod notları orada
 Önce bakar: ışığı kapat ve kaybol
@@ -200,6 +200,10 @@ Tabloda ilk sen ol!
 Unvanın: {1}
 Puanın: {1}
 Yeni unvan: {1}
+JENERATÖR BOZULDU! Yeni sigortalar bulun
+Kasada elektrik yok. Önce jeneratörü çalıştır
+Zorluğu sen seçiyorsun
+Zorluğu asansöre ilk giren seçer
 Künyeler
 Gaz
 BÖLÜM 1: GECE YAYINI
@@ -266,5 +270,6 @@ O UYUMAZ
 YÜZÜM NEREDE?
 ONLARA BAK
 BİZİMLE KAL
+Jeneratörü ben bozdum. Karanlıkta o uyur. Onu uyandırmayın.
 SESSİZ LİMAN
 ]==]

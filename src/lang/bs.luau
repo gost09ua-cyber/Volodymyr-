@@ -7,7 +7,7 @@ trči
 čučni
 uzmi
 mapa
-Stani na crvenu plohu kod bolnice. Tim: 1–6 igrača
+Uđi u bolnicu i stani u lift. Tim: 1–6 igrača
 KAKO PREŽIVJETI
 Pretraži namještaj: tamo su osigurači, ključevi i papirići sa kodom
 Prvo te posmatra: ugasi svjetlo i nestani
@@ -200,6 +200,10 @@ Budi prvi na tabeli!
 Tvoj status: {1}
 Tvoji bodovi: {1}
 Novi status: {1}
+GENERATOR JE POKVAREN! Nađite nove osigurače
+Sef nema struje. Prvo pokreni generator
+Ti biraš težinu
+Težinu bira prvi u liftu
 Pločice
 Plin
 ]==]

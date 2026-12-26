@@ -7,7 +7,7 @@ courir
 s'accroupir
 utiliser
 carte
-Mets-toi sur une plateforme rouge près de l'hôpital. Équipe : 1–6 joueurs
+Entre dans l'hôpital et monte dans l'ascenseur. Équipe : 1–6 joueurs
 COMMENT SURVIVRE
 Fouille les meubles : fusibles, clés et notes du code s'y cachent
 Elle observe d'abord : éteins la lumière et disparais
@@ -200,6 +200,10 @@ Sois le premier du tableau !
 Ton statut : {1}
 Tes points : {1}
 Nouveau statut : {1}
+LE GÉNÉRATEUR EST CASSÉ ! Trouvez de nouveaux fusibles
+Le coffre n'a pas de courant. Démarre d'abord le générateur
+C'est toi qui choisis la difficulté
+La difficulté est choisie par le premier dans l'ascenseur
 Plaques
 Gaz
 PARTIE 1 : ÉMISSION DE NUIT
@@ -266,5 +270,6 @@ ELLE NE DORT PAS
 OÙ EST MON VISAGE ?
 REGARDE-LES
 RESTE AVEC NOUS
+J'ai cassé le générateur. Dans le noir, il dort. Ne le réveillez pas.
 HAVRE CALME
 ]==]

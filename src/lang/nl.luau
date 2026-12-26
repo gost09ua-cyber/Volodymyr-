@@ -7,7 +7,7 @@ rennen
 hurken
 gebruiken
 kaart
-Ga op een rood vlak bij het ziekenhuis staan. Team: 1–6 spelers
+Ga het ziekenhuis in en stap in de lift. Team: 1–6 spelers
 ZO OVERLEEF JE
 Doorzoek de meubels: daar liggen zekeringen, sleutels en codebriefjes
 Eerst kijkt ze: doe je licht uit en verdwijn
@@ -200,6 +200,10 @@ Word de eerste op het bord!
 Jouw status: {1}
 Jouw punten: {1}
 Nieuwe status: {1}
+DE GENERATOR IS KAPOT! Zoek nieuwe zekeringen
+De kluis heeft geen stroom. Start eerst de generator
+Jij kiest de moeilijkheid
+Wie als eerste in de lift stond, kiest de moeilijkheid
 Labels
 Gas
 ]==]

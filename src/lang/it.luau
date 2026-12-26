@@ -7,7 +7,7 @@ corri
 accovacciati
 usa
 mappa
-Sali su una pedana rossa vicino all'ospedale. Squadra: 1–6 giocatori
+Entra in ospedale e sali sull'ascensore. Squadra: 1–6 giocatori
 COME SOPRAVVIVERE
 Fruga nei mobili: ci sono fusibili, chiavi e biglietti col codice
 Prima osserva: spegni la luce e sparisci
@@ -200,6 +200,10 @@ Sii il primo in classifica!
 Il tuo status: {1}
 I tuoi punti: {1}
 Nuovo status: {1}
+IL GENERATORE È ROTTO! Trovate nuovi fusibili
+La cassaforte è senza corrente. Accendi prima il generatore
+Scegli tu la difficoltà
+La difficoltà la sceglie chi è entrato per primo in ascensore
 Targhette
 Gas
 PARTE 1: TRASMISSIONE NOTTURNA
@@ -266,5 +270,6 @@ LEI NON DORME
 DOV'È IL MIO VOLTO?
 GUARDALI
 RESTA CON NOI
+Ho rotto il generatore. Al buio lui dorme. Non svegliatelo.
 PORTO QUIETO
 ]==]

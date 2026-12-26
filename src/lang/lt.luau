@@ -7,7 +7,7 @@ bėk
 pritūpk
 imk
 žemėlapis
-Atsistok ant raudonos aikštelės prie ligoninės. Komanda: 1–6 žaidėjai
+Įeik į ligoninę ir atsistok lifte. Komanda: 1–6 žaidėjai
 KAIP IŠGYVENTI
 Apieškok baldus: ten saugikliai, raktai ir rašteliai su kodu
 Pirma ji stebi: užgesink šviesą ir dink
@@ -200,6 +200,10 @@ Būk pirmas lentelėje!
 Tavo statusas: {1}
 Tavo taškai: {1}
 Naujas statusas: {1}
+GENERATORIUS SUGADINTAS! Raskite naujus saugiklius
+Seifas be elektros. Pirma įjunk generatorių
+Sunkumą renkiesi tu
+Sunkumą renkasi pirmasis įlipęs į liftą
 Kortelės
 Dujos
 ]==]

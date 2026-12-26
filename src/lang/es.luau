@@ -7,7 +7,7 @@ correr
 agacharse
 usar
 mapa
-Ponte en una plataforma roja junto al hospital. Equipo: 1–6 jugadores
+Entra en el hospital y súbete al ascensor. Equipo: 1–6 jugadores
 CÓMO SOBREVIVIR
 Registra los muebles: hay fusibles, llaves y notas con el código
 Primero te observa: apaga la luz y desaparece
@@ -200,6 +200,10 @@ MEJORES JUGADORES
 Tu estatus: {1}
 Tus puntos: {1}
 Nuevo estatus: {1}
+¡EL GENERADOR ESTÁ ROTO! Busquen fusibles nuevos
+La caja fuerte no tiene corriente. Enciende primero el generador
+Tú eliges la dificultad
+La dificultad la elige quien entró primero al ascensor
 Placas
 Gas
 PARTE 1: EMISIÓN NOCTURNA
@@ -266,5 +270,6 @@ ELLA NO DUERME
 ¿DÓNDE ESTÁ MI CARA?
 MÍRALOS
 QUÉDATE CON NOSOTROS
+Rompí el generador. En la oscuridad él duerme. No lo despierten.
 PUERTO TRANQUILO
 ]==]

@@ -7,7 +7,7 @@ løp
 huk deg
 bruk
 kart
-Still deg på en rød plate ved sykehuset. Lag: 1–6 spillere
+Gå inn på sykehuset og still deg i heisen. Lag: 1–6 spillere
 SLIK OVERLEVER DU
 Let i møblene: der er det sikringer, nøkler og kodelapper
 Først ser hun etter deg: slukk lyset og forsvinn
@@ -200,6 +200,10 @@ Bli den første på listen!
 Din status: {1}
 Dine poeng: {1}
 Ny status: {1}
+GENERATOREN ER ØDELAGT! Finn nye sikringer
+Safen har ikke strøm. Start generatoren først
+Du velger vanskelighetsgraden
+Den første i heisen velger vanskelighetsgraden
 Brikker
 Gass
 ]==]

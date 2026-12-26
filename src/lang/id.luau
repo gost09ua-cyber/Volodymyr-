@@ -7,7 +7,7 @@ lari
 jongkok
 pakai
 peta
-Berdiri di area merah dekat rumah sakit. Tim: 1–6 pemain
+Masuk ke rumah sakit dan berdiri di dalam lift. Tim: 1–6 pemain
 CARA BERTAHAN HIDUP
 Geledah perabot: ada sekring, kunci, dan catatan kode
 Dia mengamati dulu: matikan lampu dan menghilang
@@ -200,6 +200,10 @@ Jadilah yang pertama di papan!
 Statusmu: {1}
 Poinmu: {1}
 Status baru: {1}
+GENERATOR RUSAK! Cari sekring baru
+Brankas tidak ada listrik. Nyalakan generator dulu
+Kamu yang memilih tingkat kesulitan
+Kesulitan dipilih oleh yang pertama masuk lift
 Label
 Gas
 BAGIAN 1: SIARAN MALAM
@@ -266,5 +270,6 @@ DIA TIDAK TIDUR
 DI MANA WAJAHKU?
 LIHAT MEREKA
 TINGGALLAH BERSAMA KAMI
+Aku merusak generatornya. Dalam gelap dia tidur. Jangan bangunkan dia.
 PELABUHAN SUNYI
 ]==]

@@ -7,7 +7,7 @@ lari
 bongkok
 ambil
 peta
-Berdiri di petak merah dekat hospital. Pasukan: 1–6 pemain
+Masuk ke hospital dan berdiri di dalam lif. Pasukan: 1–6 pemain
 CARA UNTUK HIDUP
 Geledah perabot: ada fius, kunci dan nota kod
 Mula-mula dia memerhati: padam lampu dan hilangkan diri
@@ -200,6 +200,10 @@ Jadilah yang pertama dalam senarai!
 Status anda: {1}
 Mata anda: {1}
 Status baharu: {1}
+PENJANA ROSAK! Cari fius baharu
+Peti besi tiada kuasa. Hidupkan penjana dahulu
+Anda yang memilih tahap kesukaran
+Kesukaran dipilih oleh orang pertama di dalam lif
 Tag
 Gas
 ]==]

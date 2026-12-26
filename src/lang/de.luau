@@ -7,7 +7,7 @@ rennen
 ducken
 benutzen
 Karte
-Stell dich auf ein rotes Feld am Krankenhaus. Team: 1–6 Spieler
+Geh ins Krankenhaus und stell dich in den Aufzug. Team: 1–6 Spieler
 SO ÜBERLEBST DU
 Durchsuche die Möbel: Dort sind Sicherungen, Schlüssel und Code-Zettel
 Erst beobachtet sie: Licht aus und verschwinden
@@ -200,6 +200,10 @@ Werde der Erste auf der Liste!
 Dein Status: {1}
 Deine Punkte: {1}
 Neuer Status: {1}
+DER GENERATOR IST KAPUTT! Findet neue Sicherungen
+Der Tresor hat keinen Strom. Starte zuerst den Generator
+Du wählst die Schwierigkeit
+Wer zuerst im Aufzug war, wählt die Schwierigkeit
 Marken
 Gas
 TEIL 1: NACHTSENDUNG
@@ -266,5 +270,6 @@ SIE SCHLÄFT NICHT
 WO IST MEIN GESICHT?
 SCHAU SIE AN
 BLEIB BEI UNS
+Ich habe den Generator zerstört. Im Dunkeln schläft er. Weckt ihn nicht.
 STILLER HAFEN
 ]==]

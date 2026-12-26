@@ -7,7 +7,7 @@ teci
 počepni
 uporabi
 zemljevid
-Stopi na rdečo ploščad pri bolnišnici. Ekipa: 1–6 igralcev
+Vstopi v bolnišnico in stopi v dvigalo. Ekipa: 1–6 igralcev
 KAKO PREŽIVETI
 Preišči pohištvo: tam so varovalke, ključi in listki s kodo
 Najprej gleda: ugasni luč in izgini
@@ -200,6 +200,10 @@ Bodi prvi na lestvici!
 Tvoj status: {1}
 Tvoje točke: {1}
 Nov status: {1}
+GENERATOR JE POKVARJEN! Poiščite nove varovalke
+Sef nima elektrike. Najprej zaženi generator
+Težavnost izbiraš ti
+Težavnost izbira prvi v dvigalu
 Ploščice
 Plin
 ]==]

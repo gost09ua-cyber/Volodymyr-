@@ -7,7 +7,7 @@ vrapo
 ulu
 merr
 harta
-Qëndro në platformën e kuqe pranë spitalit. Ekipi: 1–6 lojtarë
+Hyr në spital dhe qëndro në ashensor. Ekipi: 1–6 lojtarë
 SI TË MBIJETOSH
 Kërko në mobilie: ka siguresa, çelësa dhe letra me kodin
 Në fillim ajo vëzhgon: fike dritën dhe zhduku
@@ -200,6 +200,10 @@ Bëhu i pari në tabelë!
 Statusi yt: {1}
 Pikët e tua: {1}
 Status i ri: {1}
+GJENERATORI U PRISH! Gjeni siguresa të reja
+Kasaforta nuk ka rrymë. Ndiz më parë gjeneratorin
+Ti e zgjedh vështirësinë
+Vështirësinë e zgjedh i pari në ashensor
 Etiketat
 Gazi
 ]==]

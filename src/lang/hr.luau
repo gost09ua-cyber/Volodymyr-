@@ -7,7 +7,7 @@ trči
 čučni
 uzmi
 karta
-Stani na crvenu plohu kod bolnice. Tim: 1–6 igrača
+Uđi u bolnicu i stani u dizalo. Tim: 1–6 igrača
 KAKO PREŽIVJETI
 Pretraži namještaj: tamo su osigurači, ključevi i papirići s kodom
 Prvo te promatra: ugasi svjetlo i nestani
@@ -200,6 +200,10 @@ Budi prvi na ljestvici!
 Tvoj status: {1}
 Tvoji bodovi: {1}
 Novi status: {1}
+GENERATOR JE POKVAREN! Pronađite nove osigurače
+Sef nema struje. Prvo pokreni generator
+Ti biraš težinu
+Težinu bira prvi u dizalu
 Pločice
 Plin
 ]==]

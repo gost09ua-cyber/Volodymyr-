@@ -525,8 +525,15 @@ function Lobby.build(lite)
 	return folder
 end
 
-local function inPad(pad, pos)
-	return math.abs(pos.X - pad.pos.X) < PAD / 2 and math.abs(pos.Z - pad.pos.Z) < PAD / 2 and pos.Y < pad.pos.Y + 12
+-- чи стоїть гравець у кабіні цього ліфта
+local function inPad(pad, player)
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root or not player.Parent or player:GetAttribute("InMatch") then
+		return false
+	end
+	local rel = root.Position - pad.pos
+	return math.abs(rel.X) < PAD / 2 and math.abs(rel.Z) < PAD / 2 and rel.Y < 12
 end
 
 -- launch(players, difficulty) -> success, message
@@ -536,14 +543,14 @@ function Lobby.start(launch)
 			return
 		end
 		for _, pad in pads do
-			if table.find(pad.members, player) and not pad.busy then
+			if pad.members[1] == player and not pad.busy then -- вибирає той, хто зайшов першим
 				pad.diff = level
 			end
 		end
 	end)
 	Net.onServer("StartNow", 1, 2, function(player)
 		for _, pad in pads do
-			if table.find(pad.members, player) and pad.countdown and pad.countdown > Config.StartNowCountdown then
+			if pad.members[1] == player and pad.countdown and pad.countdown > Config.StartNowCountdown then
 				pad.countdown = Config.StartNowCountdown
 			end
 		end
@@ -560,16 +567,20 @@ function Lobby.start(launch)
 		local claimed = {}
 		for i, pad in pads do
 			if not pad.busy then
+				-- у тому порядку, як заходили: members[1] — ведучий, він вибирає складність і починає гру
 				local members = {}
-				for _, player in Players:GetPlayers() do
-					local char = player.Character
-					local root = char and char:FindFirstChild("HumanoidRootPart")
-					if root and not claimed[player] and not player:GetAttribute("InMatch") and inPad(pad, root.Position) and #members < Config.MaxParty then
-						table.insert(members, player)
-						claimed[player] = true
-						player:SetAttribute("Pad", i)
-						player:SetAttribute("PadDiff", pad.diff)
+				for _, list in { pad.members, Players:GetPlayers() } do
+					for _, player in list do
+						if not claimed[player] and #members < Config.MaxParty and inPad(pad, player) then
+							table.insert(members, player)
+							claimed[player] = true
+						end
 					end
+				end
+				for _, player in members do
+					player:SetAttribute("Pad", i)
+					player:SetAttribute("PadDiff", pad.diff)
+					player:SetAttribute("PadHost", members[1].UserId)
 				end
 				pad.members = members
 				if #members == 0 then
@@ -627,6 +638,7 @@ function Lobby.start(launch)
 		for _, player in Players:GetPlayers() do
 			if not claimed[player] and player:GetAttribute("Pad") then
 				player:SetAttribute("Pad", nil)
+				player:SetAttribute("PadHost", nil)
 			end
 		end
 	end)

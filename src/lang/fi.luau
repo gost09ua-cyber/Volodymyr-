@@ -7,7 +7,7 @@ juokse
 kyykky
 käytä
 kartta
-Seiso punaisella alustalla sairaalan luona. Tiimi: 1–6 pelaajaa
+Mene sairaalaan ja astu hissiin. Tiimi: 1–6 pelaajaa
 NÄIN SELVIÄT
 Tutki huonekalut: niissä on sulakkeita, avaimia ja koodilappuja
 Ensin hän katselee: sammuta valo ja katoa
@@ -200,6 +200,10 @@ Ole listan ensimmäinen!
 Statuksesi: {1}
 Pisteesi: {1}
 Uusi status: {1}
+GENERAATTORI ON RIKKI! Etsikää uudet sulakkeet
+Kassakaapissa ei ole virtaa. Käynnistä ensin generaattori
+Sinä valitset vaikeustason
+Ensimmäisenä hissiin tullut valitsee vaikeustason
 Laatat
 Kaasu
 ]==]

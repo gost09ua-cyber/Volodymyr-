@@ -7,7 +7,7 @@ aleargă
 ghemuiește-te
 ia
 hartă
-Stai pe platforma roșie de lângă spital. Echipă: 1–6 jucători
+Intră în spital și stai în lift. Echipă: 1–6 jucători
 CUM SUPRAVIEȚUIEȘTI
 Caută în mobilă: acolo sunt siguranțe, chei și bilete cu codul
 Întâi privește: stinge lumina și dispari
@@ -200,6 +200,10 @@ Fii primul în clasament!
 Statutul tău: {1}
 Punctele tale: {1}
 Statut nou: {1}
+GENERATORUL E STRICAT! Găsiți siguranțe noi
+Seiful nu are curent. Pornește mai întâi generatorul
+Tu alegi dificultatea
+Dificultatea o alege primul intrat în lift
 Ecusoane
 Gaz
 ]==]

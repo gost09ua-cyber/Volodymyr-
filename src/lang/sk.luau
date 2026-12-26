@@ -7,7 +7,7 @@ beh
 prikrčiť sa
 použiť
 mapa
-Postav sa na červenú plochu pri nemocnici. Tím: 1–6 hráčov
+Vojdi do nemocnice a postav sa do výťahu. Tím: 1–6 hráčov
 AKO PREŽIŤ
 Prehľadávaj nábytok: sú tam poistky, kľúče a lístky s kódom
 Najprv sa pozerá: zhasni svetlo a zmizni
@@ -200,6 +200,10 @@ Buď prvý v tabuľke!
 Tvoj status: {1}
 Tvoje body: {1}
 Nový status: {1}
+GENERÁTOR JE POKAZENÝ! Nájdite nové poistky
+Trezor nemá prúd. Najprv spusti generátor
+Obtiažnosť vyberáš ty
+Obtiažnosť vyberá prvý vo výťahu
 Štítky
 Plyn
 ]==]

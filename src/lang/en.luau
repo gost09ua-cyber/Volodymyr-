@@ -7,7 +7,7 @@ run
 crouch
 use
 map
-Stand on a red pad near the hospital. Team: 1–6 players
+Enter the hospital and step into an elevator. Team: 1–6 players
 HOW TO SURVIVE
 Search the furniture for fuses, keys and code notes
 She watches first: kill the light and disappear
@@ -200,6 +200,10 @@ Be the first on the board!
 Your status: {1}
 Your points: {1}
 New status: {1}
+THE GENERATOR IS BROKEN! Find new fuses
+The safe has no power. Start the generator first
+You choose the difficulty
+The first player in the elevator chooses the difficulty
 Tags
 Gas
 PART 1: NIGHT BROADCAST
@@ -266,6 +270,7 @@ SHE DOESN'T SLEEP
 WHERE IS MY FACE?
 WATCH THEM
 STAY WITH US
+I broke the generator. In the dark he sleeps. Do not wake him.
 QUIET HAVEN
 Marko
 Olena

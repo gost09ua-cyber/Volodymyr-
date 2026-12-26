@@ -7,7 +7,7 @@ běh
 přikrčit se
 použít
 mapa
-Postav se na červenou plochu u nemocnice. Tým: 1–6 hráčů
+Vejdi do nemocnice a postav se do výtahu. Tým: 1–6 hráčů
 JAK PŘEŽÍT
 Prohledávej nábytek: jsou tam pojistky, klíče a lístky s kódem
 Nejdřív se dívá: zhasni světlo a zmiz
@@ -200,6 +200,10 @@ Buď první v tabulce!
 Tvůj status: {1}
 Tvoje body: {1}
 Nový status: {1}
+GENERÁTOR JE ROZBITÝ! Najděte nové pojistky
+Sejf nemá proud. Nejdřív spusť generátor
+Obtížnost vybíráš ty
+Obtížnost vybírá první ve výtahu
 Štítky
 Plyn
 ]==]

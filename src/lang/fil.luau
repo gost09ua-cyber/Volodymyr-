@@ -7,7 +7,7 @@ takbo
 yuko
 kunin
 mapa
-Tumayo sa pulang plataporma malapit sa ospital. Koponan: 1–6 manlalaro
+Pumasok sa ospital at tumayo sa elevator. Koponan: 1–6 manlalaro
 PAANO MABUHAY
 Halughugin ang mga kasangkapan: may piyus, susi at papel ng kode
 Nagmamasid muna siya: patayin ang ilaw at magtago
@@ -200,6 +200,10 @@ Maging una sa listahan!
 Ang status mo: {1}
 Mga puntos mo: {1}
 Bagong status: {1}
+SIRA ANG GENERATOR! Maghanap ng mga bagong piyus
+Walang kuryente ang kaha. Buksan muna ang generator
+Ikaw ang pipili ng hirap
+Ang unang pumasok sa elevator ang pipili ng hirap
 Mga tag
 Gas
 ]==]

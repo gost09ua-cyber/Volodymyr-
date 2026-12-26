@@ -7,7 +7,7 @@ futás
 guggolás
 felvesz
 térkép
-Állj a kórház melletti piros mezőre. Csapat: 1–6 játékos
+Menj be a kórházba, és állj be a liftbe. Csapat: 1–6 játékos
 ÍGY MARADJ ÉLETBEN
 Kutasd át a bútorokat: biztosítékok, kulcsok és kódcédulák vannak bennük
 Először figyel: oltsd le a fényt és tűnj el
@@ -200,6 +200,10 @@ Légy az első a listán!
 Státuszod: {1}
 Pontjaid: {1}
 Új státusz: {1}
+A GENERÁTOR ELROMLOTT! Keressetek új biztosítékokat
+A széfben nincs áram. Előbb indítsd be a generátort
+Te választod a nehézséget
+A nehézséget az választja, aki elsőként lépett a liftbe
 Táblák
 Gáz
 ]==]

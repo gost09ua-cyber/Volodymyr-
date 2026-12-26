@@ -7,7 +7,7 @@ chạy
 cúi xuống
 dùng
 bản đồ
-Đứng lên ô đỏ gần bệnh viện. Đội: 1–6 người chơi
+Vào bệnh viện và đứng trong thang máy. Đội: 1–6 người chơi
 CÁCH SỐNG SÓT
 Lục đồ đạc: có cầu chì, chìa khóa và giấy ghi mã
 Ban đầu bà ta quan sát: tắt đèn và biến mất
@@ -200,6 +200,10 @@ Hãy là người đầu tiên trên bảng!
 Danh hiệu của bạn: {1}
 Điểm của bạn: {1}
 Danh hiệu mới: {1}
+MÁY PHÁT ĐIỆN HỎNG RỒI! Hãy tìm cầu chì mới
+Két sắt mất điện. Hãy bật máy phát trước
+Bạn là người chọn độ khó
+Người vào thang máy đầu tiên chọn độ khó
 Thẻ
 Khí ga
 PHẦN 1: CHƯƠNG TRÌNH ĐÊM
@@ -266,5 +270,6 @@ BÀ TA KHÔNG NGỦ
 MẶT TA ĐÂU?
 HÃY NHÌN CHÚNG
 Ở LẠI VỚI CHÚNG TA
+Tôi đã phá máy phát điện. Trong bóng tối, hắn ngủ. Đừng đánh thức hắn.
 BẾN LẶNG
 ]==]
