@@ -6,12 +6,26 @@ local Sounds = require(ReplicatedStorage.Shared.Sounds)
 
 local Sfx = { soft = false } -- soft = м'який режим страху
 
+-- дві гучності, які крутить гравець у налаштуваннях: звуки й музика
+local groups = {}
+function Sfx.group(name)
+	if not groups[name] then
+		local g = Instance.new("SoundGroup")
+		g.Name = name
+		g.Volume = 1
+		g.Parent = SoundService
+		groups[name] = g
+	end
+	return groups[name]
+end
+
 local function create(name, volume, speed)
 	local s = Instance.new("Sound")
 	s.Name = name
 	s.SoundId = "rbxassetid://" .. Sounds[name]
 	s.Volume = volume
 	s.PlaybackSpeed = speed or 1
+	s.SoundGroup = Sfx.group(if name == "LobbyMusic" or name == "Drone" then "Music" else "Sound")
 	return s
 end
 

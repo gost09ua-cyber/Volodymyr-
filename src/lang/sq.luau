@@ -176,6 +176,25 @@ PËRMES MUREVE
 SHKËLQIM
 RIVENDOS
 Fitove! Tani je admin. Komandat e bisedës: /cmds
+ÇANTA
+çanta
+CILËSIMET
+cilësimet
+Zëri
+Muzika
+MAJTAS
+DJATHTAS
+Elektrik dore
+Kamera e vjetër
+KAMERA
+NXIRR
+NË ÇANTË
+NDIZ
+FIK
+Kamera sheh në errësirë pa dritë, por e harxhon baterinë më shpejt
+Viti 2000. Një emision nate merr një letër pa firmë
+«Spitali është mbyllur që nga 1980. Filmoni pavijonin 13»
+«Dhe mos zbritni në bodrum»
 Etiketat
 Gazi
 ]==]

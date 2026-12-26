@@ -176,6 +176,25 @@ TEMBUS DINDING
 CAHAYA
 RESET
 Kamu menang! Sekarang kamu admin. Perintah chat: /cmds
+RANSEL
+ransel
+PENGATURAN
+pengaturan
+Volume
+Musik
+KIRI
+KANAN
+Senter
+Kamera tua
+KAMERA
+KELUARKAN
+SIMPAN
+NYALAKAN
+MATIKAN
+Kamera melihat dalam gelap tanpa cahaya, tetapi lebih boros baterai
+Tahun 2000. Sebuah acara TV malam menerima surat tanpa nama
+«Rumah sakit tutup sejak 1980. Rekam Bangsal 13»
+«Dan jangan turun ke ruang bawah tanah»
 Label
 Gas
 BAGIAN 1: SIF MALAM

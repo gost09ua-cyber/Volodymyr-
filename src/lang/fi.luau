@@ -176,6 +176,25 @@ SEINIEN LÄPI
 HEHKU
 NOLLAA
 Voitit! Olet nyt admin. Chat-komennot: /cmds
+REPPU
+reppu
+ASETUKSET
+asetukset
+Äänenvoimakkuus
+Musiikki
+VASEN
+OIKEA
+Taskulamppu
+Vanha kamera
+KAMERA
+OTA ESIIN
+REPPUUN
+PÄÄLLE
+POIS PÄÄLTÄ
+Kamera näkee pimeässä eikä valaise, mutta kuluttaa akkua nopeammin
+Vuosi 2000. Yöohjelma saa allekirjoittamattoman kirjeen
+«Sairaala on ollut suljettu vuodesta 1980. Kuvatkaa osasto 13»
+«Älkääkä menkö kellariin»
 Laatat
 Kaasu
 ]==]

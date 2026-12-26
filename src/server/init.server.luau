@@ -90,6 +90,11 @@ Net.onServer("ToggleLight", 5, 6, function(player)
 		Match.current:toggleLight(player)
 	end
 end)
+Net.onServer("Hand", 5, 8, function(player, item)
+	if Match.current then
+		Match.current:setHand(player, item)
+	end
+end)
 Net.onServer("SetMode", 10, 12, function(player, mode)
 	if Match.current then
 		Match.current:setMode(player, mode)

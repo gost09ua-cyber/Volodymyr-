@@ -176,6 +176,25 @@ PASSE-MURAILLE
 LUEUR
 RÉINITIALISER
 Gagné ! Tu es maintenant admin. Commandes du chat : /cmds
+SAC À DOS
+sac à dos
+PARAMÈTRES
+paramètres
+Volume
+Musique
+GAUCHE
+DROITE
+Lampe
+Vieille caméra
+CAMÉRA
+SORTIR
+RANGER
+ALLUMER
+ÉTEINDRE
+La caméra voit dans le noir sans éclairer, mais vide la batterie plus vite
+An 2000. Une émission de nuit reçoit une lettre sans signature
+«L'hôpital est fermé depuis 1980. Filmez la salle 13»
+«Et ne descendez pas à la cave»
 Plaques
 Gaz
 PARTIE 1 : GARDE DE NUIT

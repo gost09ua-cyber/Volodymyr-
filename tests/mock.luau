@@ -466,6 +466,9 @@ function Mock.context(isServer)
 		PrivateServerId = Mock.privateId or "",
 		PrivateServerOwnerId = 0,
 		PlaceId = 42,
+		IsLoaded = function()
+			return true
+		end,
 		GetService = function(_, name)
 			return if name == "RunService" then run else service(name)
 		end,
@@ -481,7 +484,7 @@ function Mock.context(isServer)
 			return { t = (t or 1) + (delay or 0) }
 		end },
 		Vector3 = rbx.Vector3, Vector2 = rbx.Vector2, CFrame = Mock.CFrame, Color3 = rbx.Color3,
-		UDim = rbx.UDim, UDim2 = rbx.UDim2, Enum = rbx.Enum, NumberSequence = rbx.NumberSequence,
+		UDim = rbx.UDim, UDim2 = rbx.UDim2, Enum = rbx.Enum, NumberSequence = rbx.NumberSequence, NumberSequenceKeypoint = rbx.NumberSequenceKeypoint, NumberRange = rbx.NumberRange, ColorSequence = rbx.ColorSequence,
 		os = setmetatable({ clock = function()
 			return Mock.now
 		end }, { __index = os }),

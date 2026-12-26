@@ -176,6 +176,25 @@ PRIN PEREȚI
 STRĂLUCIRE
 RESETEAZĂ
 Ai câștigat! Acum ești admin. Comenzi de chat: /cmds
+RUCSAC
+rucsac
+SETĂRI
+setări
+Volum
+Muzică
+STÂNGA
+DREAPTA
+Lanternă
+Cameră veche
+CAMERĂ
+SCOATE
+ÎN RUCSAC
+PORNEȘTE
+OPREȘTE
+Camera vede în întuneric și nu luminează, dar consumă bateria mai repede
+Anul 2000. O emisiune de noapte primește o scrisoare nesemnată
+«Spitalul e închis din 1980. Filmați salonul 13»
+«Și nu coborâți în subsol»
 Ecusoane
 Gaz
 ]==]

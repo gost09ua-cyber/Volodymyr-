@@ -176,6 +176,25 @@ LÄBI SEINTE
 HELENDUS
 LÄHTESTA
 Sa võitsid! Nüüd oled admin. Vestluse käsud: /cmds
+SELJAKOTT
+seljakott
+SEADED
+seaded
+Helitugevus
+Muusika
+VASAK
+PAREM
+Taskulamp
+Vana kaamera
+KAAMERA
+VÕTA VÄLJA
+SELJAKOTTI
+LÜLITA SISSE
+LÜLITA VÄLJA
+Kaamera näeb pimedas ega valgusta, kuid kulutab akut kiiremini
+Aasta 2000. Öine telesaade saab allkirjata kirja
+«Haigla on suletud alates 1980. aastast. Filmige palatit 13»
+«Ja ärge minge keldrisse»
 Sildid
 Gaas
 ]==]

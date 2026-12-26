@@ -176,6 +176,25 @@ KROZ ZIDOVE
 SJAJ
 RESETUJ
 Pobijedio si! Sada si admin. Komande za chat: /cmds
+RUKSAK
+ruksak
+POSTAVKE
+postavke
+Zvuk
+Muzika
+LIJEVO
+DESNO
+Svjetiljka
+Stara kamera
+KAMERA
+IZVADI
+U RUKSAK
+UKLJUČI
+ISKLJUČI
+Kamera vidi u mraku i ne svijetli, ali brže troši bateriju
+2000. godina. Noćna emisija dobija pismo bez potpisa
+«Bolnica je zatvorena od 1980. Snimite sobu 13»
+«I ne silazite u podrum»
 Pločice
 Plin
 ]==]

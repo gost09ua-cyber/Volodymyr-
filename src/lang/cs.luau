@@ -176,6 +176,25 @@ SKRZ ZDI
 ZÁŘE
 RESET
 Výhra! Teď jsi admin. Příkazy do chatu: /cmds
+BATOH
+batoh
+NASTAVENÍ
+nastavení
+Hlasitost
+Hudba
+VLEVO
+VPRAVO
+Baterka
+Stará kamera
+KAMERA
+VYTÁHNOUT
+DO BATOHU
+ZAPNOUT
+VYPNOUT
+Kamera vidí ve tmě a nesvítí, ale rychleji vybíjí baterii
+Rok 2000. Noční televizní pořad dostává dopis bez podpisu
+«Nemocnice je zavřená od roku 1980. Natočte pokoj 13»
+«A nechoďte do sklepa»
 Štítky
 Plyn
 ]==]

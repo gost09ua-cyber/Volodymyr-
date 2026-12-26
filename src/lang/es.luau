@@ -176,6 +176,25 @@ ATRAVESAR MUROS
 BRILLO
 REINICIAR
 ¡Has ganado! Ahora eres admin. Comandos del chat: /cmds
+MOCHILA
+mochila
+AJUSTES
+ajustes
+Volumen
+Música
+IZQUIERDA
+DERECHA
+Linterna
+Cámara vieja
+CÁMARA
+SACAR
+GUARDAR
+ENCENDER
+APAGAR
+La cámara ve en la oscuridad y no da luz, pero gasta más batería
+Año 2000. Un programa nocturno recibe una carta sin firma
+«El hospital está cerrado desde 1980. Grabad la sala 13»
+«Y no bajéis al sótano»
 Placas
 Gas
 PARTE 1: TURNO DE NOCHE

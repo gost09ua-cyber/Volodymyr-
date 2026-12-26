@@ -176,6 +176,25 @@ ATTRAVERSA MURI
 BAGLIORE
 RIPRISTINA
 Hai vinto! Ora sei admin. Comandi della chat: /cmds
+ZAINO
+zaino
+IMPOSTAZIONI
+impostazioni
+Volume
+Musica
+SINISTRA
+DESTRA
+Torcia
+Vecchia telecamera
+TELECAMERA
+PRENDI
+RIPONI
+ACCENDI
+SPEGNI
+La telecamera vede al buio e non fa luce, ma consuma più batteria
+Anno 2000. Un programma notturno riceve una lettera senza firma
+«L'ospedale è chiuso dal 1980. Filmate il reparto 13»
+«E non scendete in cantina»
 Targhette
 Gas
 PARTE 1: TURNO DI NOTTE

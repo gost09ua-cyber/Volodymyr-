@@ -176,6 +176,25 @@ GENOM VÄGGAR
 GLÖD
 ÅTERSTÄLL
 Du vann! Nu är du admin. Chattkommandon: /cmds
+RYGGSÄCK
+ryggsäck
+INSTÄLLNINGAR
+inställningar
+Volym
+Musik
+VÄNSTER
+HÖGER
+Ficklampa
+Gammal kamera
+KAMERA
+TA FRAM
+I RYGGSÄCKEN
+SLÅ PÅ
+STÄNG AV
+Kameran ser i mörkret utan att lysa, men drar batteriet snabbare
+År 2000. Ett nattligt tv-program får ett brev utan underskrift
+«Sjukhuset har varit stängt sedan 1980. Filma avdelning 13»
+«Och gå inte ner i källaren»
 Brickor
 Gas
 ]==]

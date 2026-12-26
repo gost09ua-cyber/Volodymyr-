@@ -176,6 +176,25 @@ CEZ STENY
 ŽIARA
 RESET
 Výhra! Teraz si admin. Príkazy do chatu: /cmds
+BATOH
+batoh
+NASTAVENIA
+nastavenia
+Hlasitosť
+Hudba
+VĽAVO
+VPRAVO
+Baterka
+Stará kamera
+KAMERA
+VYTIAHNUŤ
+DO BATOHA
+ZAPNÚŤ
+VYPNÚŤ
+Kamera vidí v tme a nesvieti, ale rýchlejšie vybíja batériu
+Rok 2000. Nočná televízna šou dostáva list bez podpisu
+«Nemocnica je zatvorená od roku 1980. Nakrúťte izbu 13»
+«A nechoďte do pivnice»
 Štítky
 Plyn
 ]==]

@@ -171,7 +171,7 @@ local function watchHints()
 				said = Story.hint("Вона придивляється. Погаси світло й зайди за стіну", "alert")
 			elseif near < 55 then
 				said = Story.hint("Вона близько. Присядь і вимкни ліхтарик", "near")
-			elseif not player:GetAttribute("Light") then
+			elseif not player:GetAttribute("Light") and not player:GetAttribute("Film") then
 				said = Story.hint(if keyboard then "[F] Увімкни ліхтарик" else "Увімкни ліхтарик", "light")
 			end
 			if not said and not workspace:GetAttribute("MapFound") then

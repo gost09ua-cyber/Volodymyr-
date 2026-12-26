@@ -176,6 +176,25 @@ SKOZI STENE
 SIJ
 PONASTAVI
 Zmaga! Zdaj si admin. Ukazi za klepet: /cmds
+NAHRBTNIK
+nahrbtnik
+NASTAVITVE
+nastavitve
+Glasnost
+Glasba
+LEVO
+DESNO
+Svetilka
+Stara kamera
+KAMERA
+VZEMI VEN
+V NAHRBTNIK
+VKLOPI
+IZKLOPI
+Kamera vidi v temi in ne sveti, a hitreje porablja baterijo
+Leto 2000. Nočna oddaja prejme nepodpisano pismo
+«Bolnišnica je zaprta od leta 1980. Posnemite sobo 13»
+«In ne hodite v klet»
 Ploščice
 Plin
 ]==]

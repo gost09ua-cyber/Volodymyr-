@@ -176,6 +176,25 @@ GJENNOM VEGGER
 GLØD
 NULLSTILL
 Du vant! Nå er du admin. Chatkommandoer: /cmds
+RYGGSEKK
+ryggsekk
+INNSTILLINGER
+innstillinger
+Lydstyrke
+Musikk
+VENSTRE
+HØYRE
+Lommelykt
+Gammelt kamera
+KAMERA
+TA FREM
+I SEKKEN
+SLÅ PÅ
+SLÅ AV
+Kameraet ser i mørket uten å lyse, men bruker batteriet raskere
+År 2000. Et nattlig TV-show får et brev uten underskrift
+«Sykehuset har vært stengt siden 1980. Film avdeling 13»
+«Og ikke gå ned i kjelleren»
 Brikker
 Gass
 ]==]

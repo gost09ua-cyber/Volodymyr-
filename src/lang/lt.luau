@@ -176,6 +176,25 @@ KIAURAI SIENAS
 ŠVYTĖJIMAS
 ATSTATYTI
 Tu laimėjai! Dabar esi adminas. Pokalbio komandos: /cmds
+KUPRINĖ
+kuprinė
+NUSTATYMAI
+nustatymai
+Garsas
+Muzika
+KAIRĖJE
+DEŠINĖJE
+Žibintuvėlis
+Sena kamera
+KAMERA
+IŠIMTI
+Į KUPRINĘ
+ĮJUNGTI
+IŠJUNGTI
+Kamera mato tamsoje ir nešviečia, bet greičiau eikvoja bateriją
+2000 metai. Naktinė laida gauna nepasirašytą laišką
+«Ligoninė uždaryta nuo 1980 m. Nufilmuokite 13 palatą»
+«Ir nesileiskite į rūsį»
 Kortelės
 Dujos
 ]==]

@@ -176,6 +176,25 @@ GENNEM VÆGGE
 GLØD
 NULSTIL
 Du vandt! Nu er du admin. Chatkommandoer: /cmds
+RYGSÆK
+rygsæk
+INDSTILLINGER
+indstillinger
+Lydstyrke
+Musik
+VENSTRE
+HØJRE
+Lygte
+Gammelt kamera
+KAMERA
+TAG FREM
+I RYGSÆKKEN
+TÆND
+SLUK
+Kameraet ser i mørket uden at lyse, men bruger batteriet hurtigere
+År 2000. Et natligt tv-show får et brev uden underskrift
+«Hospitalet har været lukket siden 1980. Film stue 13»
+«Og gå ikke ned i kælderen»
 Skilte
 Gas
 ]==]

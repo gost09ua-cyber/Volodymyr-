@@ -176,6 +176,25 @@ ATRAVESSAR PAREDES
 BRILHO
 REDEFINIR
 Você venceu! Agora você é admin. Comandos do chat: /cmds
+MOCHILA
+mochila
+CONFIGURAÇÕES
+configurações
+Volume
+Música
+ESQUERDA
+DIREITA
+Lanterna
+Câmera antiga
+CÂMERA
+PEGAR
+GUARDAR
+LIGAR
+DESLIGAR
+A câmera enxerga no escuro e não ilumina, mas gasta mais bateria
+Ano 2000. Um programa noturno recebe uma carta sem assinatura
+«O hospital está fechado desde 1980. Filmem a ala 13»
+«E não desçam ao porão»
 Plaquetas
 Gás
 PARTE 1: TURNO DA NOITE

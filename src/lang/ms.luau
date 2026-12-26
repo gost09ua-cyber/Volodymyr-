@@ -176,6 +176,25 @@ TEMBUS DINDING
 CAHAYA
 TETAP SEMULA
 Anda menang! Kini anda admin. Arahan sembang: /cmds
+BEG GALAS
+beg galas
+TETAPAN
+tetapan
+Kelantangan
+Muzik
+KIRI
+KANAN
+Lampu suluh
+Kamera lama
+KAMERA
+KELUARKAN
+SIMPAN
+HIDUPKAN
+MATIKAN
+Kamera melihat dalam gelap tanpa cahaya, tetapi bateri lebih cepat habis
+Tahun 2000. Sebuah rancangan TV malam menerima surat tanpa tandatangan
+«Hospital ditutup sejak 1980. Rakam Wad 13»
+«Dan jangan turun ke bilik bawah tanah»
 Tag
 Gas
 ]==]

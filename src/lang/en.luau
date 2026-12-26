@@ -176,6 +176,25 @@ NOCLIP
 GLOW
 RESET
 You won! You are an admin now. Chat commands: /cmds
+BACKPACK
+backpack
+SETTINGS
+settings
+Volume
+Music
+LEFT
+RIGHT
+Flashlight
+Old camera
+CAMERA
+TAKE OUT
+PUT AWAY
+TURN ON
+TURN OFF
+The camera sees in the dark and gives no light, but drains the battery faster
+The year 2000. A late-night TV show gets an unsigned letter
+«The hospital has been closed since 1980. Film Ward 13»
+«And do not go down to the basement»
 Tags
 Gas
 PART 1: NIGHT SHIFT

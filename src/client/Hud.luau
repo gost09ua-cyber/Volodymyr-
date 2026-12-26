@@ -1,7 +1,6 @@
 --!nonstrict
 -- Інтерфейс: завдання, життя, батарейка, повідомлення, сейф, кнопки для телефона, лобі, фінал.
 local Players = game:GetService("Players")
-local TeleportService = game:GetService("TeleportService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -74,12 +73,39 @@ local function buildMatch()
 	staminaFill = bar(status, 0.74, C(70, 110, 130), "СИЛИ")
 
 	if not PHONE then
-		text({ Name = "Keys", Text = "F — ліхтарик   SHIFT — біг   CTRL — присісти   E — взяти   M — мапа", Size = UDim2.fromScale(0.36, 0.03), Position = UDim2.fromScale(0.63, 0.95), TextColor3 = DIM, TextXAlignment = Enum.TextXAlignment.Right }, matchFrame)
+		text({ Name = "Keys", Text = "F — ліхтарик   SHIFT — біг   CTRL — присісти   E — взяти   M — мапа   B — рюкзак   N — налаштування", Size = UDim2.fromScale(0.46, 0.03), Position = UDim2.fromScale(0.53, 0.955), TextColor3 = DIM, TextXAlignment = Enum.TextXAlignment.Right }, matchFrame)
 	end
 	spectate = text({ Name = "Spectate", Size = UDim2.fromScale(0.5, 0.05), Position = UDim2.fromScale(0.25, 0.8), Visible = false }, matchFrame)
 end
 
 Hud.button = button
+Hud.text = text
+-- вікно посеред екрана: налаштування, рюкзак. Відкрите завжди одне
+local panels, tools = {}, nil
+function Hud.panel(name, title, height)
+	local p = make("Frame", { Name = name, Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(height * 1.45, height), SizeConstraint = Enum.SizeConstraint.RelativeYY, BackgroundColor3 = C(16, 13, 13), BackgroundTransparency = 0.06, BorderSizePixel = 0, ZIndex = 7 }, gui)
+	make("UICorner", { CornerRadius = UDim.new(0.04, 0) }, p)
+	make("UIStroke", { Color = C(90, 30, 26), Thickness = 2 }, p)
+	text({ Name = "Title", Text = title, Size = UDim2.fromScale(0.7, 0.11), Position = UDim2.fromScale(0.05, 0.03), TextXAlignment = Enum.TextXAlignment.Left }, p)
+	-- Modal звільняє курсор у режимі від першої особи
+	button({ Name = "Close", Text = "X", Modal = true, Size = UDim2.fromScale(0.1, 0.125), Position = UDim2.fromScale(0.88, 0.025), BackgroundColor3 = C(110, 24, 20) }, p, function()
+		p.Visible = false
+	end)
+	panels[name] = p
+	return p
+end
+-- відкрити вікно; те саме ще раз — закрити; nil — закрити все
+function Hud.openPanel(name)
+	for n, p in panels do
+		p.Visible = n == name and not p.Visible
+	end
+end
+-- квадратний значок праворуч угорі
+function Hud.tool(name, icon, place, matchOnly)
+	return button({ Name = name, Text = icon, LayoutOrder = place, Size = UDim2.fromScale(1, 1), SizeConstraint = Enum.SizeConstraint.RelativeYY, Visible = not matchOnly }, tools, function()
+		Hud.openPanel(name)
+	end)
+end
 function Hud.lobbyFrame()
 	return lobbyFrame
 end
@@ -96,20 +122,41 @@ function Hud.touchButtons(actions)
 	end
 	local run = round("Run", "БІГ", 0.08, 0.6, 0.2, actions.sprintToggle)
 	local crouch = round("Crouch", "ПРИСІСТИ", 0.22, 0.6, 0.24, actions.crouchToggle)
-	round("Light", "СВІТЛО", 0.92, 0.6, 0.18, actions.light)
+	local lamp = round("Light", "СВІТЛО", 0.92, 0.6, 0.18, actions.light)
 	-- увімкнена кнопка світла, щоб було видно, що ти біжиш чи присів
 	local function show()
 		local mode = player:GetAttribute("Mode")
-		for b, on in { [run] = mode == "sprint", [crouch] = mode == "crouch" } do
+		lamp.Text = if player:GetAttribute("Hand") == "camera" then "КАМЕРА" else "СВІТЛО"
+		for b, on in { [run] = mode == "sprint", [crouch] = mode == "crouch", [lamp] = player:GetAttribute("Film") == true } do
 			b.BackgroundColor3 = if on then C(226, 214, 186) else C(26, 22, 22)
 			b.TextColor3 = if on then C(110, 10, 8) else PAPER
 		end
 	end
-	player:GetAttributeChangedSignal("Mode"):Connect(show)
+	for _, name in { "Mode", "Hand", "Film" } do
+		player:GetAttributeChangedSignal(name):Connect(show)
+	end
 	show()
 end
 
-local soundButton, lobbyHint, diffFrame, diffInfo
+-- кнопки телефона: кожна з того боку, який вибрав гравець
+function Hud.placeTouch(right)
+	local left, other = { 0.08, 0.22, 0.35 }, { 0.92, 0.79, 0.66 }
+	local l, r = 0, 0
+	for _, name in { "Run", "Crouch", "Light" } do
+		if not right[name] then
+			l += 1
+			touchFrame[name].Position = UDim2.fromScale(left[l], 0.6)
+		end
+	end
+	for _, name in { "Light", "Crouch", "Run" } do
+		if right[name] then
+			r += 1
+			touchFrame[name].Position = UDim2.fromScale(other[r], 0.6)
+		end
+	end
+end
+
+local lobbyHint, diffFrame, diffInfo
 local diffButtons = {}
 local function buildLobby()
 	lobbyFrame = make("Frame", { Name = "Lobby", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, gui)
@@ -348,6 +395,14 @@ local function refreshPlayer()
 		b.BackgroundColor3 = if i == level then C(226, 214, 186) else C(26, 22, 22)
 		b.TextColor3 = if i == level then C(110, 10, 8) else PAPER
 	end
+	-- значки ⚙ і 🎒: у лобі в самому кутку, у лікарні — ліворуч від мапи
+	tools.Visible = not mapOpen
+	tools.Position = UDim2.fromScale(if inMatch then 0.72 else 0.985, if inMatch then 0.015 else 0.09)
+	for _, b in tools:GetChildren() do
+		if b.Name == "Bag" then
+			b.Visible = inMatch and player:GetAttribute("Alive") == true
+		end
+	end
 	lobbyHint.Visible = not onPad -- не закриваємо табло над воротами
 	if touchFrame then
 		touchFrame.Visible = PHONE and not mapOpen and player:GetAttribute("Alive") == true
@@ -366,6 +421,8 @@ function Hud.init()
 	buildMatch()
 	buildLobby()
 	buildSafe()
+	tools = make("Frame", { Name = "Tools", AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromScale(0.3, if PHONE then 0.115 else 0.06), BackgroundTransparency = 1 }, gui)
+	make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0.03, 0) }, tools)
 	message = text({ Name = "Message", Text = "", Size = UDim2.fromScale(0.6, 0.045), Position = UDim2.fromScale(0.2, 0.7) }, gui)
 	center = text({ Name = "Center", Text = "", Size = UDim2.fromScale(0.8, 0.2), Position = UDim2.fromScale(0.1, 0.36), TextTransparency = 1, TextStrokeTransparency = 1 }, gui)
 	ending = make("Frame", { Name = "Ending", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C(0, 0, 0), BorderSizePixel = 0, Visible = false, ZIndex = 8 }, gui)
@@ -375,21 +432,6 @@ function Hud.init()
 	text({ Name = "Info", Size = UDim2.fromScale(0.6, 0.13), Position = UDim2.fromScale(0.2, 0.5) }, ending)
 	buildEndButtons()
 
-	-- гучність криків: вибираєш у лобі, вибір переїжджає разом із тобою на сервер матчу
-	pcall(function()
-		Sfx.soft = TeleportService:GetTeleportSetting("QuietScreams") == true
-	end)
-	local function label()
-		soundButton.Text = if Sfx.soft then "КРИКИ: ТИХІ" else "КРИКИ: ГУЧНІ"
-	end
-	soundButton = button({ Name = "Screams", Size = UDim2.fromScale(0.13, if PHONE then 0.1 else 0.045), AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(0.985, 0.09) }, lobbyFrame, function()
-		Sfx.soft = not Sfx.soft
-		label()
-		pcall(function()
-			TeleportService:SetTeleportSetting("QuietScreams", Sfx.soft)
-		end)
-	end)
-	label()
 	player.AttributeChanged:Connect(refreshPlayer)
 	refreshPlayer()
 

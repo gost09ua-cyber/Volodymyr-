@@ -176,6 +176,25 @@ DURCH WÄNDE
 LEUCHTEN
 ZURÜCKSETZEN
 Gewonnen! Du bist jetzt Admin. Chatbefehle: /cmds
+RUCKSACK
+Rucksack
+EINSTELLUNGEN
+Einstellungen
+Lautstärke
+Musik
+LINKS
+RECHTS
+Lampe
+Alte Kamera
+KAMERA
+NEHMEN
+IN DEN RUCKSACK
+EINSCHALTEN
+AUSSCHALTEN
+Die Kamera sieht im Dunkeln und leuchtet nicht, verbraucht aber mehr Batterie
+Das Jahr 2000. Eine Nachtshow erhält einen Brief ohne Unterschrift
+«Die Klinik ist seit 1980 geschlossen. Filmt Zimmer 13»
+«Und geht nicht in den Keller»
 Marken
 Gas
 TEIL 1: NACHTSCHICHT

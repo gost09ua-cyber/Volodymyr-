@@ -46,26 +46,37 @@ function World.monsterAt()
 	return monsterPos
 end
 
+local haze, night
 local function applyMood()
 	local inMatch = player:GetAttribute("InMatch") == true
-	Lighting.Brightness = 0
-	Lighting.ExposureCompensation = 1.3 -- загальна яскравість: більше = світліше
-	Lighting.ClockTime = 0
+	local film = inMatch and player:GetAttribute("Film") == true
+	-- у дворі світить місяць і видно нічне небо в серпанку, у лікарні лише лампи
+	Lighting.Brightness = if inMatch then 0 else 0.9
+	Lighting.ExposureCompensation = if film then 1.9 else 1.3 -- загальна яскравість: більше = світліше
+	Lighting.ClockTime = if inMatch then 0 else 3.6
+	haze.Parent = if inMatch then nil else Lighting
+	night.Enabled = film
 	Lighting.FogStart = 0
 	if inMatch then
 		Lighting.Ambient = C(66, 74, 90)
 		Lighting.OutdoorAmbient = C(66, 74, 90)
 		Lighting.FogColor = C(4, 6, 6)
 		Lighting.FogEnd = 130
+		if film then
+			-- нічна зйомка: видно все, але недалеко
+			Lighting.Ambient = C(190, 200, 190)
+			Lighting.OutdoorAmbient = C(190, 200, 190)
+			Lighting.FogEnd = 80
+		end
 	else
 		Lighting.Ambient = C(120, 128, 156)
 		Lighting.OutdoorAmbient = C(120, 128, 156)
 		Lighting.FogColor = C(12, 14, 20)
 		Lighting.FogEnd = 260
 	end
-	loops.LobbyMusic.Volume = if inMatch then 0 else 0.25
+	loops.LobbyMusic.Volume = if inMatch then 0 else 0.6
 	loops.Ambience.Volume = if inMatch then 0.5 else 0.15
-	loops.Drone.Volume = if inMatch then 0.3 else 0.1
+	loops.Drone.Volume = if inMatch then 0.3 else 0
 end
 
 local function playerPos()
@@ -282,12 +293,16 @@ end
 function World.init()
 	Fx.make("ColorCorrectionEffect", { Name = "Mood", Saturation = -0.3, Contrast = 0.05, TintColor = C(236, 244, 236) }, Lighting)
 	Fx.make("BloomEffect", { Name = "Glow", Intensity = 0.5, Size = 20, Threshold = 1.2 }, Lighting)
-	loops.LobbyMusic = Sfx.loop("LobbyMusic", 0, 0.72)
+	Fx.make("Sky", { Name = "NightSky", StarCount = 4000, MoonAngularSize = 16, CelestialBodiesShown = true }, Lighting)
+	haze = Fx.make("Atmosphere", { Name = "Haze", Density = 0.36, Offset = 0.1, Color = C(92, 104, 132), Decay = C(26, 30, 46), Glare = 0, Haze = 1.6 })
+	night = Fx.make("ColorCorrectionEffect", { Name = "NightVision", Saturation = -1, Contrast = 0.25, TintColor = C(120, 255, 140), Enabled = false }, Lighting)
+	loops.LobbyMusic = Sfx.loop("LobbyMusic", 0)
 	loops.Ambience = Sfx.loop("Ambience", 0)
 	loops.Drone = Sfx.loop("Drone", 0)
 	loops.Heartbeat = Sfx.loop("Heartbeat", 0)
 	loops.ChaseDrone = Sfx.loop("ChaseDrone", 0, 1.3)
 	player:GetAttributeChangedSignal("InMatch"):Connect(applyMood)
+	player:GetAttributeChangedSignal("Film"):Connect(applyMood)
 	applyMood()
 
 	Net.onClient("Travel", travel)

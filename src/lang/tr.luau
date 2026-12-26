@@ -176,6 +176,25 @@ DUVARDAN GEÇ
 PARILTI
 SIFIRLA
 Kazandın! Artık yöneticisin. Sohbet komutları: /cmds
+SIRT ÇANTASI
+sırt çantası
+AYARLAR
+ayarlar
+Ses
+Müzik
+SOL
+SAĞ
+Fener
+Eski kamera
+KAMERA
+ÇIKAR
+ÇANTAYA KOY
+AÇ
+KAPAT
+Kamera karanlıkta ışıksız görür ama pili daha hızlı bitirir
+Yıl 2000. Bir gece programı imzasız bir mektup alır
+«Hastane 1980'den beri kapalı. 13. Koğuşu filme alın»
+«Ve bodruma inmeyin»
 Künyeler
 Gaz
 BÖLÜM 1: GECE NÖBETİ

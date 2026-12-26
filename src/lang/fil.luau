@@ -176,6 +176,25 @@ TAGOS SA PADER
 KINANG
 I-RESET
 Nanalo ka! Admin ka na. Mga utos sa chat: /cmds
+BACKPACK
+backpack
+MGA SETTING
+mga setting
+Lakas ng tunog
+Musika
+KALIWA
+KANAN
+Flashlight
+Lumang kamera
+KAMERA
+ILABAS
+ITAGO SA BAG
+BUKSAN
+PATAYIN
+Nakakakita sa dilim ang kamera nang walang ilaw, pero mas mabilis maubos ang baterya
+Taong 2000. Isang panggabing palabas ang nakatanggap ng liham na walang lagda
+«Sarado ang ospital mula 1980. Kunan ninyo ang Ward 13»
+«At huwag bababa sa silong»
 Mga tag
 Gas
 ]==]

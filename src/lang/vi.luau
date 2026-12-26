@@ -176,6 +176,25 @@ XUYÊN TƯỜNG
 PHÁT SÁNG
 ĐẶT LẠI
 Bạn đã thắng! Giờ bạn là admin. Lệnh trò chuyện: /cmds
+BA LÔ
+ba lô
+CÀI ĐẶT
+cài đặt
+Âm lượng
+Nhạc
+TRÁI
+PHẢI
+Đèn pin
+Máy quay cũ
+MÁY QUAY
+LẤY RA
+CẤT VÀO BA LÔ
+BẬT
+TẮT
+Máy quay nhìn được trong bóng tối mà không phát sáng, nhưng hao pin nhanh hơn
+Năm 2000. Một chương trình đêm khuya nhận được lá thư không ký tên
+«Bệnh viện đóng cửa từ năm 1980. Hãy quay Phòng 13»
+«Và đừng xuống tầng hầm»
 Thẻ
 Khí ga
 PHẦN 1: CA ĐÊM

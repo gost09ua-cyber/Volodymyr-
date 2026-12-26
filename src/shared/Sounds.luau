@@ -3,7 +3,10 @@
 return {
 	Ambience = 9112775414,
 	Drone = 9043359469,
-	LobbyMusic = 9043210026,
+	LobbyMusic = 99986106743597,
+	Fountain = 9120557577,
+	Wind = 9112775624,
+	Crow = 9114009761,
 	Heartbeat = 9043365727,
 	ChaseDrone = 9043360237,
 	Scream1 = 9114397912,

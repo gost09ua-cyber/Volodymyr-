@@ -176,6 +176,25 @@ PRZEZ ŚCIANY
 BLASK
 RESETUJ
 Wygrana! Teraz jesteś adminem. Komendy czatu: /cmds
+PLECAK
+plecak
+USTAWIENIA
+ustawienia
+Głośność
+Muzyka
+LEWA
+PRAWA
+Latarka
+Stara kamera
+KAMERA
+WYJMIJ
+DO PLECAKA
+WŁĄCZ
+WYŁĄCZ
+Kamera widzi w ciemności i nie świeci, ale szybciej zużywa baterię
+Rok 2000. Nocny program telewizyjny dostaje list bez podpisu
+«Szpital zamknięty od 1980 roku. Sfilmujcie salę 13»
+«I nie schodźcie do piwnicy»
 Plakietki
 Gaz
 CZĘŚĆ 1: NOCNA ZMIANA

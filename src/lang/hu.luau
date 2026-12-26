@@ -176,6 +176,25 @@ FALAKON ÁT
 RAGYOGÁS
 VISSZAÁLLÍTÁS
 Nyertél! Mostantól admin vagy. Chatparancsok: /cmds
+HÁTIZSÁK
+hátizsák
+BEÁLLÍTÁSOK
+beállítások
+Hangerő
+Zene
+BALRA
+JOBBRA
+Zseblámpa
+Régi kamera
+KAMERA
+ELŐVESZ
+A HÁTIZSÁKBA
+BEKAPCSOL
+KIKAPCSOL
+A kamera fény nélkül is lát a sötétben, de gyorsabban meríti az elemet
+2000. Egy éjszakai tévéműsor aláírás nélküli levelet kap
+«A kórház 1980 óta zárva van. Filmezzétek le a 13-as kórtermet»
+«És ne menjetek le a pincébe»
 Táblák
 Gáz
 ]==]

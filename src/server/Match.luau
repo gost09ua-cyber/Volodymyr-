@@ -116,7 +116,9 @@ function Match:add(player)
 		stamina = 100,
 		battery = 100,
 		mode = "walk",
-		light = false,
+		light = false, -- світить ліхтарик: вона його бачить
+		film = false, -- знімає камера: бачить у темряві, але не світить
+		hand = "light",
 		closet = nil,
 		safeUntil = self.clock + 5,
 		busy = false,
@@ -130,6 +132,8 @@ function Match:add(player)
 	player:SetAttribute("Battery", 100)
 	player:SetAttribute("Stamina", 100)
 	player:SetAttribute("Light", false)
+	player:SetAttribute("Film", false)
+	player:SetAttribute("Hand", rec.hand)
 	player:SetAttribute("Hidden", false)
 	player:SetAttribute("Mode", "walk")
 
@@ -217,9 +221,8 @@ end
 
 function Match:kill(rec)
 	rec.alive = false
-	rec.light = false
 	rec.player:SetAttribute("Alive", false)
-	rec.player:SetAttribute("Light", false)
+	self:setLight(rec, false)
 	self:broadcast("Msg", `{rec.player.DisplayName} більше немає...`, "bad")
 	self:toLimbo(rec)
 	self:checkEnd()
@@ -1076,7 +1079,7 @@ function Match:pushState()
 	else
 		add(if self.exitOpen then "ВОРОТА ВІДЧИНЕНО! БІЖИ!" elseif self.exitLeft then `Ворота відчиняться за {math.ceil(self.exitLeft)} с` else "Відчини головний вихід")
 	end
-	self:broadcast("State", { objectives = list, final = self.exitOpening, steps = self.steps, goals = if self.diff.Goals > 0 then self:goals() else {}, places = if self.mapFound then self:places() else {} })
+	self:broadcast("State", { objectives = list, final = self.exitOpening, steps = self.steps, items = { fuses = t.fuses, red = if t.red then 1 else 0, blue = if t.blue then 1 else 0, exit = if t.exit then 1 else 0, tags = t.tags }, goals = if self.diff.Goals > 0 then self:goals() else {}, places = if self.mapFound then self:places() else {} })
 end
 
 -- куди йти: точки для мапи. Для предметів — лише кімната, шукати все одно треба самому
@@ -1224,8 +1227,11 @@ end
 
 -- ===== ліхтарик і рух =====
 function Match:setLight(rec, on)
-	rec.light = on and rec.battery > 0
+	on = on and rec.battery > 0
+	rec.light = on and rec.hand == "light"
+	rec.film = on and rec.hand == "camera"
 	rec.player:SetAttribute("Light", rec.light)
+	rec.player:SetAttribute("Film", rec.film)
 	if rec.torch then
 		rec.torch.Enabled = rec.light
 	end
@@ -1234,11 +1240,27 @@ end
 function Match:toggleLight(player)
 	local rec = self:active(player)
 	if rec and not rec.closet then
-		if rec.battery <= 0 and not rec.light then
+		local on = rec.light or rec.film
+		if rec.battery <= 0 and not on then
 			Net.send(player, "Msg", "Батарейка сіла! Шукай нову", "bad")
 			return
 		end
-		self:setLight(rec, not rec.light)
+		if rec.hand == "none" then
+			rec.hand = "light"
+			player:SetAttribute("Hand", rec.hand)
+		end
+		self:setLight(rec, not on)
+	end
+end
+
+-- рюкзак: що в руках. Нова річ спершу вимкнена
+local HANDS = { light = true, camera = true, none = true }
+function Match:setHand(player, item)
+	local rec = self:active(player)
+	if rec and not rec.closet and type(item) == "string" and HANDS[item] and rec.hand ~= item then
+		self:setLight(rec, false)
+		rec.hand = item
+		player:SetAttribute("Hand", item)
 	end
 end
 
@@ -1370,8 +1392,8 @@ function Match:step(dt)
 				rec.stamina = math.min(100, rec.stamina + Config.StaminaRegen * dt)
 			end
 			-- батарейка
-			if rec.light then
-				rec.battery = math.max(0, rec.battery - Config.BatteryDrain * dt)
+			if rec.light or rec.film then
+				rec.battery = math.max(0, rec.battery - (if rec.film then Config.CameraDrain else Config.BatteryDrain) * dt)
 				if rec.battery <= 0 then
 					self:setLight(rec, false)
 					Net.send(player, "Msg", "Батарейка сіла! Шукай нову", "bad")
@@ -1482,6 +1504,7 @@ function Match:release(player)
 	player:SetAttribute("InMatch", false)
 	player:SetAttribute("Hidden", false)
 	player:SetAttribute("Light", false)
+	player:SetAttribute("Film", false)
 end
 
 function Match:destroy()

@@ -176,6 +176,25 @@ CAUR SIENĀM
 MIRDZUMS
 ATIESTATĪT
 Tu uzvarēji! Tagad esi admins. Čata komandas: /cmds
+MUGURSOMA
+mugursoma
+IESTATĪJUMI
+iestatījumi
+Skaļums
+Mūzika
+PA KREISI
+PA LABI
+Lukturis
+Veca kamera
+KAMERA
+IZŅEMT
+MUGURSOMĀ
+IESLĒGT
+IZSLĒGT
+Kamera redz tumsā un nespīd, bet ātrāk tērē bateriju
+2000. gads. Nakts raidījums saņem neparakstītu vēstuli
+«Slimnīca slēgta kopš 1980. gada. Nofilmējiet 13. palātu»
+«Un nekāpiet pagrabā»
 Birkas
 Gāze
 ]==]

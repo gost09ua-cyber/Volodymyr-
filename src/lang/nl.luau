@@ -176,6 +176,25 @@ DOOR MUREN
 GLOED
 RESETTEN
 Gewonnen! Je bent nu admin. Chatcommando's: /cmds
+RUGZAK
+rugzak
+INSTELLINGEN
+instellingen
+Volume
+Muziek
+LINKS
+RECHTS
+Zaklamp
+Oude camera
+CAMERA
+PAKKEN
+IN DE RUGZAK
+AANZETTEN
+UITZETTEN
+De camera ziet in het donker en geeft geen licht, maar verbruikt sneller de batterij
+Het jaar 2000. Een nachtelijke tv-show krijgt een brief zonder handtekening
+«Het ziekenhuis is dicht sinds 1980. Film zaal 13»
+«En ga niet naar de kelder»
 Labels
 Gas
 ]==]

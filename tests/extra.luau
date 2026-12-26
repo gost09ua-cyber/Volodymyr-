@@ -1,5 +1,5 @@
 --!nocheck
--- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors
+-- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | bag
 local process = require("@lune/process")
 local Mock = require("./mock")
 local V3 = require("@lune/roblox").Vector3
@@ -130,6 +130,48 @@ elseif what == "dolls" then
 		m:destroy()
 		run(1)
 	end
+elseif what == "bag" then
+	-- рюкзак: камера бачить у темряві, але вона її світла не помічає; налаштування пересувають кнопки
+	local p = Mock.addPlayer("A")
+	Mock.localPlayer = p
+	Mock.service("Players").LocalPlayer = p
+	Mock.service("UserInputService").PreferredInput = require("@lune/roblox").Enum.PreferredInput.Touch
+	local client = Mock.context(false)
+	client.client = true
+	Mock.task.spawn(function()
+		client.load(Mock.clientTree)
+	end)
+	table.insert(contexts, client)
+	local m = Match.new(function() end, 2)
+	m:add(p)
+	m.spawnMonster = function() end
+	run(20)
+	local rec = m.records[p]
+	local hud = p.PlayerGui.Hud
+	m:toggleLight(p)
+	assert(rec.light and not rec.film and m:targets()[1].light, "ліхтарик не світить")
+	m:setHand(p, "camera")
+	assert(not rec.light and not rec.film, "нова річ має бути вимкнена")
+	m:toggleLight(p)
+	assert(rec.film and not rec.light and not m:targets()[1].light, "камеру видно як ліхтарик")
+	local before = rec.battery
+	run(2)
+	assert(rec.battery < before and Mock.service("Lighting").NightVision.Enabled, "камера не працює")
+	assert(hud.Match.Touch.Light.Text == "КАМЕРА", "кнопка не змінилась")
+	m:setHand(p, "сокира")
+	m:setHand(p, nil)
+	assert(rec.hand == "camera", "чужа річ у руках")
+	m:setHand(p, "none")
+	assert(not rec.film, "схована камера знімає")
+	assert(hud.Match.Touch.Crouch.Position.X.Scale < 0.5)
+	hud.Settings.Row5.Crouch.Activated:Fire()
+	assert(hud.Match.Touch.Crouch.Position.X.Scale > 0.5, "кнопка не перейшла праворуч")
+	hud.Settings.Row1.Less.Activated:Fire()
+	assert(Mock.service("SoundService").Sound.Volume == 0.9, "гучність")
+	hud.Tools.Bag.Activated:Fire()
+	assert(hud.Bag.Visible)
+	hud.Tools.Settings.Activated:Fire()
+	assert(hud.Settings.Visible and not hud.Bag.Visible, "два вікна одразу")
 elseif what == "buttons" then
 	-- у шафі працює лише кнопка «Вийти»; вентиль видно, коли на нього дивишся, навіть якщо шафа ближче
 	local p = Mock.addPlayer("A")

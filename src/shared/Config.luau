@@ -53,6 +53,7 @@ local Config = {
 	StaminaDrain = 13, -- за секунду бігу (усього 100)
 	StaminaRegen = 11,
 	BatteryDrain = 0.55, -- за секунду світла (усього 100)
+	CameraDrain = 0.85, -- нічна зйомка камерою їсть більше
 	BatteryPickup = 35,
 	PillsTime = 40, -- секунд після пігулок втома настає втричі повільніше
 
