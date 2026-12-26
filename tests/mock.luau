@@ -8,9 +8,9 @@ local Mock = { now = 0, errors = {}, warnings = {} }
 
 -- у Lune 0.10 CFrame.lookAt помиляється для напрямку +Z, тому рахуємо самі
 Mock.CFrame = setmetatable({
-	lookAt = function(at, target)
+	lookAt = function(at, target, upward)
 		local back = (at - target).Unit
-		local right = rbx.Vector3.yAxis:Cross(back)
+		local right = (upward or rbx.Vector3.yAxis):Cross(back)
 		right = if right.Magnitude < 1e-4 then rbx.Vector3.xAxis else right.Unit
 		local up = back:Cross(right)
 		return rbx.CFrame.new(at.X, at.Y, at.Z, right.X, up.X, back.X, right.Y, up.Y, back.Y, right.Z, up.Z, back.Z)

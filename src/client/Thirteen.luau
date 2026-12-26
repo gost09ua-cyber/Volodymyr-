@@ -1,6 +1,6 @@
 --!nonstrict
 -- ТРИНАДЦЯТИЙ на екрані гравця. Очима його не видно: чути шурхіт кіноплівки, блимає ліхтарик, по краях екрана йде сніг,
--- а на підлозі самі з'являються мокрі сліди. Увімкнув камеру — і ось він: надто високий пацієнт без обличчя, з біркою 13.
+-- а на підлозі самі з'являються мокрі сліди. Увімкнув камеру — і ось він: надто високий пацієнт, з головою в плівці, з біркою 13.
 -- Куди він іде і скільки його вже знято, вирішує сервер (server/Thirteen).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -22,92 +22,160 @@ local HEAR = 60 -- звідки вже чути плівку
 local FRAME = 1 / 9 -- рухається, як у старому кіно: дев'ять кадрів на секунду
 local HATCH = Nav.toWorld(MapData.MonsterStart.x, MapData.MonsterStart.y)
 
--- ===== тіло =====
-local SKIN, CLOTH, DARK = C(190, 180, 166), C(222, 222, 214), C(120, 106, 98)
+-- ===== тіло: пацієнт у довгій сорочці, з голови до рук обмотаний старою кіноплівкою. Вона й шурхотить =====
+local SKIN, CLOTH, WET, FILM, HOLE = C(124, 114, 102), C(108, 108, 98), C(50, 47, 40), C(24, 17, 13), C(118, 110, 94)
 local function newBody()
 	local model = Instance.new("Model")
 	model.Name = "Thirteen"
-	local parts, joints, offs = {}, {}, {}
+	local parts, joints, offs, tape = {}, {}, {}, {}
 	local function add(joint, size, off, color, round)
-		local p = make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Size = size, Color = color, Material = if color == CLOTH then M.Fabric elseif color == SKIN then M.Leather else M.SmoothPlastic }, model)
+		local n = #parts + 1
+		tape[n] = color == FILM or color == HOLE
+		local p = make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = not tape[n], Size = size, Color = color, Material = if tape[n] then M.SmoothPlastic elseif color == SKIN then M.Leather else M.Sand }, model)
 		if round then
 			make("SpecialMesh", { MeshType = Enum.MeshType.Sphere }, p)
 		end
-		table.insert(parts, p)
-		table.insert(joints, joint)
-		table.insert(offs, off)
+		parts[n], joints[n], offs[n] = p, joint, off
 		return p
 	end
-	-- довга лікарняна сорочка
-	add("trunk", V(1.75, 2.3, 1), CFrame.new(0, 4.5, 0), CLOTH, true)
-	add("trunk", V(2.1, 0.7, 0.86), CFrame.new(0, 5.2, 0), CLOTH, true)
-	add("trunk", V(1.5, 2.4, 0.92), CFrame.new(0, 3.5, 0), CLOTH, true)
-	for i = 0, 11 do
-		local a = i / 12 * math.pi * 2
-		local len = 2.3 + (i * 5 % 4) * 0.12
-		add("trunk", V(0.44, len, 0.06), CFrame.new(math.sin(a) * 0.62, 3.55 - len / 2, math.cos(a) * 0.42) * A(0, a, 0) * A(-0.09, 0, (i % 3 - 1) * 0.04), CLOTH)
-	end
-	add("trunk", V(0.44, 1, 0.46), CFrame.new(0, 5.6, 0), SKIN, true)
-	-- бирка на шиї: та, якої бракує на дошці в палаті 13
-	add("trunk", V(0.03, 0.72, 0.03), CFrame.new(-0.13, 5.2, -0.47) * A(-0.12, 0, 0.3), DARK)
-	add("trunk", V(0.03, 0.72, 0.03), CFrame.new(0.13, 5.2, -0.47) * A(-0.12, 0, -0.3), DARK)
-	local tag = add("trunk", V(0.72, 0.46, 0.04), CFrame.new(0, 4.68, -0.56) * A(0.08, 0, 0.09), C(206, 178, 122))
-	local gui = make("SurfaceGui", { Face = Enum.NormalId.Front, CanvasSize = Vector2.new(144, 92), LightInfluence = 1 }, tag)
-	make("TextLabel", { Text = "13", BackgroundTransparency = 1, Font = Enum.Font.SpecialElite, TextScaled = true, TextColor3 = C(30, 18, 14), Size = UDim2.fromScale(1, 1) }, gui)
-	-- голова: шкіра заросла там, де мали бути очі й рот
-	add("head", V(1.06, 1.36, 1.2), CFrame.new(0, 0.72, 0), SKIN, true)
-	add("head", V(0.84, 0.96, 0.94), CFrame.new(0, 0.3, -0.08), SKIN, true)
-	add("head", V(0.8, 0.2, 0.3), CFrame.new(0, 0.92, -0.45), SKIN, true)
-	add("head", V(0.2, 0.42, 0.26), CFrame.new(0, 0.62, -0.55), SKIN, true)
-	for _, x in { -1, 1 } do
-		add("head", V(0.3, 0.24, 0.12), CFrame.new(x * 0.22, 0.75, -0.53) * A(0, x * -0.35, 0), C(150, 138, 126), true)
-		add("head", V(0.26, 0.22, 0.3), CFrame.new(x * 0.3, 0.48, -0.38), SKIN, true)
-		add("head", V(0.14, 0.34, 0.24), CFrame.new(x * 0.53, 0.66, 0.02), SKIN, true)
-	end
-	add("head", V(0.44, 0.05, 0.08), CFrame.new(0, 0.2, -0.53), C(150, 138, 126), true)
-	-- руки до колін і босі ноги
-	for side, s in { L = -1, R = 1 } do
-		add("arm" .. side, V(0.52, 1.1, 0.54), CFrame.new(0, -0.35, 0), CLOTH, true)
-		add("arm" .. side, V(0.27, 1.9, 0.29), CFrame.new(0, -0.95, 0), SKIN)
-		add("fore" .. side, V(0.32, 0.34, 0.34), CFrame.new(0, 0, 0), SKIN, true)
-		add("fore" .. side, V(0.22, 1.6, 0.24), CFrame.new(0, -0.8, 0), SKIN)
-		add("fore" .. side, V(0.34, 0.6, 0.18), CFrame.new(0, -1.8, 0), SKIN, true)
-		for i = -1, 1 do
-			add("fore" .. side, V(0.07, 0.66, 0.07), CFrame.new(i * 0.1, -2.25, 0) * A(0.12, 0, i * 0.1), SKIN)
+	-- шматок плівки з дірочками по краях
+	local function strip(joint, off, w, h)
+		add(joint, V(w, h, 0.03), off, FILM)
+		for _, y in { -1, 1 } do
+			add(joint, V(w * 0.3, 0.035, 0.036), off * CFrame.new(0, y * (h / 2 - 0.045), 0), HOLE)
 		end
-		add("leg" .. side, V(0.32, 2, 0.36), CFrame.new(0, -0.95, 0), SKIN)
-		add("leg" .. side, V(0.4, 0.24, 0.95), CFrame.new(0, -1.95, -0.2), SKIN, true)
+	end
+	-- виток плівки: навколо голови, руки чи тулуба
+	local function coil(joint, off, rx, rz, h, n)
+		for i = 1, n do
+			local a = i / n * math.pi * 2
+			strip(joint, off * CFrame.new(math.sin(a) * rx, 0, math.cos(a) * rz) * A(0, a, 0), math.pi * (rx + rz) / n * 1.14, h)
+		end
+	end
+	-- сорочка: складки від шиї до колін, поділ мокрий
+	add("trunk", V(1.1, 4.4, 0.62), CFrame.new(0, 3.9, 0), WET, true)
+	for i = 0, 15 do
+		local a = i / 16 * math.pi * 2
+		local side = V(math.sin(a), 0, math.cos(a))
+		local out = if i % 2 == 0 then 1 else 0.88
+		local top, hem = V(side.X * 0.6 * out, 5.8, side.Z * 0.32 * out), V(side.X * 0.76 * out, 1.95 - (i * 7 % 5) * 0.16, side.Z * 0.6 * out)
+		local mid = top:Lerp(hem, 0.6 + (i * 3 % 4) * 0.05)
+		for _, s in { { top, mid, CLOTH }, { mid, hem, WET } } do
+			add("trunk", V(0.33, (s[1] - s[2]).Magnitude, 0.05), CFrame.lookAt((s[1] + s[2]) / 2, s[2], side) * A(math.pi / 2, (i % 2 * 2 - 1) * 0.42, 0), s[3])
+		end
+	end
+	for _, s in { -1, 1 } do
+		add("trunk", V(0.92, 0.12, 0.66), CFrame.new(s * 0.42, 5.92, 0) * A(0, 0, s * -0.45), CLOTH)
+	end
+	coil("trunk", CFrame.new(0, 4.9, 0) * A(0.1, 0, 0.5), 0.78, 0.5, 0.3, 9)
+	coil("trunk", CFrame.new(0, 3.7, 0) * A(-0.1, 0, -0.34), 0.76, 0.56, 0.3, 9)
+	add("trunk", V(0.32, 1.3, 0.34), CFrame.new(0, 6.25, -0.04) * A(0.12, 0, 0), SKIN, true)
+	-- бирка на шиї: та, якої бракує на дошці в палаті 13
+	local tag = add("trunk", V(0.62, 0.42, 0.04), CFrame.new(0.08, 5.35, -0.62) * A(0.1, 0, 0.14), C(168, 142, 96))
+	local gui = make("SurfaceGui", { Face = Enum.NormalId.Front, CanvasSize = Vector2.new(144, 98), LightInfluence = 1 }, tag)
+	make("TextLabel", { Text = "13", BackgroundTransparency = 1, Font = Enum.Font.SpecialElite, TextScaled = true, TextColor3 = C(20, 10, 8), Size = UDim2.fromScale(1, 1) }, gui)
+	-- голова: лише плівка, а між витками світяться очі
+	add("head", V(0.9, 1.34, 1), CFrame.new(0, 0.7, 0), C(5, 4, 4), true)
+	for _, c in { { 0.16, 0.34, 0.38, 0.2, 0.16 }, { 0.4, 0.45, 0.5, -0.2, -0.24 }, { 0.58, 0.49, 0.55, 0.12, 0.1 }, { 0.98, 0.48, 0.54, 0.16, -0.16 }, { 1.12, 0.42, 0.48, -0.16, 0.3 }, { 1.28, 0.28, 0.33, 0.24, -0.1 } } do
+		coil("head", CFrame.new(0, c[1], 0) * A(c[4], 0, c[5]), c[2], c[3], 0.27, 8)
+	end
+	for _, x in { -1, 1 } do
+		add("head", V(0.16, 0.12, 0.12), CFrame.new(x * 0.19, 0.86, -0.49), C(255, 250, 235), true).Material = M.Neon
+	end
+	-- руки нижче колін, теж у плівці, і босі ноги
+	for side, s in { L = -1, R = 1 } do
+		add("arm" .. side, V(0.4, 0.5, 0.42), CFrame.new(0, -0.05, 0), CLOTH, true)
+		for i = 0, 5 do
+			local a = i / 6 * math.pi * 2
+			add("arm" .. side, V(0.27, 1.3 + (i * 5 % 3) * 0.13, 0.05), CFrame.new(math.sin(a) * 0.19, -0.6, math.cos(a) * 0.2) * A(0, a, 0) * A(-0.07, (i % 2 * 2 - 1) * 0.35, 0), CLOTH)
+		end
+		add("arm" .. side, V(0.18, 1.9, 0.2), CFrame.new(0, -0.95, 0), SKIN)
+		add("fore" .. side, V(0.21, 0.24, 0.22), CFrame.new(0, 0, 0), SKIN, true)
+		add("fore" .. side, V(0.17, 1.8, 0.19), CFrame.new(0, -0.9, 0), SKIN)
+		for i = 0, 2 do
+			coil("fore" .. side, CFrame.new(0, -0.6 - i * 0.42, 0) * A(0.3 * (i % 2 * 2 - 1), 0, 0.24 * s), 0.14, 0.15, 0.22, 5)
+		end
+		add("fore" .. side, V(0.3, 0.6, 0.13), CFrame.new(0, -2.02, 0), SKIN, true)
+		for i = -1.5, 1.5 do
+			add("fore" .. side, V(0.06, 0.55, 0.065), CFrame.new(i * 0.085, -2.45, 0) * A(0.1, 0, i * 0.09), SKIN)
+			add("fore" .. side, V(0.045, 0.6, 0.05), CFrame.new(i * 0.13, -2.95, 0.07) * A(-0.22, 0, i * 0.05), SKIN)
+		end
+		add("leg" .. side, V(0.25, 2.6, 0.28), CFrame.new(0, -1.3, 0), SKIN)
+		add("leg" .. side, V(0.34, 0.2, 0.95), CFrame.new(0, -2.62, -0.24), SKIN, true)
+	end
+	-- вільні кінці плівки: з голови й рук
+	local ribbons = {}
+	for i, r in { { "head", CFrame.new(0.44, 0.35, 0.1), 7 }, { "head", CFrame.new(-0.42, 0.5, 0.2), 8 }, { "head", CFrame.new(0.05, 0.1, 0.42), 6 }, { "foreL", CFrame.new(0, -1.6, 0.1), 3 }, { "foreR", CFrame.new(0, -1.6, 0.1), 4 } } do
+		local names = {}
+		for k = 1, r[3] do
+			names[k] = `ribbon{i}_{k}`
+			strip(names[k], A(0, 0, math.pi / 2), 0.48, 0.24)
+		end
+		ribbons[i] = { joint = r[1], at = r[2], names = names }
 	end
 
 	local J, cfs = {}, {}
-	-- step — скільки пройшов, cover — 0..1: затуляє обличчя від камери
-	local function pose(root, step, cover, t)
-		local swing = math.sin(step) * 0.3
-		J.trunk = root * A(-0.05 - cover * 0.12, 0, math.sin(t * 0.7) * 0.03)
-		J.head = J.trunk * CFrame.new(0, 5.85, 0) * A(-cover * 0.35, math.sin(t * 0.5) * 0.12, 0.26 - cover * 0.2)
+	-- рука: де плече, куди тягнеться кисть і в який бік дивиться лікоть
+	local function reach(side, from, to, elbow, front)
+		local d = to - from
+		local dir, len = d.Unit, math.clamp(d.Magnitude, 0.5, 3.68)
+		local along = (len * len + 0.37) / (2 * len) -- 0.37 = 1.9² − 1.8²
+		local mid = from + dir * along + (elbow - dir * elbow:Dot(dir)).Unit * math.sqrt(math.max(0, 3.61 - along * along))
+		J["arm" .. side] = CFrame.lookAt(from, mid, front) * A(math.pi / 2, 0, 0)
+		J["fore" .. side] = CFrame.lookAt(mid, from + dir * len, front) * A(math.pi / 2, 0, 0)
+	end
+	-- step — скільки пройшов; cover — 0..1: затуляє обличчя; burst — 0..1: плівка розлітається; grab — 0..1: тягне руки до тебе
+	local function pose(root, step, cover, t, burst, grab)
+		local swing = math.sin(step) * 0.26
+		J.trunk = root * A(-0.04 - cover * 0.1, 0, math.sin(t * 0.7) * 0.03)
+		J.head = J.trunk * CFrame.new(0, 6.6, -0.1) * A(-cover * 0.25, math.sin(t * 0.5) * 0.15, 0.36 - cover * 0.3)
 		for side, s in { L = -1, R = 1 } do
-			J["arm" .. side] = J.trunk * CFrame.new(s * 1, 5.1, 0) * A(0.05 + cover * 1.05 - swing * s * 0.15, 0, s * (0.05 - cover * 0.27))
-			J["fore" .. side] = J["arm" .. side] * CFrame.new(0, -1.9, 0) * A(0.1 + cover * 2.6, 0, 0)
-			J["leg" .. side] = root * CFrame.new(s * 0.34, 2.05, 0) * A(swing * s, 0, 0)
+			local to = V(s * 1.02, 2.15, -0.1 + swing * s * 1.2):Lerp(V(s * 0.42, 6.75, -0.98), cover):Lerp(V(s * 0.78, 6.5, -2.5), grab or 0)
+			local bent = math.max(cover, grab or 0)
+			reach(side, J.trunk * V(s * 0.8, 5.72, 0), J.trunk * to, J.trunk:VectorToWorldSpace(V(s * 0.5, 0, 1):Lerp(V(s * 0.9, -1, -0.2), bent)), J.trunk.LookVector)
+			J["leg" .. side] = root * CFrame.new(s * 0.26, 2.72, 0) * A(swing * s, 0, 0)
+		end
+		for i, r in ribbons do
+			local cf = CFrame.new((J[r.joint] * r.at).Position) * root.Rotation * A(0, i * 1.3, 0)
+			for k, name in r.names do
+				cf *= A(math.sin(t * 1.9 + i * 2 + k * 0.7) * 0.13, 0, math.sin(t * 1.3 + i + k) * 0.12)
+				J[name] = cf * CFrame.new(0, -0.23, 0)
+				cf *= CFrame.new(0, -0.46, 0)
+			end
 		end
 		for i, off in offs do
 			cfs[i] = J[joints[i]] * off
+			if burst and burst > 0 and tape[i] then -- плівка рветься й осипається
+				local n = V(math.noise(i, 1.5), math.noise(i, 2.5), math.noise(i, 3.5))
+				cfs[i] = CFrame.new(n * burst * 5 - V(0, burst * burst * 4, 0)) * cfs[i] * A(n.X * burst * 7, n.Y * burst * 7, n.Z * burst * 7)
+			end
 		end
 		workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
 	end
-	return { model = model, parts = parts, pose = pose }
+	-- k — 0..1: тіло тане одразу, клапті плівки — останніми
+	local function fade(k)
+		for i, p in parts do
+			p.Transparency = if k <= 0 then 0 elseif tape[i] then math.clamp(k * 1.8 - 0.8, 0, 1) else math.min(1, k * 4)
+		end
+	end
+	return { model = model, pose = pose, fade = fade }
 end
 
 -- ===== торкнувся =====
 -- Жодного крику: плівка сповільнюється, він нахиляється до самого обличчя, а далі — лише кроки сходами вниз
 function Thirteen.dream(lives, spare)
 	local cam = workspace.CurrentCamera
-	local from, started = cam.CFrame, os.clock()
+	local started = os.clock()
+	-- чорна порожнеча високо над лікарнею: там його не затулить ні стіна, ні дверцята шафи
+	local from = CFrame.new(cam.CFrame.Position + V(0, 400, 0))
 	cam.CameraType = Enum.CameraType.Scriptable
 	Hud.hide(true)
 	World.blackout(6)
 	local reel = Sfx.play("Film", 1.4, 1, 3)
 	local body = newBody()
+	for _, n in { V(1, 0, 0), V(-1, 0, 0), V(0, 1, 0), V(0, -1, 0), V(0, 0, 1), V(0, 0, -1) } do
+		make("Part", { Name = "Void", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = V(24, 24, 24) - V(math.abs(n.X), math.abs(n.Y), math.abs(n.Z)) * 23, Position = from.Position + n * 12, Color = C(0, 0, 0), Material = M.Neon }, body.model)
+	end
 	body.model.Parent = workspace
 	local lamp = make("Part", { Anchored = true, CanCollide = false, CanQuery = false, Transparency = 1, Size = V(0.2, 0.2, 0.2) }, body.model)
 	make("PointLight", { Color = C(210, 220, 235), Range = 8, Brightness = 1.1 }, lamp)
@@ -117,7 +185,7 @@ function Thirteen.dream(lives, spare)
 		reel.PlaybackSpeed = math.max(0.2, 1 - t * 0.42)
 		local lean = math.min(1, t / 1.8) ^ 2
 		cam.CFrame = from
-		body.pose(from * CFrame.new(0, -6.5, -4.6 + lean * 2.6) * A(0, math.pi, 0), 0, 0, 2 + t)
+		body.pose(from * CFrame.new(0, -7.35, -5 + lean * 2.9) * A(0, math.pi, 0), 0, 0, 2 + t, 0, lean)
 		lamp.CFrame = from * CFrame.new(0.9, 0.8, -0.6)
 	end
 	Fx.setBlack(0)
@@ -224,6 +292,7 @@ function Thirteen.init()
 		local here = state == "come"
 		if state ~= was then
 			if here then
+				body = body or newBody() -- заздалегідь, щоб гра не смикнулась, коли ввімкнуть камеру
 				pos, rot = root.Position, root.CFrame.Rotation
 			elseif state == "gone" and was == "come" then
 				goneAt = now -- камера його прогнала: плівка рветься
@@ -269,17 +338,14 @@ function Thirteen.init()
 		local fading = now - goneAt < 1.1
 		local show = filming and playing and pos ~= nil and (here or fading)
 		if show then
-			body = body or newBody()
 			frame += dt
 			if frame > FRAME or not body.model.Parent then
 				frame = 0
-				local cover = if fading then math.min(1, (now - goneAt) / 0.3) else math.clamp((player:GetAttribute("Shot") or 0) * 1.6 - 0.9, 0, 0.7)
+				local cover = if fading then 1 else math.clamp((player:GetAttribute("Shot") or 0) * 2 - 0.9, 0, 1)
+				local burst = if fading then (now - goneAt) / 1.1 else 0
 				local shake = CFrame.new(math.random(-5, 5) / 100, 0, math.random(-5, 5) / 100)
-				body.pose(CFrame.new(pos * V(1, 0, 1)) * rot * shake, walked * 0.85, cover, now)
-				local thin = if fading then (now - goneAt) / 1.1 else 0
-				for _, p in body.parts do
-					p.Transparency = if thin > 0 then math.clamp(thin + math.random() * 0.5, 0, 1) else 0
-				end
+				body.pose(CFrame.new(pos * V(1, 0, 1)) * rot * shake, walked * 0.85, cover, now, burst)
+				body.fade(burst)
 			end
 			body.model.Parent = workspace
 		elseif body and body.model.Parent then
