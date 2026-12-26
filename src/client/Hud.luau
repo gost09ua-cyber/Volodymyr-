@@ -131,10 +131,11 @@ function Hud.touchButtons(actions)
 	local run = round("Run", "БІГ", 0.08, 0.6, 0.2, actions.sprintToggle)
 	local crouch = round("Crouch", "ПРИСІСТИ", 0.22, 0.6, 0.24, actions.crouchToggle)
 	local lamp = round("Light", "СВІТЛО", 0.92, 0.6, 0.18, actions.light)
+	local called = false -- поруч Тринадцятий, а камеру ще не ввімкнено
 	-- увімкнена кнопка світла, щоб було видно, що ти біжиш чи присів
 	local function show()
 		local mode = player:GetAttribute("Mode")
-		lamp.Text = if player:GetAttribute("Hand") == "camera" then "КАМЕРА" else "СВІТЛО"
+		lamp.Text = if called or player:GetAttribute("Hand") == "camera" then "КАМЕРА" else "СВІТЛО"
 		for b, on in { [run] = mode == "sprint", [crouch] = mode == "crouch", [lamp] = player:GetAttribute("Film") == true } do
 			b.BackgroundColor3 = if on then C(226, 214, 186) else C(26, 22, 22)
 			b.TextColor3 = if on then C(110, 10, 8) else PAPER
@@ -144,6 +145,16 @@ function Hud.touchButtons(actions)
 		player:GetAttributeChangedSignal(name):Connect(show)
 	end
 	show()
+	-- кнопка світла стає камерою й блимає, доки її не натиснуть
+	function Hud.callCamera(on)
+		if called ~= on then
+			called = on
+			show()
+		end
+		if on then
+			lamp.BackgroundColor3 = C(26, 22, 22):Lerp(C(176, 26, 16), 0.5 + 0.5 * math.sin(os.clock() * 8))
+		end
+	end
 end
 
 -- кнопки телефона: кожна з того боку, який вибрав гравець

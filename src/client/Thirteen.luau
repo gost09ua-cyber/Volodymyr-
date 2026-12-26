@@ -374,6 +374,7 @@ function Thirteen.init()
 			body.model.Parent = nil
 		end
 
+		Hud.callCamera(here and not filming and not player:GetAttribute("Hidden"))
 		local turn = nil
 		if here and filming then
 			local rel = cam.CFrame:PointToObjectSpace(pos + V(0, 4, 0))

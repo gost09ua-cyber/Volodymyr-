@@ -1208,6 +1208,12 @@ elseif what == "film" then
 		end
 	end
 	assert(wet > 0 and #floors > 10, "немає мокрих слідів")
+	-- на телефоні кнопка світла стає камерою й блимає, а підказка в два рядки
+	local lamp = screen.Hud.Match.Touch.Light
+	local ink = lamp.BackgroundColor3
+	assert(says(lamp, "КАМЕРА"), "кнопка не кличе взяти камеру")
+	run(0.2, stay)
+	assert(lamp.BackgroundColor3 ~= ink, "кнопка не блимає")
 	-- кнопка світла: у руках одразу камера, і ось він
 	turned = math.pi / 2 -- відвернулись ліворуч: він праворуч
 	Controls.light()
@@ -1234,6 +1240,7 @@ elseif what == "film" then
 	run(3, stay)
 	assert(not body() and World.visit == 0 and not Controls.hunted and not film.Bar.Visible, "після нього щось лишилось")
 	assert(p:GetAttribute("Hand") == "light" and p:GetAttribute("Light"), "ліхтарик не повернувся")
+	assert(says(lamp, "СВІТЛО"), "кнопка лишилась камерою")
 	-- торкнувся: без крику, далі прокидаємось на краю люка
 	local loud = false
 	local Sfx = mod("Sfx")
@@ -1246,6 +1253,7 @@ elseif what == "film" then
 		stay()
 		return rec.busy
 	end), "не прийшов удруге")
+	loud = false -- поки чекали, міг бути звичайний скрімер; тепер тиша
 	local rested = 0
 	run(3, function()
 		rested += if body() then 1 else 0
