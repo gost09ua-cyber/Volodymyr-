@@ -463,7 +463,7 @@ local function text(parent, name, str, x, y, w, h, color, left)
 	return t
 end
 local function topBoard(folder)
-	local cf = at(14, 0, 60.5) * CFrame.Angles(0, -1.35, 0)
+	local cf = at(14, 0, 65) * CFrame.Angles(0, -1.35, 0)
 	for _, x in { -7.4, 7.4 } do
 		part(folder, "TopPost", Vector3.new(0.9, 14, 0.9), cf * CFrame.new(x, 7, 0), C(48, 34, 24), M.WoodPlanks)
 		part(folder, "TopFoot", Vector3.new(1.8, 1.2, 1.8), cf * CFrame.new(x, 0.6, 0), STONE, M.Limestone)
