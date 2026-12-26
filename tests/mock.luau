@@ -287,6 +287,9 @@ function methods:GetJoinData()
 	return { TeleportData = Mock.teleportData, SourcePlaceId = Mock.sourcePlace }
 end
 function methods:ScaleTo(n)
+	local hum = self:FindFirstChildOfClass("Humanoid")
+	local k = n / (self._p.Scale or 1)
+	hum.WalkSpeed, hum.JumpPower = (hum.WalkSpeed or 16) * k, (hum.JumpPower or 50) * k -- так робить і Roblox
 	self._p.Scale = n
 end
 function methods:LoadCharacter()

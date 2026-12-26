@@ -65,8 +65,11 @@ local apply = {
 		end
 	end,
 	Giant = function(player, on, number)
-		local char = parts(player)
+		local char, hum = parts(player)
+		-- Roblox разом із розміром множить швидкість і стрибок: повертаємо, як було
+		local speed, jump = hum.WalkSpeed, hum.JumpPower
 		char:ScaleTo(if on then math.clamp(number or 3, 0.3, 6) else 1)
+		hum.WalkSpeed, hum.JumpPower = speed, jump
 	end,
 	Ghost = function(player, on)
 		local char = parts(player)

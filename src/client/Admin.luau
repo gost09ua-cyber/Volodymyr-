@@ -20,6 +20,7 @@ local BUTTONS = {
 
 local up, down = false, false
 local mover, turner, joint, flying
+local ghosted = {} -- частини тіла, які ми зробили прохідними
 local function stopFlying()
 	for _, x in { mover or false, turner or false, joint or false } do
 		if x then
@@ -63,8 +64,14 @@ local function step()
 		for _, p in char:GetDescendants() do
 			if p:IsA("BasePart") and p.CanCollide then
 				p.CanCollide = false
+				ghosted[p] = true
 			end
 		end
+	elseif next(ghosted) then
+		for p in ghosted do
+			p.CanCollide = true
+		end
+		table.clear(ghosted)
 	end
 	if not fly then
 		if flying then

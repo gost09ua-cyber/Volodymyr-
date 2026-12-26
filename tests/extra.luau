@@ -234,6 +234,10 @@ elseif what == "admin" then
 		run(0.4)
 		assert(a:GetAttribute("Admin" .. power), power)
 	end
+	assert(hum(a).WalkSpeed == 60, "велетень змінив швидкість")
+	Admin.command(a, "/reset")
+	assert(hum(a).WalkSpeed == 16 and not a:GetAttribute("AdminGiant"), "після /reset швидкість не звичайна")
+	remote.OnServerEvent:Fire(a, "Fly")
 	remote.OnServerEvent:Fire(a, { 1 })
 	remote.OnServerEvent:Fire(a, "Nothing")
 	onPad(a, 0)
