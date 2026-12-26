@@ -1190,11 +1190,24 @@ elseif what == "film" then
 	assert(screen.Snow.Enabled, "немає перешкод на екрані")
 	assert(says(screen.Hud.Match.Hint, "Він поруч! Увімкни камеру й знімай його, поки не зникне") and screen.Hud.Match.Hint.Visible, "гра не каже, що робити")
 	assert(ws:FindFirstChild("FilmSound").Film.Volume > 0.1, "не чути плівки")
-	local wet = 0
-	for _, d in ws:GetChildren() do
-		wet += if d.Name == "WetPrint" and d.Transparency < 1 then 1 else 0
+	local wet, floors = 0, {}
+	for _, d in ws:GetDescendants() do
+		if d.Name == "RoomFloor" then
+			table.insert(floors, d)
+		end
 	end
-	assert(wet > 0, "немає мокрих слідів")
+	for _, d in ws:GetDescendants() do
+		if d.Name == "WetPrint" and d.Transparency < 1 then
+			wet += 1
+			for _, f in floors do
+				local off = d.Position - f.Position
+				if math.abs(off.X) < f.Size.X / 2 and math.abs(off.Z) < f.Size.Z / 2 then
+					assert(d.Position.Y > f.Position.Y + f.Size.Y / 2, "слід сховався під підлогою")
+				end
+			end
+		end
+	end
+	assert(wet > 0 and #floors > 10, "немає мокрих слідів")
 	-- кнопка світла: у руках одразу камера, і ось він
 	turned = math.pi / 2 -- відвернулись ліворуч: він праворуч
 	Controls.light()
@@ -1246,6 +1259,26 @@ elseif what == "film" then
 	assert((root.Position - hatch).Magnitude < 14 and cam.CFrame.LookVector:Dot(away.Unit) > 0.5, "прокинувся не біля люка")
 	assert(not loud, "крик: другий страх мав бути тихим")
 	assert(says(screen.Hud.Message, "Цього разу він лише торкнувся. Наступного забере життя"), "не попередив, що далі забере життя")
+	-- у шафі: камера стояла в щілині, а дотик однаково видно. І це вже коштує життя
+	run(3)
+	local lives, c = rec.lives, m.map.closets[1]
+	root.CFrame = c.outside
+	run(0.3)
+	c.prompt.Triggered:Fire(p)
+	run(0.5)
+	assert(rec.closet and p:GetAttribute("Hidden"), "не заліз у шафу")
+	m.thirteen.nextAt = m.thirteen.now
+	assert(run(60, function()
+		rec.battery = 100
+		return rec.busy
+	end), "не прийшов до шафи")
+	run(1.4)
+	local him = body()
+	local head = him and him:GetChildren()[1]
+	local seen = head and cam.CFrame:PointToObjectSpace(head.Position)
+	assert(tostring(cam.CameraType):find("Scriptable") and seen and seen.Z < -0.5 and seen.Z > -6 and math.abs(seen.X) < 2, `у шафі дотику не видно: {seen}`)
+	run(6)
+	assert(rec.lives == lives - 1 and not rec.closet and tostring(cam.CameraType):find("Custom"), "другий дотик не забрав життя")
 	m:destroy()
 	run(2)
 	assert(World.visit == 0 and ws:FindFirstChild("FilmSound").Film.Volume < 0.05 and not screen.Snow.Enabled)

@@ -701,7 +701,7 @@ function Scares.init()
 			wasPlaying = playing
 			if playing then
 				local hidden = player:GetAttribute("Hidden") == true
-				if hidden and not wasHidden and math.random() < Config.ClosetPeekChance then
+				if hidden and not wasHidden and World.visit == 0 and math.random() < Config.ClosetPeekChance then
 					wasHidden = true
 					task.wait(1.6)
 					if player:GetAttribute("Hidden") then

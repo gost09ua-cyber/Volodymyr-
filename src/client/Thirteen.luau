@@ -20,11 +20,12 @@ local make = Fx.make
 local C, V, A, M = Color3.fromRGB, Vector3.new, CFrame.Angles, Enum.Material
 local HEAR = 60 -- звідки вже чути плівку
 local FRAME = 1 / 9 -- рухається, як у старому кіно: дев'ять кадрів на секунду
+local GROUND = 0.19 -- найвища підлога в лікарні: сліди лежать на ній, а не під нею
 local HATCH = Nav.toWorld(MapData.MonsterStart.x, MapData.MonsterStart.y)
 
 -- ===== тіло: пацієнт у довгій сорочці, з голови до рук обмотаний старою кіноплівкою. Вона й шурхотить =====
 local SKIN, CLOTH, WET, FILM, HOLE = C(124, 114, 102), C(108, 108, 98), C(50, 47, 40), C(24, 17, 13), C(118, 110, 94)
-local function newBody()
+local function newBody(close) -- close: побачимо впритул, тож плівка на голові дрібніша
 	local model = Instance.new("Model")
 	model.Name = "Thirteen"
 	local parts, joints, offs, tape = {}, {}, {}, {}
@@ -39,17 +40,20 @@ local function newBody()
 		return p
 	end
 	-- шматок плівки з дірочками по краях
-	local function strip(joint, off, w, h)
+	local function strip(joint, off, w, h, fine)
 		add(joint, V(w, h, 0.03), off, FILM)
+		local holes: { number } = if fine then { -0.25, 0.25 } else { 0 }
 		for _, y in { -1, 1 } do
-			add(joint, V(w * 0.3, 0.035, 0.036), off * CFrame.new(0, y * (h / 2 - 0.045), 0), HOLE)
+			for _, x in holes do
+				add(joint, V(w * (if fine then 0.22 else 0.3), 0.035, 0.036), off * CFrame.new(x * w, y * (h / 2 - 0.045), 0), HOLE)
+			end
 		end
 	end
 	-- виток плівки: навколо голови, руки чи тулуба
-	local function coil(joint, off, rx, rz, h, n)
+	local function coil(joint, off, rx, rz, h, n, fine)
 		for i = 1, n do
 			local a = i / n * math.pi * 2
-			strip(joint, off * CFrame.new(math.sin(a) * rx, 0, math.cos(a) * rz) * A(0, a, 0), math.pi * (rx + rz) / n * 1.14, h)
+			strip(joint, off * CFrame.new(math.sin(a) * rx, 0, math.cos(a) * rz) * A(0, a, 0), math.pi * (rx + rz) / n * 1.14, h, fine)
 		end
 	end
 	-- сорочка: складки від шиї до колін, поділ мокрий
@@ -75,9 +79,9 @@ local function newBody()
 	local gui = make("SurfaceGui", { Face = Enum.NormalId.Front, CanvasSize = Vector2.new(144, 98), LightInfluence = 1 }, tag)
 	make("TextLabel", { Text = "13", BackgroundTransparency = 1, Font = Enum.Font.SpecialElite, TextScaled = true, TextColor3 = C(20, 10, 8), Size = UDim2.fromScale(1, 1) }, gui)
 	-- голова: лише плівка, а між витками світяться очі
-	add("head", V(0.9, 1.34, 1), CFrame.new(0, 0.7, 0), C(5, 4, 4), true)
+	add("head", V(0.9, 1.34, 1), CFrame.new(0, 0.7, 0), C(5, 4, 4), true).Material = M.SmoothPlastic
 	for _, c in { { 0.16, 0.34, 0.38, 0.2, 0.16 }, { 0.4, 0.45, 0.5, -0.2, -0.24 }, { 0.58, 0.49, 0.55, 0.12, 0.1 }, { 0.98, 0.48, 0.54, 0.16, -0.16 }, { 1.12, 0.42, 0.48, -0.16, 0.3 }, { 1.28, 0.28, 0.33, 0.24, -0.1 } } do
-		coil("head", CFrame.new(0, c[1], 0) * A(c[4], 0, c[5]), c[2], c[3], 0.27, 8)
+		coil("head", CFrame.new(0, c[1], 0) * A(c[4], 0, c[5]), c[2], c[3], 0.27, if close then 14 else 8, close)
 	end
 	for _, x in { -1, 1 } do
 		add("head", V(0.16, 0.12, 0.12), CFrame.new(x * 0.19, 0.86, -0.49), C(255, 250, 235), true).Material = M.Neon
@@ -124,13 +128,13 @@ local function newBody()
 		J["arm" .. side] = CFrame.lookAt(from, mid, front) * A(math.pi / 2, 0, 0)
 		J["fore" .. side] = CFrame.lookAt(mid, from + dir * len, front) * A(math.pi / 2, 0, 0)
 	end
-	-- step — скільки пройшов; cover — 0..1: затуляє обличчя; burst — 0..1: плівка розлітається; grab — 0..1: тягне руки до тебе
+	-- step — скільки пройшов; cover — 0..1: затуляє обличчя; burst — 0..1: плівка розлітається; grab — 0..1: закриває очі тобі
 	local function pose(root, step, cover, t, burst, grab)
 		local swing = math.sin(step) * 0.26
 		J.trunk = root * A(-0.04 - cover * 0.1, 0, math.sin(t * 0.7) * 0.03)
 		J.head = J.trunk * CFrame.new(0, 6.6, -0.1) * A(-cover * 0.25, math.sin(t * 0.5) * 0.15, 0.36 - cover * 0.3)
 		for side, s in { L = -1, R = 1 } do
-			local to = V(s * 1.02, 2.15, -0.1 + swing * s * 1.2):Lerp(V(s * 0.42, 6.75, -0.98), cover):Lerp(V(s * 0.78, 6.5, -2.5), grab or 0)
+			local to = V(s * 1.02, 2.15, -0.1 + swing * s * 1.2):Lerp(V(s * 0.42, 6.75, -0.98), cover):Lerp(V(s * 0.5, 6.75, -1.35), grab or 0)
 			local bent = math.max(cover, grab or 0)
 			reach(side, J.trunk * V(s * 0.8, 5.72, 0), J.trunk * to, J.trunk:VectorToWorldSpace(V(s * 0.5, 0, 1):Lerp(V(s * 0.9, -1, -0.2), bent)), J.trunk.LookVector)
 			J["leg" .. side] = root * CFrame.new(s * 0.26, 2.72, 0) * A(swing * s, 0, 0)
@@ -162,7 +166,7 @@ local function newBody()
 end
 
 -- ===== торкнувся =====
--- Жодного крику: плівка сповільнюється, він нахиляється до самого обличчя, а далі — лише кроки сходами вниз
+-- Жодного крику: плівка сповільнюється, він нахиляється до самого обличчя й закриває тобі очі, а далі — лише кроки сходами вниз
 function Thirteen.dream(lives, spare)
 	local cam = workspace.CurrentCamera
 	local started = os.clock()
@@ -172,7 +176,7 @@ function Thirteen.dream(lives, spare)
 	Hud.hide(true)
 	World.blackout(6)
 	local reel = Sfx.play("Film", 1.4, 1, 3)
-	local body = newBody()
+	local body = newBody(true)
 	for _, n in { V(1, 0, 0), V(-1, 0, 0), V(0, 1, 0), V(0, -1, 0), V(0, 0, 1), V(0, 0, -1) } do
 		make("Part", { Name = "Void", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = V(24, 24, 24) - V(math.abs(n.X), math.abs(n.Y), math.abs(n.Z)) * 23, Position = from.Position + n * 12, Color = C(0, 0, 0), Material = M.Neon }, body.model)
 	end
@@ -180,12 +184,12 @@ function Thirteen.dream(lives, spare)
 	local lamp = make("Part", { Anchored = true, CanCollide = false, CanQuery = false, Transparency = 1, Size = V(0.2, 0.2, 0.2) }, body.model)
 	make("PointLight", { Color = C(210, 220, 235), Range = 8, Brightness = 1.1 }, lamp)
 	local t = 0
-	while t < 2 do
+	while t < 2.15 do
 		t += RunService.RenderStepped:Wait()
 		reel.PlaybackSpeed = math.max(0.2, 1 - t * 0.42)
-		local lean = math.min(1, t / 1.8) ^ 2
+		local lean, grab = math.min(1, t / 1.8) ^ 2, math.clamp(t - 1.05, 0, 1)
 		cam.CFrame = from
-		body.pose(from * CFrame.new(0, -7.35, -5 + lean * 2.9) * A(0, math.pi, 0), 0, 0, 2 + t, 0, lean)
+		body.pose(from * CFrame.new(0, -7.35, -5 + lean * 2.9) * A(0, math.pi, 0), 0, 0, 2 + t, 0, grab * grab * (3 - 2 * grab))
 		lamp.CFrame = from * CFrame.new(0.9, 0.8, -0.6)
 	end
 	Fx.setBlack(0)
@@ -243,23 +247,35 @@ local function newSnow()
 	end
 end
 
--- мокрі сліди босих ніг: з'являються самі й висихають
+-- мокрі сліди босих ніг: з'являються самі й висихають. Ступня: подушка, край, п'ята й чотири пальці (x, z, ширина, довжина)
+local FOOT = { { 0, -0.2, 0.42, 0.46 }, { 0.08, 0.08, 0.2, 0.52 }, { 0.03, 0.36, 0.28, 0.38 }, { -0.14, -0.49, 0.15, 0.18 }, { 0, -0.52, 0.1, 0.14 }, { 0.1, -0.49, 0.09, 0.12 }, { 0.18, -0.42, 0.08, 0.1 } }
 local function newPrints()
+	local folder = make("Folder", { Name = "WetPrints" }, workspace)
 	local list, n = {}, 0
 	for i = 1, 12 do
-		local p = make("Part", { Name = "WetPrint", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = V(0.46, 0.05, 1.05), Color = C(16, 20, 24), Material = M.Glass, Reflectance = 0.15, Transparency = 1 }, workspace)
-		make("SpecialMesh", { MeshType = Enum.MeshType.Sphere }, p)
-		list[i] = p
+		local foot = { wet = 0 }
+		for k in FOOT do
+			local p = make("Part", { Name = "WetPrint", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = V(FOOT[k][3], 0.04, FOOT[k][4]), Color = C(150, 168, 172), Material = M.SmoothPlastic, Reflectance = 0.1, Transparency = 1 }, folder)
+			make("SpecialMesh", { MeshType = Enum.MeshType.Sphere }, p)
+			foot[k] = p
+		end
+		list[i] = foot
 	end
 	local function put(at)
 		n = n % #list + 1
-		list[n].CFrame = at * CFrame.new(if n % 2 == 0 then 0.42 else -0.42, 0.05, 0)
-		list[n].Transparency = 0.15
+		local s = if n % 2 == 0 then 1 else -1
+		for k, q in FOOT do
+			list[n][k].CFrame = at * CFrame.new(s * (0.34 + q[1]), GROUND, q[2])
+		end
+		list[n].wet = 1
 	end
 	local function dry(dt)
-		for _, p in list do
-			if p.Transparency < 1 then
-				p.Transparency = math.min(1, p.Transparency + dt * 0.13)
+		for _, foot in list do
+			if foot.wet > 0 then
+				foot.wet = math.max(0, foot.wet - dt / 7)
+				for k in FOOT do
+					foot[k].Transparency = 1 - foot.wet * 0.65
+				end
 			end
 		end
 	end
@@ -271,6 +287,7 @@ function Thirteen.init()
 	local put, dry = newPrints()
 	local ear = make("Part", { Name = "FilmSound", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = V(0.2, 0.2, 0.2) }, workspace)
 	local reel = Sfx.loop("Film", 0, 1, ear)
+	reel.PlaybackRegionsEnabled, reel.LoopRegion = true, NumberRange.new(1.6, 10.2) -- по краях запису тиша, а плівка не вмовкає
 	reel.RollOffMode, reel.RollOffMinDistance, reel.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, 14, HEAR + 20
 	local hiss = Sfx.loop("Static", 0)
 	-- стрілки у видошукачі: у який бік повернутись, щоб він потрапив у кадр
@@ -344,7 +361,7 @@ function Thirteen.init()
 				local cover = if fading then 1 else math.clamp((player:GetAttribute("Shot") or 0) * 2 - 0.9, 0, 1)
 				local burst = if fading then (now - goneAt) / 1.1 else 0
 				local shake = CFrame.new(math.random(-5, 5) / 100, 0, math.random(-5, 5) / 100)
-				body.pose(CFrame.new(pos * V(1, 0, 1)) * rot * shake, walked * 0.85, cover, now, burst)
+				body.pose(CFrame.new(pos.X, GROUND - 0.1, pos.Z) * rot * shake, walked * 0.85, cover, now, burst)
 				body.fade(burst)
 			end
 			body.model.Parent = workspace
