@@ -454,6 +454,7 @@ local function buildPads(folder)
 		part(folder, "PadBase", Vector3.new(PAD + 1.4, 0.5, PAD + 1.4), cf * CFrame.new(0, -0.05, 0), C(84, 80, 76), M.Limestone)
 		local floor = part(folder, "Pad", Vector3.new(PAD - 1.2, 0.2, PAD - 1.2), cf * CFrame.new(0, 0.24, 0), C(44, 40, 40), M.Slate)
 		local number = Props.text(floor, Enum.NormalId.Top, tostring(i), C(230, 60, 46))
+		number.Rotation = -90 -- щоб цифру читали, підходячи від фонтана
 		number.Parent.LightInfluence = 0
 		local strips = {}
 		for k = 0, 3 do
