@@ -229,6 +229,17 @@ elseif what == "guide" then
 		if m.calm then
 			run(2)
 			assert(gui.Visible, "значок має вести від фургона до лікарні")
+			-- на телефоні значок не лягає на кнопки «БІГ» і «ПРИСІСТИ»: вони на висоті 0.6, заввишки 0.15
+			local hud, cam = client.require(Mock.clientTree:FindFirstChild("Hud")), ws.CurrentCamera
+			local old = cam.WorldToViewportPoint
+			rawset(cam, "WorldToViewportPoint", function()
+				return V3.new(20, 5000, 10), true
+			end)
+			hud.phone = true
+			run(0.3)
+			assert(gui.Position.Y.Scale + 0.07 < 0.525, `значок на кнопках телефона: {gui.Position.Y.Scale}`)
+			hud.phone = false
+			rawset(cam, "WorldToViewportPoint", old)
 			arrived(m)
 			assert(gui.Visible or level == 3, "під час зйомки значок має вести до кадру")
 		end
@@ -704,6 +715,14 @@ elseif what == "arrive" then
 		assert(not l:GetAttribute("On"), "у лікарні світиться ще до приїзду")
 	end
 	assert(m.map.moon.CanCollide == false, "місяць загороджує вхід")
+	-- на телефоні гравець одразу дивиться на ручку: кнопка «Вийти» посеред екрана, а не під «ПРИСІСТИ»
+	local phone, eyes = client.require(Mock.clientTree:FindFirstChild("Hud")), ws.CurrentCamera
+	eyes.CFrame = Mock.CFrame.new(rootOf(a).Position + V3.new(0, 1.5, 0))
+	phone.phone = true
+	client.require(Mock.clientTree:FindFirstChild("Arrive")).face()
+	phone.phone = false
+	local to = (trip.van.handle.Position - eyes.CFrame.Position) * V3.new(1, 0, 1)
+	assert((eyes.CFrame.LookVector * V3.new(1, 0, 1)).Unit:Dot(to.Unit) > 0.998, "на телефоні ручка не посередині")
 	local seat, step = (van * Mock.CFrame.new(1.9, 5, 1)).Position, (van * Mock.CFrame.new(9, 4, 1)).Position
 	assert(blocked(m, seat, step), "двері фургона відчинені одразу")
 	local ROAD = V3.new(-60, 4, 243)

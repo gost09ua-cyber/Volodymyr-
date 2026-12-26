@@ -96,7 +96,8 @@ function Guide.init()
 		if at.Z < 0 then
 			x, y = if x > 0.5 then 0 else 1, 0.62 -- позаду: біля краю, куди ближче повернутись
 		end
-		marker.Position = UDim2.fromScale(math.clamp(x, 0.06, 0.94), math.clamp(y, 0.24, 0.66))
+		-- на телефоні нижче лежать кнопки «БІГ», «ПРИСІСТИ» і «СВІТЛО»: значок завжди над ними
+		marker.Position = UDim2.fromScale(math.clamp(x, 0.06, 0.94), math.clamp(y, 0.24, if Hud.phone then 0.44 else 0.66))
 	end)
 end
 

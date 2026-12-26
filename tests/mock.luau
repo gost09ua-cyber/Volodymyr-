@@ -217,10 +217,14 @@ function methods:GetDescendants()
 	walk(self)
 	return out
 end
-function methods:FindFirstChild(name)
+function methods:FindFirstChild(name, deep) -- deep: і в дітях дітей, як у Roblox
 	for _, k in self._kids do
 		if k._p.Name == name then
 			return k
+		end
+		local inner = deep and k:FindFirstChild(name, true)
+		if inner then
+			return inner
 		end
 	end
 	return nil

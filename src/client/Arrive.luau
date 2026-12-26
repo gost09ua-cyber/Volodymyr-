@@ -7,6 +7,7 @@ local CollectionService = game:GetService("CollectionService")
 local MapData = require(game:GetService("ReplicatedStorage").Shared.MapData)
 local Sfx = require(script.Parent.Sfx)
 local Fx = require(script.Parent.CameraFx)
+local Hud = require(script.Parent.Hud)
 local World = require(script.Parent.World)
 local Creature = require(script.Parent.Creature)
 local Yard = require(script.Parent.Yard)
@@ -31,13 +32,14 @@ local function inVan(floor, p)
 	return math.abs(rel.X) < 4.2 and math.abs(rel.Z) < 9.8 and rel.Y > 0 and rel.Y < 8.5
 end
 
--- текст вступу згас: гравець дивиться просто на двері фургона, за вікном ліс і дощ
+-- текст вступу згас: гравець дивиться просто на двері фургона, за вікном ліс і дощ.
+-- На телефоні — на саму ручку: тоді кнопка «Вийти» посеред екрана, а не під кнопкою «ПРИСІСТИ»
 function Arrive.face()
 	local folder = outside()
-	local glass = folder and folder:FindFirstChild("VanGlass", true)
+	local at = folder and folder:FindFirstChild(if Hud.phone then "VanHandle" else "VanGlass", true)
 	local cam = workspace.CurrentCamera
-	if glass and workspace:GetAttribute("Arrive") then
-		cam.CFrame = CFrame.lookAt(cam.CFrame.Position, V(glass.Position.X, cam.CFrame.Position.Y - 0.2, glass.Position.Z))
+	if at and workspace:GetAttribute("Arrive") then
+		cam.CFrame = CFrame.lookAt(cam.CFrame.Position, V(at.Position.X, cam.CFrame.Position.Y - 0.2, at.Position.Z))
 	end
 end
 
