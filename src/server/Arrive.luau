@@ -1,6 +1,6 @@
 --!nonstrict
 -- ПРИЇЗД: команда сидить у фургоні посеред нічного лісу. Відчинити двері, пройти дорогою до воріт,
--- перетнути подвір'я й самим відчинити лікарню: аж тоді режисер подає струм і починається зйомка.
+-- перетнути подвір'я й самим відчинити лікарню: аж тоді режисер подає струм і починається зйомка. Сам фургон: Van.luau.
 -- Подвір'я стоїть просто перед справжнім входом, тож заходять своїми ногами. Коли падає темрява, воно зникає:
 -- назад дороги вже немає, а телефону легше. Звук, дощ, блискавки й тінь у вікні: client/Arrive.
 local TweenService = game:GetService("TweenService")
@@ -11,157 +11,19 @@ local MapData = require(ReplicatedStorage.Shared.MapData)
 local Props = require(script.Parent.Props)
 local Forest = require(script.Parent.Forest)
 local Front = require(script.Parent.Front)
+local Van = require(script.Parent.Van)
 
 local Arrive = {}
 local part, at = Props.part, Forest.at
 local M, C, V, A = Enum.Material, Color3.fromRGB, Vector3.new, CFrame.Angles
-local BODY, TRIM, DARK, STEEL = C(38, 52, 66), C(150, 44, 36), C(22, 22, 24), C(92, 94, 96)
 local SOFT = { CanCollide = false, CastShadow = false }
-local ROUND = { Shape = Enum.PartType.Cylinder, CanCollide = false }
 
 local GATE_X, ROAD_Z = MapData.GATE_X, MapData.ROAD_Z
 local TILES = 4 -- скільки лісу довкола дороги
 -- уздовж дороги z росте від воріт (78) у ліс, тож усе з лобі лягає сюди без змін
 local ROAD = CFrame.new(GATE_X + 78, 0, ROAD_Z) * A(0, -math.pi / 2, 0)
 local VAN_Z = 178 -- де стоїть фургон (від тієї ж точки)
-local SEATS = { V(1.9, 0, 1), V(1.9, 0, -1.9), V(-0.7, 0, 1), V(-0.7, 0, -1.9), V(1.9, 0, 3.6), V(-0.7, 0, 3.6) }
-
-local function group(folder, name)
-	local m = Instance.new("Model")
-	m.Name = name
-	m.Parent = folder
-	return m
-end
-
--- ===== ФУРГОН: телевізійна студія на колесах. Перед дивиться у -Z, двері праворуч =====
-local function headlight(m, cf)
-	local lamp = part(m, "Headlight", V(1.3, 1.1, 0.3), cf, C(255, 244, 214), M.Neon, SOFT)
-	local l = Instance.new("SpotLight")
-	l.Face, l.Range, l.Angle, l.Brightness, l.Color = Enum.NormalId.Front, 60, 56, 5, C(255, 236, 196)
-	l.Parent = lamp
-	-- стовп світла в тумані
-	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
-	a.Position, b.Position = V(0, 0, -0.2), V(0, -1.5, -46)
-	a.Parent, b.Parent = lamp, lamp
-	local beam = Instance.new("Beam")
-	beam.Attachment0, beam.Attachment1 = a, b
-	beam.Width0, beam.Width1, beam.FaceCamera = 1.2, 17, true
-	beam.LightEmission, beam.LightInfluence = 1, 0
-	beam.Color = ColorSequence.new(C(255, 232, 190))
-	beam.Transparency = NumberSequence.new(0.86, 1)
-	beam.Parent = lamp
-	return lamp
-end
-
--- режисер у навушниках сидить спиною до команди й дивиться в монітори
-local function director(m, b)
-	local cloth, skin = C(44, 48, 44), C(196, 158, 132)
-	part(m, "Stool", V(1.9, 0.3, 1.9), b * CFrame.new(0, 3.3, 6.1), DARK, M.Fabric)
-	part(m, "StoolLeg", V(0.4, 1.4, 0.4), b * CFrame.new(0, 2.6, 6.1), STEEL, M.Metal, SOFT)
-	part(m, "Torso", V(1.9, 2, 1), b * CFrame.new(0, 4.5, 6.1) * A(0.1, 0, 0), cloth, M.Fabric)
-	part(m, "Neck", V(0.6, 0.5, 0.6), b * CFrame.new(0, 5.65, 6.2), skin, M.SmoothPlastic, SOFT)
-	part(m, "Head", V(1.15, 1.3, 1.15), b * CFrame.new(0, 6.35, 6.3), skin, M.SmoothPlastic, { CanCollide = false, Shape = Enum.PartType.Ball })
-	part(m, "Hair", V(1.25, 0.9, 1.1), b * CFrame.new(0, 6.62, 6.12), C(52, 40, 32), M.Fabric, SOFT)
-	part(m, "Band", V(1.5, 0.18, 0.3), b * CFrame.new(0, 7.12, 6.25), DARK, M.SmoothPlastic, SOFT)
-	for _, s in { -1, 1 } do
-		part(m, "Phones", V(0.3, 0.75, 0.7), b * CFrame.new(s * 0.68, 6.4, 6.3), DARK, M.SmoothPlastic, SOFT)
-		part(m, "Arm", V(0.5, 0.5, 2), b * CFrame.new(s * 1.05, 4.75, 7) * A(-0.12, s * 0.16, 0), cloth, M.Fabric, SOFT)
-		part(m, "Hand", V(0.4, 0.3, 0.5), b * CFrame.new(s * 0.9, 4.75, 8), skin, M.SmoothPlastic, SOFT)
-		part(m, "Leg", V(0.65, 0.6, 1.8), b * CFrame.new(s * 0.5, 3.6, 7), C(40, 44, 58), M.Fabric, SOFT)
-		part(m, "Shin", V(0.55, 1.6, 0.55), b * CFrame.new(s * 0.5, 2.7, 7.7), C(40, 44, 58), M.Fabric, SOFT)
-	end
-end
-
-local function studio(m, b)
-	-- полиці з магнітофонами вздовж лівої стінки
-	for k = 0, 2 do
-		part(m, "Rack", V(1.5, 0.15, 9.4), b * CFrame.new(-3.05, 3.2 + k * 1.9, -0.6), STEEL, M.Metal)
-		for i = 0, 3 do
-			local box = b * CFrame.new(-3.05, 3.85 + k * 1.9, -4.2 + i * 2.4)
-			part(m, "Deck", V(1.3, 1.05, 2), box, if (i + k) % 3 == 0 then C(58, 58, 60) else DARK, M.Metal, SOFT)
-			for d = 0, 2 do
-				part(m, "Led", V(0.05, 0.12, 0.12), box * CFrame.new(0.68, -0.3, -0.7 + d * 0.32), if (i + k + d) % 4 == 0 then C(255, 60, 40) else C(90, 230, 120), M.Neon, SOFT)
-			end
-			if (i + k) % 2 == 0 then
-				for _, z in { -0.05, 0.6 } do -- бобіни
-					part(m, "Reel", V(0.08, 0.7, 0.7), box * CFrame.new(0.68, 0.12, z), C(120, 100, 70), M.SmoothPlastic, ROUND)
-				end
-			end
-		end
-	end
-	part(m, "RackPost", V(0.2, 6.6, 0.2), b * CFrame.new(-2.35, 5.2, 4.1), STEEL, M.Metal, SOFT)
-	-- стіл із моніторами: на них сніг
-	part(m, "Desk", V(7.2, 0.3, 2.2), b * CFrame.new(0, 4.35, 8.5), C(70, 54, 40), M.WoodPlanks)
-	for i = -1, 1 do
-		local box = b * CFrame.new(i * 2.3, 5.55, 8.9)
-		part(m, "Monitor", V(2.1, 1.9, 1.7), box, C(48, 46, 44), M.Metal)
-		local screen = part(m, "VanScreen", V(1.7, 1.4, 0.1), box * CFrame.new(0, 0.05, -0.88), C(120, 132, 140), M.Neon, SOFT)
-		CollectionService:AddTag(screen, "VanScreen")
-		if i == 0 then
-			Props.light(screen, C(160, 196, 230), 11, 1.1)
-		end
-	end
-	part(m, "Mixer", V(3, 0.3, 1), b * CFrame.new(0, 4.62, 7.7) * A(-0.15, 0, 0), DARK, M.Metal, SOFT)
-	-- котушка кабелю, штатив і коробки
-	part(m, "Drum", V(1.2, 2.4, 2.4), b * CFrame.new(-1, 2.95, -4.6) * A(0, math.pi / 2, 0), C(30, 30, 30), M.SmoothPlastic, ROUND)
-	part(m, "Crate", V(1.8, 1.4, 1.6), b * CFrame.new(1.2, 2.6, -4.7), C(96, 74, 50), M.Cardboard, SOFT)
-	director(m, b)
-	local lamp = part(m, "VanLamp", V(2.6, 0.2, 0.9), b * CFrame.new(0.6, 9.4, 0.6), C(255, 214, 160), M.Neon, SOFT)
-	Props.light(lamp, C(255, 196, 130), 15, 1)
-end
-
-local function van(folder, b)
-	local m = group(folder, "Van")
-	local WET = M.Metal
-	part(m, "Floor", V(8, 0.4, 19), b * CFrame.new(0, 1.7, 0.5), C(48, 48, 50), M.DiamondPlate)
-	part(m, "Roof", V(8.2, 0.4, 17.4), b * CFrame.new(0, 9.8, 1.4), BODY, WET)
-	part(m, "Side", V(0.3, 7.7, 16), b * CFrame.new(-3.95, 5.75, 2), BODY, WET)
-	part(m, "Side", V(0.3, 7.7, 3.4), b * CFrame.new(3.95, 5.75, -4.3), BODY, WET)
-	part(m, "Side", V(0.3, 7.7, 5.4), b * CFrame.new(3.95, 5.75, 7.3), BODY, WET)
-	part(m, "Header", V(0.3, 0.7, 7.2), b * CFrame.new(3.95, 9.25, 1), BODY, WET)
-	part(m, "Back", V(8.2, 7.7, 0.3), b * CFrame.new(0, 5.75, 10.05), BODY, WET)
-	-- кабіна: крізь лобове скло видно дорогу у світлі фар
-	part(m, "Divider", V(7.6, 2.8, 0.2), b * CFrame.new(0, 3.3, -5.9), C(58, 56, 52), M.Metal)
-	part(m, "Nose", V(8.2, 3.3, 0.5), b * CFrame.new(0, 3.55, -9.1), BODY, WET)
-	part(m, "Windshield", V(7.7, 5, 0.15), b * CFrame.new(0, 7.25, -8.15) * A(0.42, 0, 0), C(120, 140, 150), M.Glass, { Transparency = 0.72, CastShadow = false })
-	part(m, "Dash", V(7.6, 0.5, 1.6), b * CFrame.new(0, 5, -8.2), DARK, M.SmoothPlastic, SOFT)
-	part(m, "Wheel", V(0.15, 1.7, 1.7), b * CFrame.new(-1.9, 5.5, -7.3) * A(0, 0, 0) * A(0.5, math.pi / 2, 0), DARK, M.SmoothPlastic, ROUND)
-	for _, s in { -1, 1 } do
-		part(m, "CabSide", V(0.3, 3.3, 3.2), b * CFrame.new(s * 3.95, 3.55, -7.5), BODY, WET)
-		part(m, "CabGlass", V(0.15, 3.6, 2.4), b * CFrame.new(s * 3.95, 7, -7.1), C(120, 140, 150), M.Glass, { Transparency = 0.7, CastShadow = false })
-		part(m, "CabSeat", V(2, 3.2, 0.6), b * CFrame.new(s * 1.9, 4.6, -6.4), C(40, 38, 36), M.Fabric, SOFT)
-		part(m, "Mirror", V(0.9, 1.3, 0.3), b * CFrame.new(s * 4.7, 6.8, -8.4), DARK, M.SmoothPlastic, SOFT)
-		headlight(m, b * CFrame.new(s * 2.9, 3.5, -9.45))
-		local tail = part(m, "TailLight", V(0.8, 1.6, 0.2), b * CFrame.new(s * 3.4, 4, 10.3), C(200, 20, 14), M.Neon, SOFT)
-		Props.light(tail, C(255, 30, 20), 14, 0.8)
-		for _, z in { -9.4, 10.3 } do -- аварійка блимає (клієнт)
-			CollectionService:AddTag(part(m, "Blinker", V(0.6, 0.7, 0.2), b * CFrame.new(s * 3.8, if z < 0 then 2.5 else 2.7, z), C(255, 150, 30), M.Neon, SOFT), "VanBlinker")
-		end
-		for _, z in { -6.4, 6.6 } do
-			part(m, "Tyre", V(1.1, 3.2, 3.2), b * CFrame.new(s * 3.7, 1.55, z), C(18, 18, 18), M.Slate, ROUND)
-			part(m, "Hub", V(1.2, 1.5, 1.5), b * CFrame.new(s * 3.72, 1.55, z), STEEL, M.Metal, ROUND)
-		end
-	end
-	part(m, "Bumper", V(8.6, 0.8, 0.6), b * CFrame.new(0, 1.9, -9.5), DARK, M.Metal, SOFT)
-	part(m, "Step", V(1.6, 0.4, 7), b * CFrame.new(4.7, 0.75, 1), DARK, M.DiamondPlate)
-	-- смуга й назва передачі
-	local band = part(m, "Band", V(0.1, 1.9, 15.6), b * CFrame.new(-4.14, 6.6, 2), TRIM, M.Metal, SOFT)
-	Props.text(band, Enum.NormalId.Left, "НІЧНИЙ ЕФІР", C(236, 226, 206))
-	-- антена й тарілка на даху
-	part(m, "Mast", V(0.25, 5, 0.25), b * CFrame.new(-2.6, 12.4, 7.6), STEEL, M.Metal, SOFT)
-	part(m, "Dish", V(0.3, 4, 4), b * CFrame.new(0.8, 12, 5.4) * A(0, 0.5, 0.7), C(150, 150, 146), M.Metal, ROUND)
-	part(m, "DishFoot", V(0.5, 2, 0.5), b * CFrame.new(0.8, 10.8, 5.4), STEEL, M.Metal, SOFT)
-	studio(m, b)
-
-	-- бокові двері: від'їжджають назад
-	local door = group(m, "VanDoor")
-	part(door, "Panel", V(0.3, 7.1, 7.3), b * CFrame.new(4, 5.4, 1), BODY, WET)
-	part(door, "DoorBand", V(0.1, 1.9, 7.3), b * CFrame.new(4.2, 6.6, 1), TRIM, M.Metal, SOFT)
-	local name = part(door, "DoorName", V(0.08, 1.7, 7), b * CFrame.new(4.24, 6.6, 1), TRIM, M.Metal, SOFT)
-	Props.text(name, Enum.NormalId.Right, "НІЧНИЙ ЕФІР", C(236, 226, 206))
-	local handle = part(door, "VanHandle", V(0.35, 0.4, 1.5), b * CFrame.new(3.7, 5.2, -1.2), C(170, 160, 130), M.Metal, SOFT)
-	return { model = m, base = b, door = door, handle = handle }
-end
+local SEATS = { V(-0.8, 0, 1.2), V(-0.8, 0, -1.7), V(1.9, 0, 1), V(1.9, 0, -1.9), V(-0.8, 0, 3.9), V(1.9, 0, 3.7) }
 
 -- ===== подвір'я: доріжка до ґанку, мур, огорожа, дерева =====
 -- на плані одразу за муром починаються кімнати другого поверху, тож далі z = 282 нічого садити не можна
@@ -260,7 +122,7 @@ function Arrive.build(match)
 			Forest.fence(folder, at(x, 0, 78), 24)
 		end
 		trip.candle = candle(folder)
-		trip.van = van(folder, at(-2.6, 0, VAN_Z))
+		trip.van = Van.build(folder, at(-2.6, 0, VAN_Z))
 		-- дерево впало одразу за фургоном: назад не поїдеш
 		Forest.place(folder, "Pine", at(15, 2.2, VAN_Z + 21) * A(0, 0.16, math.pi / 2 - 0.05), 0.4)
 		part(folder, "Border", V(66, 60, 1), at(0, 30, VAN_Z + 18), C(0, 0, 0), M.SmoothPlastic, { Transparency = 1 })

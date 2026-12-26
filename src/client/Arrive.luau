@@ -29,20 +29,78 @@ local function inVan(floor, p)
 	return math.abs(rel.X) < 4.2 and math.abs(rel.Z) < 9.8 and rel.Y > 0 and rel.Y < 8.5
 end
 
--- текст вступу згас: гравець дивиться просто на двері фургона
+-- текст вступу згас: гравець дивиться просто на двері фургона, за вікном ліс і дощ
 function Arrive.face()
 	local folder = outside()
-	local handle = folder and folder:FindFirstChild("VanHandle", true)
+	local glass = folder and folder:FindFirstChild("VanGlass", true)
 	local cam = workspace.CurrentCamera
-	if handle and workspace:GetAttribute("Arrive") then
-		cam.CFrame = CFrame.lookAt(cam.CFrame.Position, V(handle.Position.X, cam.CFrame.Position.Y - 0.3, handle.Position.Z))
+	if glass and workspace:GetAttribute("Arrive") then
+		cam.CFrame = CFrame.lookAt(cam.CFrame.Position, V(glass.Position.X, cam.CFrame.Position.Y - 0.2, glass.Position.Z))
 	end
+end
+
+-- екран режисера: він уже бачить лікарню. Єдине червоне вікно, і в ньому хтось є
+local function camera(screen)
+	local gui = Fx.make("SurfaceGui", { Name = "Live", Face = Enum.NormalId.Front, CanvasSize = Vector2.new(200, 160), LightInfluence = 0, ClipsDescendants = true }, screen)
+	local function box(x, y, w, h, color)
+		return Fx.make("Frame", { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), BackgroundColor3 = color, BorderSizePixel = 0 }, gui)
+	end
+	box(0, 0, 200, 160, C(24, 32, 44))
+	box(0, 118, 200, 42, C(12, 15, 18))
+	box(18, 52, 164, 66, C(58, 62, 66))
+	box(86, 38, 28, 80, C(70, 74, 78))
+	for row = 0, 2 do
+		for i = 0, 5 do
+			box(26 + i * 25 + (if i > 2 then 10 else 0), 58 + row * 20, 12, 13, C(16, 20, 26))
+		end
+	end
+	local red = box(93, 60, 14, 18, C(190, 24, 18))
+	local shade = box(98, 65, 4, 13, C(10, 4, 4))
+	local line = box(0, 0, 200, 7, C(200, 214, 226))
+	line.BackgroundTransparency = 0.86
+	local dot = box(160, 12, 9, 9, C(230, 30, 24))
+	Fx.make("UICorner", { CornerRadius = UDim.new(1, 0) }, dot)
+	Fx.make("TextLabel", { Text = "CAM 1", Position = UDim2.fromOffset(8, 6), Size = UDim2.fromOffset(70, 20), BackgroundTransparency = 1, TextColor3 = C(214, 222, 228), Font = Enum.Font.Code, TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left }, gui)
+	return function(now)
+		line.Position = UDim2.fromOffset(0, now * 46 % 170 - 8)
+		dot.Visible = now % 1 < 0.6
+		local there = now % 9 < 7.4 -- тінь то стоїть, то зникає разом зі світлом
+		shade.Visible, red.BackgroundTransparency = there, if now % 9 > 7.2 and now % 9 < 7.7 then 0.9 else 0
+	end
+end
+
+-- фургон живе: махають двірники, крутяться бобіни, режисер хитає головою
+local homes = {}
+local function living(now)
+	local function move(name, turn)
+		for i, p in CollectionService:GetTagged(name) do
+			homes[p] = homes[p] or (if p:IsA("Model") then p:GetPivot() else p.CFrame)
+			local cf = homes[p] * turn(i)
+			if p:IsA("Model") then
+				p:PivotTo(cf)
+			else
+				p.CFrame = cf
+			end
+		end
+	end
+	local swing = CFrame.Angles(0, 0, 0.35 - math.sin(now * 2.6) * 0.72)
+	move("VanWiper", function()
+		return swing
+	end)
+	move("VanReel", function(i)
+		return CFrame.Angles(now * (1.6 + i % 3 * 0.3), 0, 0)
+	end)
+	local nod = CFrame.Angles(math.sin(now * 1.1) * 0.05 + 0.04, math.noise(now * 0.3, 2.5) * 0.7, 0)
+	move("VanDirector", function()
+		return nod
+	end)
 end
 
 function Arrive.init()
 	local loops: any, night: any
 	local screens = {}
 	local crowAt, blinkAt, lit = 0, 0, false
+	local live: any
 
 	local function start(folder, floor)
 		Yard.trip = true
@@ -59,6 +117,10 @@ function Arrive.init()
 		for _, s in CollectionService:GetTagged("VanScreen") do
 			if not screens[s] then
 				screens[s] = true
+				if s:GetAttribute("Kind") == "camera" then
+					live = camera(s)
+					continue
+				end
 				Yard.snow(s, function()
 					return inVan(floor, workspace.CurrentCamera.CFrame.Position)
 				end)
@@ -72,8 +134,9 @@ function Arrive.init()
 		for _, s in loops do
 			s:Destroy()
 		end
-		loops = nil
+		loops, live = nil, nil
 		table.clear(screens)
+		table.clear(homes)
 	end
 
 	RunService.Heartbeat:Connect(function(dt)
@@ -113,6 +176,12 @@ function Arrive.init()
 			end
 		else
 			Yard.clear()
+		end
+		if (cam - floor.Position).Magnitude < 90 then
+			living(now)
+			if live and van then
+				live(now)
+			end
 		end
 		if now > blinkAt then
 			blinkAt, lit = now + 0.5, not lit

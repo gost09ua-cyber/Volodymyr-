@@ -1017,7 +1017,7 @@ function Props.safe(parent, b)
 	for k = 0, 2 do
 		table.insert(door, part(m, "Wheel", Vector3.new(0.16, 1.7, 0.16), at(b, -0.7, 2.7, 3.2) * CFrame.Angles(0, 0, math.rad(k * 60)), C(190, 160, 80), M.Metal))
 	end
-	Props.light(pad, C(90, 240, 150), 14, 1.4)
+	Props.light(pad, C(90, 240, 150), 9.5, 1.8) -- не далі: інакше сяє крізь стіну в сусідній кімнаті й надворі
 	local sign = part(m, "Sign", Vector3.new(3.4, 1.1, 0.12), at(b, 0, 5.8, 0.4), C(18, 20, 20), M.Metal)
 	local _, gui = Props.text(sign, Enum.NormalId.Front, "Сейф", C(110, 250, 160))
 	gui.LightInfluence = 0 -- напис світиться й без електрики

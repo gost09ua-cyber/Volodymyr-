@@ -70,8 +70,8 @@ function Aim.init()
 			return
 		end
 		local target = pick()
-		-- у ліжка кнопка невидима, тому світиться все ліжко; великі речі (двері, сходи) не підсвічуємо
-		if target and not target:GetAttribute("Small") and not target:GetAttribute("Hideout") then
+		-- у ліжка кнопка невидима, тому світиться все ліжко; великі речі (двері, сходи) не підсвічуємо, а ручку фургона так
+		if target and not target:GetAttribute("Small") and not target:GetAttribute("Hideout") and not target:GetAttribute("Glow") then
 			target = nil
 		end
 		glow.Adornee = if target and target.Transparency == 1 then target.Parent else target
