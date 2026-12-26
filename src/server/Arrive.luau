@@ -82,7 +82,7 @@ local function candle(folder, cf, height, range)
 	part(folder, "Candle", V(0.45, height, 0.45), cf * CFrame.new(0, height / 2, 0), C(212, 200, 170), M.SmoothPlastic, SOFT)
 	local flame = part(folder, "Flame", V(0.22, 0.5, 0.22), cf * CFrame.new(0, height + 0.25, 0), C(255, 176, 80), M.Neon, SOFT)
 	if range then
-		Props.light(flame, C(255, 150, 70), range, 1.4)
+		Props.light(flame, C(255, 150, 70), range, 1.4, true) -- з тінями: інакше сяє крізь стіни
 		flame:SetAttribute("Base", 1.4)
 		CollectionService:AddTag(flame, "YardLamp")
 	end
@@ -91,8 +91,8 @@ local function candles(folder)
 	local gate = at(11.6, 4.15, 82.4)
 	part(folder, "Ledge", V(1.4, 0.3, 1.4), gate * CFrame.new(0, -0.15, 0), C(104, 102, 96), M.Limestone, SOFT)
 	candle(folder, gate, 1.1, 20)
-	for _, c in { { 61.4, 209.2, 1.3, 17 }, { 62.4, 208.3, 0.8 }, { 62, 210.2, 0.5 } } do
-		candle(folder, CFrame.new(c[1], 0.3, c[2]), c[3], c[4])
+	for _, c in { { 58.1, 215.7, 1.3, 19 }, { 57.5, 214.8, 0.8 }, { 58.4, 214.4, 0.5 } } do -- на бильці ґанку
+		candle(folder, CFrame.new(c[1], 1.85, c[2]), c[3], c[4])
 	end
 end
 
