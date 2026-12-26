@@ -195,14 +195,19 @@ Kamera karanlıkta ışıksız görür ama pili daha hızlı bitirir
 Yıl 2000. Bir gece programı imzasız bir mektup alır
 «Hastane 1980'den beri kapalı. 13. Koğuşu filme alın»
 «Ve bodruma inmeyin»
+Röportajı çekin: {1}
+Çek
+Kameranı aç
+Yaklaş ve kamerayı sabit tut
+Bodrum
+IŞIKLAR SÖNDÜ! KAPILAR KAPANDI!
+Bodrum açıldı...
 Künyeler
 Gaz
-BÖLÜM 1: GECE NÖBETİ
-1998. «Sessiz Liman» Hastanesi.
-Bir gecede Koğuş 13'ün tüm hastaları kayboldu.\nNöbette hemşire Vira vardı. Onu hiç bulamadılar.
-Dün imzasız bir mektup aldın.\nİçinde hastanenin eski bir fotoğrafı ve şu sözler vardı:
-«BİZİM İÇİN GERİ DÖN»
-Kapılar arkandan kapandı.\nIşığı aç. Gerçeği öğren. Buradan çık.
+BÖLÜM 1: GECE YAYINI
+2000 yılı. Hayaletler hakkında bir gece programı çekiyoruz.\nKendimiz onlara inanmıyoruz.
+Dün stüdyoya imzasız bir mektup geldi:
+Işığı kendi minibüsümüzden alıyoruz.\nBirkaç çekim, sonra eve.
 Vira'nın günlüğü, 3 Ekim
 Doktor Kryvenko gazın sadece uyumalarına yardım ettiğini söylüyor. Ama Koğuş 13 üç gündür uyuyor. Hepsi aynı rüyayı görüyor: aşağı inen merdivenler.
 Ameliyathane defteri
@@ -210,38 +215,46 @@ Ameliyathane defteri
 Vira'nın son mektubu
 Artık uyumuyorum. Biri kalkınca onu yatağına geri yatırıyorum. Kötülükten değil. Aşağı inmesinler diye birinin beklemesi gerek.
 Koğuş 13'te yatak altındaki yazı
-On üç kişiydik. On ikisi uyudu. Biri çıktı. O hâlâ on üçüncüyü arıyor.
+On üç kişiydik. On ikisi uyudu. On üçüncü aşağı indi. O zamandan beri mektup yazıyor ve gelecek olanı bekliyor.
 Kaset {1}. Doktor Kryvenko
 Birinci kayıt. Gece yine konuştular. Hep birlikte. Tek bir sesle. Beni adımla çağırdı.
 Yedinci kayıt. Vira gazı soludu ve artık beni tanımıyor. Sadece ışığı ve adımları fark ediyor. Karanlıkta ve sessizce yanından geçebilirsin.
-Son kayıt. Bodrumu kilitledim. Gaz bir gün kapatılırsa o uyanacak. Affet beni Vira. Onlara göz kulak ol.
+Son kayıt, 1980. Vira'yı onunla birlikte bodruma kilitledim. Kilidi yalnızca elektrik açar, bu yüzden jeneratörü bozdum. Onu tamir etmeyin.
 Kasetler: {1}
+YÖNETMEN
+Sizi iyi duyuyorum. Işık varken birkaç çekim yapın.
+Çekim tamam! Yukarıda kim tepiniyor?
+Güzel. Ama mikrofona öyle nefes almayın. O sizsiniz, değil mi?..
+Durun, geri sarıyorum. Arkanızda biri duruyordu. Bodrumu çekin, gidiyoruz.
+Kim vuruyor? Çıkın! Hemen çı...
+TELSİZ
+Kşşş... jeneratörü... kşşş... açmayın...
+AŞAĞIDAN BİR SES
+Evet... Biraz daha ışık...
 HOPARLÖR
-Jeneratör başlatılıyor. Personel yerinde kalsın.
-KARANLIKTA ADIMLAR
-Gece nöbeti başladı...
-Dikkat. Hastalar yataklarına dönsün.
+Elektrik geldi. Bodrumun kilidi açıldı.
+VIRA
+Yirmi yıl bu kapıyı tuttum. Onu kim açtı?
 BİR KADIN SESİ
 Vanalara dokunma... yalvarırım...
-AŞAĞIDAN BİR SES
 Teşekkürler.
-VIRA
-On üçüncü... Sen misin?
+On üçüncü... Onları neden çağırdın?
 ON İKİ SES
 Yine on iki kişiyiz. Sadece sen eksiksin.
 MÜDÜRÜN DOSYASI
-Koğuş 13 listesi. Listedeki son isim senin.
+Bir yığın aynı mektup: «13. Koğuşu filme alın». Sonuncusu bugün yazılmış.
 ONU DIŞARI BIRAKMA!
 KARANLIK
 KIRMIZI KAPI
 ON İKİ KÜNYE
-Şafak. Yıllardır ilk kez hastane sessiz.
-Müdürün dosyasında Koğuş 13'ün listesi var.\nOn iki isim çizilmiş. On üçüncü: {name}.
-Vira seni avlamıyordu.\nSeni bodrumdan uzak tutuyordu.
-Ama gaz kapandı. Ve hastanenin çok altında\nbir kapı yavaşça açılıyor.
+Şafak. Minibüs boş.\nKoltukta yayınımızın olduğu bir kaset duruyor.
+Kasette görülüyor: Vira her seferinde bizimle bodrumun arasına girmiş.\nAvlanmıyordu. Aşağı inmemize izin vermiyordu.
+Mektup da postayla gelmemişti.\nOrada, içeride yazıldı. Biri elektriği açsın diye.
+Arkasında 13. Koğuşun listesi var.\nOn üçüncü isim taze mürekkeple eklenmiş: {name}.
 DEVAM EDECEK\nBÖLÜM 2: BODRUM
 Soğuk bir el battaniyeni düzeltiyor.
 «Uyu, on üçüncü. Aşağıdakiler sana kavuşamayacak».
+Bir hafta sonra başka bir program imzasız bir mektup alacak.
 ARKANA BAKMA
 SENİ GÖRÜYORUM
 ARKANA BAK

@@ -195,6 +195,13 @@ Kamera mato tamsoje ir nešviečia, bet greičiau eikvoja bateriją
 2000 metai. Naktinė laida gauna nepasirašytą laišką
 «Ligoninė uždaryta nuo 1980 m. Nufilmuokite 13 palatą»
 «Ir nesileiskite į rūsį»
+Nufilmuokite reportažą: {1}
+Filmuoti
+Įjunk kamerą
+Prieik arčiau ir laikyk kamerą tvirtai
+Rūsys
+ŠVIESA UŽGESO! DURYS UŽSIDARĖ!
+Rūsys atidarytas...
 Kortelės
 Dujos
 ]==]

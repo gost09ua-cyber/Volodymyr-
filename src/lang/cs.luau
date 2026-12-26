@@ -195,6 +195,13 @@ Kamera vidí ve tmě a nesvítí, ale rychleji vybíjí baterii
 Rok 2000. Noční televizní pořad dostává dopis bez podpisu
 «Nemocnice je zavřená od roku 1980. Natočte pokoj 13»
 «A nechoďte do sklepa»
+Natočte reportáž: {1}
+Natočit
+Zapni kameru
+Jdi blíž a drž kameru v klidu
+Sklep
+SVĚTLO ZHASLO! DVEŘE JSOU ZAVŘENÉ!
+Sklep je otevřený...
 Štítky
 Plyn
 ]==]

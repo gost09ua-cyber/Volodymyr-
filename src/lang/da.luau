@@ -195,6 +195,13 @@ Kameraet ser i mørket uden at lyse, men bruger batteriet hurtigere
 År 2000. Et natligt tv-show får et brev uden underskrift
 «Hospitalet har været lukket siden 1980. Film stue 13»
 «Og gå ikke ned i kælderen»
+Film indslaget: {1}
+Film
+Tænd kameraet
+Gå tættere på og hold kameraet roligt
+Kælder
+LYSET ER GÅET! DØRENE ER LUKKET!
+Kælderen er åben...
 Skilte
 Gas
 ]==]

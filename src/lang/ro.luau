@@ -195,6 +195,13 @@ Camera vede în întuneric și nu luminează, dar consumă bateria mai repede
 Anul 2000. O emisiune de noapte primește o scrisoare nesemnată
 «Spitalul e închis din 1980. Filmați salonul 13»
 «Și nu coborâți în subsol»
+Filmați reportajul: {1}
+Filmează
+Pornește camera
+Apropie-te și ține camera nemișcată
+Subsol
+S-A STINS LUMINA! UȘILE S-AU ÎNCHIS!
+Subsolul este deschis...
 Ecusoane
 Gaz
 ]==]

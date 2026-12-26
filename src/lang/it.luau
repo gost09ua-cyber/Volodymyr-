@@ -195,14 +195,19 @@ La telecamera vede al buio e non fa luce, ma consuma più batteria
 Anno 2000. Un programma notturno riceve una lettera senza firma
 «L'ospedale è chiuso dal 1980. Filmate il reparto 13»
 «E non scendete in cantina»
+Girate il servizio: {1}
+Riprendi
+Accendi la telecamera
+Avvicinati e tieni ferma la telecamera
+Cantina
+LA LUCE SI È SPENTA! LE PORTE SONO CHIUSE!
+La cantina è aperta...
 Targhette
 Gas
-PARTE 1: TURNO DI NOTTE
-1998. Ospedale «Porto Quieto».
-In una notte sparirono tutti i pazienti del Reparto 13.\nEra di turno l'infermiera Vira. Non fu mai ritrovata.
-Ieri hai ricevuto una lettera senza firma.\nDentro, una vecchia foto dell'ospedale e tre parole:
-«TORNA A PRENDERCI»
-Le porte si sono chiuse alle tue spalle.\nAccendi la luce. Scopri la verità. Esci di qui.
+PARTE 1: TRASMISSIONE NOTTURNA
+Anno 2000. Giriamo un programma notturno sui fantasmi.\nNoi non ci crediamo.
+Ieri in studio è arrivata una lettera senza firma:
+La luce arriva dal nostro furgone.\nQualche ripresa e poi a casa.
 Diario di Vira, 3 ottobre
 Il dottor Kryvenko dice che il gas li aiuta solo a dormire. Ma il Reparto 13 dorme da tre giorni. E tutti fanno lo stesso sogno: scale che scendono.
 Registro della sala operatoria
@@ -210,38 +215,46 @@ Esperimento «Silenzio». Nel sonno i pazienti parlano con una voce dal seminter
 Ultima lettera di Vira
 Non dormo più. Quando qualcuno si alza, lo rimetto a letto. Non per cattiveria. Qualcuno deve vegliare perché non scendano.
 Scritta sotto un letto del Reparto 13
-Eravamo tredici. Dodici si addormentarono. Uno uscì. Lei cerca ancora il tredicesimo.
+Eravamo in tredici. Dodici si sono addormentati. Il tredicesimo è sceso. Da allora scrive lettere e aspetta chi verrà.
 Cassetta {1}. Dottor Kryvenko
 Prima registrazione. Stanotte hanno parlato ancora. Tutti insieme. Con una sola voce. Mi ha chiamato per nome.
 Settima registrazione. Vira ha respirato il gas e non mi riconosce più. Nota solo la luce e i passi. Al buio e in silenzio puoi passarle accanto.
-Ultima registrazione. Ho chiuso il seminterrato. Se un giorno il gas verrà spento, si sveglierà. Perdonami, Vira. Veglia su di loro.
+Ultima registrazione, 1980. Ho chiuso Vira in cantina insieme a quella cosa. Solo la corrente apre la serratura, quindi ho rotto il generatore. Non riparatelo.
 Cassette: {1}
+REGISTA
+Vi sento bene. Fate qualche ripresa finché c'è luce.
+Buona! E chi è che pesta i piedi di sopra?
+Bello. Però non respirate così nel microfono. Siete voi, vero?..
+Stop, riavvolgo. C'era qualcuno dietro di voi. Riprendete la cantina e andiamo via.
+Chi bussa? Uscite! Uscite subi...
+RADIOLINA
+Kshhh... non accendete... kshhh... il generatore...
+VOCE DAL BASSO
+Sì... Ancora un po' di luce...
 ALTOPARLANTE
-Avvio del generatore. Il personale resti al suo posto.
-PASSI NEL BUIO
-Il turno di notte è iniziato...
-Attenzione. I pazienti tornino a letto.
+C'è corrente. La serratura della cantina è aperta.
+VIRA
+Per vent'anni ho tenuto chiusa questa porta. Chi l'ha aperta?
 VOCE DI DONNA
 Non toccare le valvole... ti prego...
-VOCE DAL BASSO
 Grazie.
-VIRA
-Tredicesimo... Sei tu?
+Tredicesimo... Perché li hai chiamati?
 DODICI VOCI
 Siamo di nuovo dodici. Manchi solo tu.
 CARTELLA DEL DIRETTORE
-Elenco del Reparto 13. L'ultimo nome è il tuo.
+Una pila di lettere uguali: «Filmate il reparto 13». L'ultima è stata scritta oggi.
 NON FARLO USCIRE!
 OSCURITÀ
 LA PORTA ROSSA
 DODICI TARGHETTE
-L'alba. Per la prima volta dopo anni l'ospedale tace.
-Nella cartella del direttore c'è l'elenco del Reparto 13.\nDodici nomi cancellati. Il tredicesimo: {name}.
-Vira non ti dava la caccia.\nTi teneva lontano dal seminterrato.
-Ma il gas è chiuso. E nel profondo, sotto l'ospedale,\nuna porta si apre lentamente.
+Alba. Il furgone è vuoto.\nSul sedile c'è una cassetta con la nostra trasmissione.
+Sul nastro si vede: Vira si metteva sempre tra noi e la cantina.\nNon cacciava. Ci impediva di scendere.
+E la lettera non è arrivata per posta.\nL'hanno scritta lì dentro. Perché qualcuno ridesse la corrente.
+Sul retro c'è l'elenco del Reparto 13.\nIl tredicesimo nome è aggiunto con inchiostro fresco: {name}.
 CONTINUA\nPARTE 2: IL SEMINTERRATO
 Una mano fredda ti rimbocca la coperta.
 «Dormi, tredicesimo. Laggiù non ti avranno».
+Tra una settimana un altro programma riceverà una lettera senza firma.
 NON VOLTARTI
 TI VEDO
 VOLTATI

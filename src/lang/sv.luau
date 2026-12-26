@@ -195,6 +195,13 @@ Kameran ser i mörkret utan att lysa, men drar batteriet snabbare
 År 2000. Ett nattligt tv-program får ett brev utan underskrift
 «Sjukhuset har varit stängt sedan 1980. Filma avdelning 13»
 «Och gå inte ner i källaren»
+Filma inslaget: {1}
+Filma
+Slå på kameran
+Gå närmare och håll kameran stadigt
+Källare
+LJUSET SLOCKNADE! DÖRRARNA ÄR STÄNGDA!
+Källaren är öppen...
 Brickor
 Gas
 ]==]

@@ -195,14 +195,19 @@ Kamera melihat dalam gelap tanpa cahaya, tetapi lebih boros baterai
 Tahun 2000. Sebuah acara TV malam menerima surat tanpa nama
 «Rumah sakit tutup sejak 1980. Rekam Bangsal 13»
 «Dan jangan turun ke ruang bawah tanah»
+Rekam liputan: {1}
+Rekam
+Nyalakan kameramu
+Mendekatlah dan pegang kamera dengan stabil
+Ruang bawah tanah
+LAMPU PADAM! PINTU TERTUTUP!
+Ruang bawah tanah terbuka...
 Label
 Gas
-BAGIAN 1: SIF MALAM
-1998. Rumah Sakit «Pelabuhan Sunyi».
-Dalam satu malam semua pasien Bangsal 13 lenyap.\nPerawat Vira sedang bertugas. Dia tak pernah ditemukan.
-Kemarin kamu menerima surat tanpa nama.\nIsinya foto lama rumah sakit dan tiga kata:
-«KEMBALILAH JEMPUT KAMI»
-Pintu tertutup di belakangmu.\nNyalakan lampu. Cari kebenaran. Keluarlah.
+BAGIAN 1: SIARAN MALAM
+Tahun 2000. Kami membuat acara malam tentang hantu.\nKami sendiri tidak percaya hantu.
+Kemarin sepucuk surat tanpa nama tiba di studio:
+Lampu menyala dari mobil van kami.\nBeberapa rekaman, lalu pulang.
 Buku harian Vira, 3 Oktober
 Dokter Kryvenko bilang gas itu hanya membantu mereka tidur. Tapi Bangsal 13 sudah tidur tiga hari. Dan semuanya bermimpi sama: tangga ke bawah.
 Catatan ruang operasi
@@ -210,38 +215,46 @@ Percobaan «Keheningan». Saat tidur, pasien berbicara dengan suara dari ruang b
 Surat terakhir Vira
 Aku tidak tidur lagi. Saat ada yang bangun, kubaringkan dia kembali. Bukan karena jahat. Harus ada yang berjaga agar mereka tidak turun.
 Tulisan di bawah ranjang Bangsal 13
-Kami bertiga belas. Dua belas tertidur. Satu keluar. Dia masih mencari yang ketiga belas.
+Kami bertiga belas. Dua belas tertidur. Yang ketiga belas turun ke bawah. Sejak itu ia menulis surat dan menunggu siapa yang datang.
 Kaset {1}. Dokter Kryvenko
 Rekaman pertama. Mereka bicara lagi semalam. Bersama-sama. Dengan satu suara. Suara itu memanggil namaku.
 Rekaman ketujuh. Vira menghirup gas dan tak mengenaliku lagi. Dia hanya menyadari cahaya dan langkah kaki. Dalam gelap dan sunyi kamu bisa lewat di dekatnya.
-Rekaman terakhir. Aku mengunci ruang bawah tanah. Jika gas dimatikan, ia akan bangun. Maafkan aku, Vira. Jagalah mereka.
+Rekaman terakhir, 1980. Aku mengunci Vira di ruang bawah tanah bersama makhluk itu. Kuncinya hanya terbuka oleh listrik, jadi generatornya kurusak. Jangan perbaiki.
 Kaset: {1}
+SUTRADARA
+Suara kalian jelas. Rekam beberapa gambar selagi ada cahaya.
+Dapat! Siapa yang mengentak-entak di atas?
+Bagus. Tapi jangan bernapas begitu di mikrofon. Itu kalian, kan?..
+Stop, kuputar ulang. Ada yang berdiri di belakang kalian. Rekam ruang bawah tanah, lalu kita pergi.
+Siapa yang mengetuk? Keluar! Cepat kelu...
+RADIO
+Kshhh... jangan nyalakan... kshhh... generator...
+SUARA DARI BAWAH
+Ya... Sedikit cahaya lagi...
 PENGERAS SUARA
-Generator dinyalakan. Staf harap tetap di tempat.
-LANGKAH DALAM GELAP
-Sif malam telah dimulai...
-Perhatian. Pasien harap kembali ke ranjang.
+Listrik menyala. Kunci ruang bawah tanah terbuka.
+VIRA
+Dua puluh tahun kutahan pintu ini. Siapa yang membukanya?
 SUARA WANITA
 Jangan sentuh katupnya... kumohon...
-SUARA DARI BAWAH
 Terima kasih.
-VIRA
-Ketiga belas... Itu kamu?
+Ketiga belas... Kenapa kau memanggil mereka?
 DUA BELAS SUARA
 Kami berdua belas lagi. Tinggal kamu yang kurang.
 MAP DIREKTUR
-Daftar Bangsal 13. Nama terakhir adalah namamu.
+Setumpuk surat yang sama: «Rekam Bangsal 13». Yang terakhir ditulis hari ini.
 JANGAN BIARKAN IA KELUAR!
 KEGELAPAN
 PINTU MERAH
 DUA BELAS LABEL
-Fajar. Untuk pertama kalinya setelah bertahun-tahun, rumah sakit sunyi.
-Di map direktur ada daftar Bangsal 13.\nDua belas nama dicoret. Yang ketiga belas: {name}.
-Vira tidak memburumu.\nDia menjauhkanmu dari ruang bawah tanah.
-Tapi gas sudah ditutup. Dan jauh di bawah rumah sakit\nsebuah pintu perlahan terbuka.
+Fajar. Van itu kosong.\nDi kursinya ada kaset berisi siaran kami.
+Rekaman menunjukkan: Vira selalu berdiri di antara kami dan ruang bawah tanah.\nIa tidak berburu. Ia melarang kami turun.
+Dan surat itu tidak datang lewat pos.\nSurat itu ditulis di dalam sana. Supaya ada yang menyalakan listrik.
+Di baliknya ada daftar Bangsal 13.\nNama ketiga belas ditambahkan dengan tinta segar: {name}.
 BERSAMBUNG\nBAGIAN 2: RUANG BAWAH TANAH
 Tangan dingin merapikan selimutmu.
 «Tidurlah, ketiga belas. Di bawah sana mereka tak akan mendapatkanmu».
+Seminggu lagi, acara lain akan menerima surat tanpa nama.
 JANGAN MENOLEH
 AKU MELIHATMU
 MENOLEHLAH

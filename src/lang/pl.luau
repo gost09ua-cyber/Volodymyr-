@@ -195,14 +195,19 @@ Kamera widzi w ciemności i nie świeci, ale szybciej zużywa baterię
 Rok 2000. Nocny program telewizyjny dostaje list bez podpisu
 «Szpital zamknięty od 1980 roku. Sfilmujcie salę 13»
 «I nie schodźcie do piwnicy»
+Nakręćcie materiał: {1}
+Nagraj
+Włącz kamerę
+Podejdź bliżej i trzymaj kamerę prosto
+Piwnica
+ŚWIATŁO ZGASŁO! DRZWI SIĘ ZAMKNĘŁY!
+Piwnica jest otwarta...
 Plakietki
 Gaz
-CZĘŚĆ 1: NOCNA ZMIANA
-Rok 1998. Szpital „Cicha Przystań”.
-Jednej nocy zniknęli wszyscy pacjenci Sali 13.\nDyżur miała pielęgniarka Wira. Nigdy jej nie odnaleziono.
-Wczoraj przyszedł list bez podpisu.\nW środku stare zdjęcie szpitala i trzy słowa:
-„WRÓĆ PO NAS”
-Drzwi zamknęły się za tobą.\nZapal światło. Poznaj prawdę. Wydostań się.
+CZĘŚĆ 1: NOCNA AUDYCJA
+Rok 2000. Kręcimy nocny program o duchach.\nSami w nie nie wierzymy.
+Wczoraj do studia przyszedł list bez podpisu:
+Prąd do świateł bierzemy z naszego busa.\nKilka ujęć i do domu.
 Dziennik Wiry, 3 października
 Doktor Krywenko mówi, że gaz tylko pomaga im zasnąć. Ale Sala 13 śpi już trzecią dobę. I wszyscy mają ten sam sen: schody w dół.
 Dziennik bloku operacyjnego
@@ -210,38 +215,46 @@ Eksperyment „Cisza”. We śnie pacjenci mówią głosem z piwnicy. Póki pły
 Ostatni list Wiry
 Już nie śpię. Gdy ktoś wstaje, kładę go z powrotem do łóżka. Nie ze złości. Ktoś musi pilnować, żeby nie zeszli na dół.
 Napis pod łóżkiem w Sali 13
-Było nas trzynastu. Dwunastu zasnęło. Jeden wyszedł. Ona wciąż szuka trzynastego.
+Było nas trzynastu. Dwunastu zasnęło. Trzynasty zszedł na dół. Od tamtej pory pisze listy i czeka, kto przyjdzie.
 Kaseta {1}. Doktor Krywenko
 Nagranie pierwsze. Znowu mówili w nocy. Wszyscy razem. Jednym głosem. Zawołał mnie po imieniu.
 Nagranie siódme. Wira nawdychała się gazu i już mnie nie poznaje. Zauważa tylko światło i kroki. W ciemności i ciszy można przejść tuż obok niej.
-Ostatnie nagranie. Zamknąłem piwnicę. Jeśli kiedyś zakręcą gaz, to się obudzi. Wybacz mi, Wiro. Pilnuj ich.
+Ostatnie nagranie, 1980 rok. Zamknąłem Virę w piwnicy razem z tym czymś. Zamek otwiera tylko prąd, więc zepsułem generator. Nie naprawiajcie go.
 Kasety: {1}
+REŻYSER
+Słyszę was dobrze. Zróbcie kilka ujęć, póki jest światło.
+Mamy to! A kto tak tupie na górze?
+Ładnie. Tylko nie oddychajcie tak do mikrofonu. To przecież wy?..
+Stop, przewijam. Ktoś za wami stał. Nagrajcie piwnicę i jedziemy stąd.
+Kto tam puka? Wychodźcie! Natychmiast wycho...
+KRÓTKOFALÓWKA
+Kszsz... nie włączajcie... kszsz... generatora...
+GŁOS Z DOŁU
+Tak... Jeszcze trochę światła...
 GŁOŚNIK
-Rozruch generatora. Personel pozostaje na miejscu.
-KROKI W CIEMNOŚCI
-Nocna zmiana się zaczęła...
-Uwaga. Pacjenci mają wrócić do łóżek.
+Jest prąd. Zamek piwnicy otwarty.
+WIRA
+Dwadzieścia lat trzymałam te drzwi. Kto je otworzył?
 GŁOS KOBIETY
 Nie ruszaj zaworów... błagam...
-GŁOS Z DOŁU
 Dziękuję.
-WIRA
-Trzynasty... To ty?
+Trzynasty... Po co ich wezwałeś?
 DWANAŚCIE GŁOSÓW
 Znów jest nas dwunastu. Brakuje tylko ciebie.
 TECZKA DYREKTORA
-Lista Sali 13. Ostatnie imię na liście jest twoje.
+Stos takich samych listów: «Nakręćcie salę 13». Ostatni napisano dzisiaj.
 NIE WYPUSZCZAJ GO!
 CIEMNOŚĆ
 CZERWONE DRZWI
 DWANAŚCIE PLAKIETEK
-Świt. Pierwszy raz od lat szpital milczy.
-W teczce dyrektora jest lista Sali 13.\nDwanaście imion skreślono. Trzynaste: {name}.
-Wira na ciebie nie polowała.\nNie chciała wpuścić cię do piwnicy.
-Ale gaz jest zakręcony. I głęboko pod szpitalem\npowoli otwierają się drzwi.
+Świt. Bus jest pusty.\nNa siedzeniu leży kaseta z naszą audycją.
+Na taśmie widać: Vira za każdym razem stawała między nami a piwnicą.\nNie polowała. Nie wpuszczała nas na dół.
+A list nie przyszedł pocztą.\nNapisano go tam, w środku. Żeby ktoś włączył prąd.
+Na odwrocie lista sali 13.\nTrzynaste imię dopisano świeżym atramentem: {name}.
 CIĄG DALSZY NASTĄPI\nCZĘŚĆ 2: PIWNICA
 Zimna dłoń poprawia ci kołdrę.
 „Śpij, trzynasty. Na dole się ciebie nie doczekają”.
+Za tydzień inny program dostanie list bez podpisu.
 NIE ODWRACAJ SIĘ
 WIDZĘ CIĘ
 ODWRÓĆ SIĘ

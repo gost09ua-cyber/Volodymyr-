@@ -195,14 +195,19 @@ La caméra voit dans le noir sans éclairer, mais vide la batterie plus vite
 An 2000. Une émission de nuit reçoit une lettre sans signature
 «L'hôpital est fermé depuis 1980. Filmez la salle 13»
 «Et ne descendez pas à la cave»
+Tournez le reportage : {1}
+Filmer
+Allume la caméra
+Approche-toi et tiens la caméra bien droite
+Cave
+LA LUMIÈRE S'EST ÉTEINTE ! LES PORTES SONT FERMÉES !
+La cave est ouverte...
 Plaques
 Gaz
-PARTIE 1 : GARDE DE NUIT
-1998. Hôpital « Havre Calme ».
-En une nuit, tous les patients de la chambre 13 ont disparu.\nL'infirmière Vira était de garde. On ne l'a jamais retrouvée.
-Hier, tu as reçu une lettre sans signature.\nDedans, une vieille photo de l'hôpital et ces mots :
-« REVIENS NOUS CHERCHER »
-Les portes se sont refermées derrière toi.\nAllume la lumière. Découvre la vérité. Sors d'ici.
+PARTIE 1 : ÉMISSION DE NUIT
+An 2000. Nous tournons une émission de nuit sur les fantômes.\nNous n'y croyons pas nous-mêmes.
+Hier, une lettre sans signature est arrivée au studio :
+La lumière vient de notre camionnette.\nQuelques plans, et on rentre.
 Journal de Vira, 3 octobre
 Le docteur Kryvenko dit que le gaz les aide seulement à dormir. Mais la chambre 13 dort depuis trois jours. Et tous font le même rêve : un escalier qui descend.
 Registre du bloc
@@ -210,38 +215,46 @@ Expérience « Silence ». Endormis, les patients parlent avec une voix venue du
 Dernière lettre de Vira
 Je ne dors plus. Quand quelqu'un se lève, je le remets au lit. Sans méchanceté. Il faut bien que quelqu'un veille à ce qu'ils ne descendent pas.
 Écrit sous un lit de la chambre 13
-Nous étions treize. Douze se sont endormis. Un est sorti. Elle cherche encore le treizième.
+Nous étions treize. Douze se sont endormis. Le treizième est descendu. Depuis, il écrit des lettres et attend qu'on vienne.
 Cassette {1}. Docteur Kryvenko
 Premier enregistrement. Ils ont encore parlé cette nuit. Tous ensemble. D'une seule voix. Elle m'a appelé par mon nom.
 Septième enregistrement. Vira a respiré le gaz et ne me reconnaît plus. Elle ne remarque que la lumière et les pas. Dans le noir et le silence, on peut passer tout près d'elle.
-Dernier enregistrement. J'ai fermé le sous-sol. Si un jour on coupe le gaz, la chose se réveillera. Pardonne-moi, Vira. Veille sur eux.
+Dernier enregistrement, 1980. J'ai enfermé Vira à la cave avec cette chose. Seul le courant ouvre la serrure, alors j'ai cassé le générateur. Ne le réparez pas.
 Cassettes : {1}
+RÉALISATEUR
+Je vous reçois bien. Faites quelques plans tant qu'il y a de la lumière.
+C'est dans la boîte ! Qui piétine là-haut ?
+Joli. Mais ne respirez pas comme ça dans le micro. C'est bien vous ?..
+Stop, je rembobine. Quelqu'un se tenait derrière vous. Filmez la cave et on s'en va.
+Qui frappe ? Sortez ! Sortez tout de sui...
+TALKIE-WALKIE
+Kchhh... n'allumez pas... kchhh... le générateur...
+UNE VOIX D'EN BAS
+Oui... Encore un peu de lumière...
 HAUT-PARLEUR
-Démarrage du générateur. Le personnel reste sur place.
-DES PAS DANS LE NOIR
-La garde de nuit commence...
-Attention. Les patients doivent retourner au lit.
+Courant rétabli. La serrure de la cave est ouverte.
+VIRA
+Vingt ans que je retiens cette porte. Qui l'a ouverte ?
 VOIX DE FEMME
 Ne touche pas aux vannes... je t'en prie...
-UNE VOIX D'EN BAS
 Merci.
-VIRA
-Treizième... C'est toi ?
+Treizième... Pourquoi les as-tu appelés ?
 DOUZE VOIX
 Nous sommes de nouveau douze. Il ne manque que toi.
 DOSSIER DU DIRECTEUR
-Liste de la chambre 13. Le dernier nom est le tien.
+Une pile de lettres identiques : « Filmez la salle 13 ». La dernière a été écrite aujourd'hui.
 NE LE LAISSE PAS SORTIR !
 TÉNÈBRES
 LA PORTE ROUGE
 DOUZE PLAQUES
-L'aube. Pour la première fois depuis des années, l'hôpital se tait.
-Dans le dossier du directeur, la liste de la chambre 13.\nDouze noms barrés. Le treizième : {name}.
-Vira ne te chassait pas.\nElle t'empêchait de descendre au sous-sol.
-Mais le gaz est coupé. Et tout au fond, sous l'hôpital,\nune porte s'ouvre lentement.
+L'aube. La camionnette est vide.\nSur le siège, une cassette avec notre émission.
+On le voit sur la bande : Vira se plaçait toujours entre nous et la cave.\nElle ne chassait pas. Elle nous empêchait de descendre.
+Et la lettre n'est jamais venue par la poste.\nElle a été écrite là-bas, à l'intérieur. Pour que quelqu'un remette le courant.
+Au dos, la liste de la salle 13.\nLe treizième nom est ajouté à l'encre fraîche : {name}.
 À SUIVRE\nPARTIE 2 : LE SOUS-SOL
 Une main froide remonte ta couverture.
 « Dors, treizième. En bas, ils ne t'auront pas. »
+Dans une semaine, une autre émission recevra une lettre sans signature.
 NE TE RETOURNE PAS
 JE TE VOIS
 RETOURNE-TOI

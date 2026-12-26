@@ -31,6 +31,7 @@ for _ = 1, 15 do
 end
 local Match = server.require(Mock.serverTree:FindFirstChild("Match"))
 local Nav = server.require(Mock.service("ReplicatedStorage").Shared.Nav)
+server.require(Mock.service("ReplicatedStorage").Shared.Config).Show = false
 local match = Match.new(function() end, 2, count)
 for _, b in bots do
 	match:add(b)

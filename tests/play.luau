@@ -241,6 +241,7 @@ end
 
 if passive then
 	-- бот стоїть зі світлом: монстр мусить його знайти й тричі спіймати
+	match:setHand(bots[1], "light")
 	match:toggleLight(bots[1])
 	run(1800, function()
 		return ending ~= nil
@@ -250,6 +251,26 @@ if passive then
 	process.exit(0)
 end
 
+-- ефір: знімаємо кадри, поки горить світло
+assert(match.calm and not match.monster, "ефір не почався")
+match:toggleLight(bots[1])
+while match.calm and match.running do
+	local s
+	for _, x in match.shots do
+		s = s or (not x.done and x)
+	end
+	if s then
+		walk(bots[1], s.pos, 9)
+		local root = bots[1].Character.HumanoidRootPart
+		local p = root.Position
+		root.CFrame = CF.lookAt(p, V3.new(s.pos.X, p.Y, s.pos.Z))
+	end
+	run(6, function()
+		return not match.calm
+	end)
+end
+assert(match.running and match.records[bots[1]].battery > 95, "батарейка сідала під час ефіру")
+match:setHand(bots[1], "light")
 match:toggleLight(bots[1])
 -- схованка: зайти й вийти
 local closet = match.map.closets[1]

@@ -195,6 +195,13 @@ De camera ziet in het donker en geeft geen licht, maar verbruikt sneller de batt
 Het jaar 2000. Een nachtelijke tv-show krijgt een brief zonder handtekening
 «Het ziekenhuis is dicht sinds 1980. Film zaal 13»
 «En ga niet naar de kelder»
+Film de reportage: {1}
+Filmen
+Zet je camera aan
+Ga dichterbij en houd de camera stil
+Kelder
+HET LICHT IS UIT! DE DEUREN ZIJN DICHT!
+De kelder is open...
 Labels
 Gas
 ]==]

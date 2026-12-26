@@ -195,14 +195,19 @@ The camera sees in the dark and gives no light, but drains the battery faster
 The year 2000. A late-night TV show gets an unsigned letter
 «The hospital has been closed since 1980. Film Ward 13»
 «And do not go down to the basement»
+Film the report: {1}
+Film
+Turn on your camera
+Get closer and hold the camera steady
+Basement
+THE LIGHTS ARE OUT! THE DOORS ARE SHUT!
+The basement is open...
 Tags
 Gas
-PART 1: NIGHT SHIFT
-1998. "Quiet Haven" Hospital.
-In one night, every patient of Ward 13 vanished.\nNurse Vira was on duty. She was never found.
-Yesterday you got a letter with no signature.\nInside: an old photo of the hospital and four words:
-"COME BACK FOR US"
-The doors closed behind you.\nTurn on the light. Learn the truth. Get out.
+PART 1: NIGHT BROADCAST
+The year 2000. We film a late-night TV show about ghosts.\nWe don't believe in them ourselves.
+Yesterday an unsigned letter came to the studio:
+We run the lights from our own van.\nA few shots, and we go home.
 Vira's diary, October 3
 Dr. Kryvenko says the gas only helps them sleep. But Ward 13 has slept for three days now. And they all see the same dream: stairs leading down.
 Surgery log
@@ -210,38 +215,46 @@ Experiment "Silence". In their sleep the patients speak with a voice from the ba
 Vira's last letter
 I don't sleep anymore. When someone gets up, I put them back to bed. Not out of malice. Someone must keep watch so they don't go down.
 Writing under a bed in Ward 13
-There were thirteen of us. Twelve fell asleep. One walked out. She is still looking for the thirteenth.
+There were thirteen of us. Twelve fell asleep. The thirteenth went down. Since then he writes letters and waits for someone to come.
 Tape {1}. Dr. Kryvenko
 First recording. They spoke again last night. All together. In one voice. It called me by my name.
 Seventh recording. Vira breathed in the gas and no longer knows me. She only notices light and footsteps. In darkness and silence you can walk right past her.
-Last recording. I locked the basement. If the gas is ever shut off, it will wake up. Forgive me, Vira. Watch over them.
+Last recording, 1980. I locked Vira in the basement together with it. Only electricity opens the lock, so I broke the generator. Do not repair it.
 Tapes: {1}
+DIRECTOR
+I hear you fine. Get a few shots while there is light.
+Got the shot! Who is that stomping upstairs?
+Nice. Just stop breathing into the microphone like that. That is you, right?..
+Stop, rewinding. Someone was standing behind you. Film the basement and we are leaving.
+Who is knocking? Get out! Get out right n...
+WALKIE-TALKIE
+Kshhh... don't turn on... kshhh... the generator...
+A VOICE FROM BELOW
+Yes... A little more light...
 LOUDSPEAKER
-Generator starting. Staff must stay in place.
-FOOTSTEPS IN THE DARK
-The night shift has begun...
-Attention. Patients must return to their beds.
+Power is on. The basement lock is open.
+VIRA
+For twenty years I held this door. Who opened it?
 A WOMAN'S VOICE
 Don't touch the valves... please...
-A VOICE FROM BELOW
 Thank you.
-VIRA
-Thirteenth... Is that you?
+Thirteenth... Why did you call them here?
 TWELVE VOICES
 We are twelve again. Only you are missing.
 DIRECTOR'S FOLDER
-List of Ward 13. The last name on it is yours.
+A stack of identical letters: «Film Ward 13». The last one was written today.
 DON'T LET IT OUT!
 DARKNESS
 THE RED DOOR
 TWELVE TAGS
-Dawn. For the first time in years the hospital is silent.
-In the director's folder is the list of Ward 13.\nTwelve names are crossed out. The thirteenth: {name}.
-Vira was not hunting you.\nShe was keeping you away from the basement.
-But the gas is shut off. And somewhere deep below the hospital\na door is slowly opening.
+Dawn. The van is empty.\nOn the seat lies a tape with our broadcast.
+The tape shows it: every time, Vira stood between us and the basement.\nShe wasn't hunting. She was keeping us from going down.
+And the letter never came by mail.\nIt was written in there, inside. So that someone would turn on the power.
+On the back is the list of Ward 13.\nThe thirteenth name was added in fresh ink: {name}.
 TO BE CONTINUED\nPART 2: THE BASEMENT
 A cold hand tucks in your blanket.
 "Sleep, thirteenth. They won't get you down there."
+In a week another TV show will get an unsigned letter.
 DON'T TURN AROUND
 I SEE YOU
 TURN AROUND

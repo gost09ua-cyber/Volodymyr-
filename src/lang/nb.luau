@@ -195,6 +195,13 @@ Kameraet ser i mørket uten å lyse, men bruker batteriet raskere
 År 2000. Et nattlig TV-show får et brev uten underskrift
 «Sykehuset har vært stengt siden 1980. Film avdeling 13»
 «Og ikke gå ned i kjelleren»
+Film innslaget: {1}
+Film
+Slå på kameraet
+Gå nærmere og hold kameraet stødig
+Kjeller
+LYSET ER BORTE! DØRENE ER STENGT!
+Kjelleren er åpen...
 Brikker
 Gass
 ]==]

@@ -195,6 +195,13 @@ Kamera vidi v temi in ne sveti, a hitreje porablja baterijo
 Leto 2000. Nočna oddaja prejme nepodpisano pismo
 «Bolnišnica je zaprta od leta 1980. Posnemite sobo 13»
 «In ne hodite v klet»
+Posnemite prispevek: {1}
+Posnemi
+Vklopi kamero
+Pojdi bliže in drži kamero pri miru
+Klet
+LUČ JE UGASNILA! VRATA SO ZAPRTA!
+Klet je odprta...
 Ploščice
 Plin
 ]==]

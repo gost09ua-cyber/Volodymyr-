@@ -195,14 +195,19 @@ Die Kamera sieht im Dunkeln und leuchtet nicht, verbraucht aber mehr Batterie
 Das Jahr 2000. Eine Nachtshow erhält einen Brief ohne Unterschrift
 «Die Klinik ist seit 1980 geschlossen. Filmt Zimmer 13»
 «Und geht nicht in den Keller»
+Dreht den Beitrag: {1}
+Filmen
+Schalte die Kamera ein
+Geh näher ran und halte die Kamera ruhig
+Keller
+DAS LICHT IST AUS! DIE TÜREN SIND ZU!
+Der Keller ist offen...
 Marken
 Gas
-TEIL 1: NACHTSCHICHT
-1998. Krankenhaus „Stiller Hafen“.
-In einer Nacht verschwanden alle Patienten der Station 13.\nSchwester Vira hatte Dienst. Man fand sie nie.
-Gestern kam ein Brief ohne Unterschrift.\nDarin ein altes Foto des Krankenhauses und drei Worte:
-„KOMM UNS HOLEN“
-Die Türen schlossen sich hinter dir.\nMach Licht. Finde die Wahrheit. Komm hier raus.
+TEIL 1: NACHTSENDUNG
+Das Jahr 2000. Wir drehen eine Nachtshow über Geister.\nSelbst glauben wir nicht daran.
+Gestern kam ein Brief ohne Unterschrift ins Studio:
+Den Strom fürs Licht nehmen wir aus unserem Bus.\nEin paar Aufnahmen, dann nach Hause.
 Viras Tagebuch, 3. Oktober
 Doktor Kryvenko sagt, das Gas helfe ihnen nur beim Einschlafen. Aber Station 13 schläft schon drei Tage. Und alle träumen dasselbe: eine Treppe nach unten.
 OP-Protokoll
@@ -210,38 +215,46 @@ Versuch „Stille“. Im Schlaf sprechen die Patienten mit einer Stimme aus dem 
 Viras letzter Brief
 Ich schlafe nicht mehr. Steht jemand auf, lege ich ihn zurück ins Bett. Nicht aus Bosheit. Jemand muss wachen, damit sie nicht hinuntergehen.
 Schrift unter einem Bett in Station 13
-Wir waren dreizehn. Zwölf schliefen ein. Einer ging hinaus. Sie sucht noch immer den Dreizehnten.
+Wir waren dreizehn. Zwölf schliefen ein. Der Dreizehnte ging hinunter. Seitdem schreibt er Briefe und wartet, wer kommt.
 Kassette {1}. Doktor Kryvenko
 Erste Aufnahme. Sie sprachen wieder in der Nacht. Alle zusammen. Mit einer Stimme. Sie rief mich beim Namen.
 Siebte Aufnahme. Vira hat das Gas eingeatmet und erkennt mich nicht mehr. Sie bemerkt nur Licht und Schritte. Im Dunkeln und in Stille kommt man dicht an ihr vorbei.
-Letzte Aufnahme. Ich habe den Keller verschlossen. Wird das Gas je abgedreht, wacht es auf. Verzeih mir, Vira. Pass auf sie auf.
+Letzte Aufnahme, 1980. Ich habe Vira mit ihm im Keller eingeschlossen. Nur Strom öffnet das Schloss, darum habe ich den Generator zerstört. Repariert ihn nicht.
 Kassetten: {1}
+REGIE
+Ich höre euch gut. Macht ein paar Aufnahmen, solange Licht da ist.
+Ist im Kasten! Wer trampelt da oben herum?
+Schön. Aber atmet nicht so ins Mikrofon. Das seid doch ihr, oder?..
+Stopp, ich spule zurück. Hinter euch stand jemand. Filmt den Keller, dann fahren wir.
+Wer klopft da? Kommt raus! Sofort rau...
+FUNKGERÄT
+Kschhh... schaltet nicht... kschhh... den Generator ein...
+STIMME VON UNTEN
+Ja... Noch ein wenig Licht...
 LAUTSPRECHER
-Generator startet. Personal bleibt vor Ort.
-SCHRITTE IM DUNKELN
-Die Nachtschicht hat begonnen...
-Achtung. Patienten zurück in die Betten.
+Strom ist da. Das Kellerschloss ist offen.
+VIRA
+Zwanzig Jahre habe ich diese Tür gehalten. Wer hat sie geöffnet?
 FRAUENSTIMME
 Fass die Ventile nicht an... bitte...
-STIMME VON UNTEN
 Danke.
-VIRA
-Dreizehnter... Bist du das?
+Dreizehnter... Warum hast du sie gerufen?
 ZWÖLF STIMMEN
 Wir sind wieder zwölf. Nur du fehlst.
 AKTE DES DIREKTORS
-Liste der Station 13. Der letzte Name ist deiner.
+Ein Stapel gleicher Briefe: «Filmt Zimmer 13». Der letzte ist von heute.
 LASS ES NICHT RAUS!
 FINSTERNIS
 DIE ROTE TÜR
 ZWÖLF MARKEN
-Morgengrauen. Zum ersten Mal seit Jahren schweigt das Krankenhaus.
-In der Akte des Direktors liegt die Liste der Station 13.\nZwölf Namen sind gestrichen. Der dreizehnte: {name}.
-Vira hat dich nicht gejagt.\nSie wollte dich vom Keller fernhalten.
-Doch das Gas ist abgedreht. Und tief unter dem Krankenhaus\nöffnet sich langsam eine Tür.
+Morgengrauen. Der Bus ist leer.\nAuf dem Sitz liegt eine Kassette mit unserer Sendung.
+Das Band zeigt es: Vira stellte sich jedes Mal zwischen uns und den Keller.\nSie jagte nicht. Sie ließ uns nicht hinunter.
+Und der Brief kam nicht mit der Post.\nEr wurde dort drinnen geschrieben. Damit jemand den Strom einschaltet.
+Auf der Rückseite steht die Liste der Station 13.\nDer dreizehnte Name ist mit frischer Tinte ergänzt: {name}.
 FORTSETZUNG FOLGT\nTEIL 2: DER KELLER
 Eine kalte Hand zieht deine Decke zurecht.
 „Schlaf, Dreizehnter. Dort unten bekommen sie dich nicht.“
+In einer Woche bekommt eine andere Show einen Brief ohne Unterschrift.
 DREH DICH NICHT UM
 ICH SEHE DICH
 DREH DICH UM

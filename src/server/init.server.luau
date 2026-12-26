@@ -31,18 +31,18 @@ local function toLobby(players, again, diff, admin)
 	end
 	if #again > 0 then
 		task.delay(1, function()
-			if not localMatch(again, diff) then
+			if not localMatch(again, diff, true) then
 				toLobby(again, {}, diff) -- хтось уже зайняв лікарню
 			end
 		end)
 	end
 end
 
-function localMatch(players, diff)
+function localMatch(players, diff, quick)
 	if Match.current then
 		return false, "Зараз уже хтось грає на цьому сервері. Зачекай трохи"
 	end
-	local match = Match.new(toLobby, diff, #players)
+	local match = Match.new(toLobby, diff, #players, quick)
 	for _, player in players do
 		if player.Parent then
 			Admin.revoke(player)
@@ -161,7 +161,7 @@ if IS_MATCH_SERVER then
 	local start
 	local function done(players, again, diff, admin)
 		if #again > 0 then
-			task.delay(1, start, again, diff)
+			task.delay(1, start, again, diff, true)
 		end
 		-- нагорода їде разом із гравцем: лобі бачить, що його прислав наш сервер
 		local options = Instance.new("TeleportOptions")
@@ -187,7 +187,7 @@ if IS_MATCH_SERVER then
 			end
 		end)
 	end
-	function start(players, diff)
+	function start(players, diff, quick)
 		local here = {}
 		for _, p in players do
 			if p.Parent then
@@ -195,7 +195,7 @@ if IS_MATCH_SERVER then
 			end
 		end
 		if #here > 0 then
-			local match = Match.new(done, diff, #here)
+			local match = Match.new(done, diff, #here, quick)
 			for _, p in here do
 				match:add(p)
 			end
@@ -208,7 +208,7 @@ if IS_MATCH_SERVER then
 			p.CharacterAdded:Wait()
 		end
 		local match = Match.current
-		if match and match.running and match.clock < 90 then
+		if match and match.running and (match.calm or match.clock < 90) then
 			match:add(p)
 		else
 			done({ p }, {})

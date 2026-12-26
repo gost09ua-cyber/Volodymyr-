@@ -195,6 +195,13 @@ Kamera melihat dalam gelap tanpa cahaya, tetapi bateri lebih cepat habis
 Tahun 2000. Sebuah rancangan TV malam menerima surat tanpa tandatangan
 «Hospital ditutup sejak 1980. Rakam Wad 13»
 «Dan jangan turun ke bilik bawah tanah»
+Rakam laporan: {1}
+Rakam
+Hidupkan kamera
+Dekati dan pegang kamera dengan stabil
+Bilik bawah tanah
+LAMPU PADAM! PINTU TERTUTUP!
+Bilik bawah tanah terbuka...
 Tag
 Gas
 ]==]

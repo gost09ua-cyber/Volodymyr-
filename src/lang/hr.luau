@@ -195,6 +195,13 @@ Kamera vidi u mraku i ne svijetli, ali brže troši bateriju
 2000. godina. Noćna emisija dobiva pismo bez potpisa
 «Bolnica je zatvorena od 1980. Snimite sobu 13»
 «I ne silazite u podrum»
+Snimite prilog: {1}
+Snimi
+Uključi kameru
+Priđi bliže i drži kameru mirno
+Podrum
+SVJETLO SE UGASILO! VRATA SU ZATVORENA!
+Podrum je otvoren...
 Pločice
 Plin
 ]==]

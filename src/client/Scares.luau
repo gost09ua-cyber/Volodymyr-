@@ -14,6 +14,7 @@ local Creature = require(script.Parent.Creature)
 local Controls = require(script.Parent.Controls)
 local World = require(script.Parent.World)
 local Story = require(script.Parent.Story)
+local Text = require(Shared.Story)
 
 local Scares = { strong = {}, soft = {} }
 local player = Players.LocalPlayer
@@ -646,7 +647,11 @@ function Scares.init()
 	Net.onClient("MatchBegin", function()
 		Fx.setBlack(0)
 		Story.intro()
-		Hud.bigText("ПАЛАТА 13\nзнайди вихід", Color3.fromRGB(220, 210, 190), 3)
+		local calm = workspace:GetAttribute("Calm")
+		Hud.bigText(if calm then "ПАЛАТА 13\nЗніміть сюжет: 0/4" else "ПАЛАТА 13\nзнайди вихід", Color3.fromRGB(220, 210, 190), 3)
+		if calm then
+			task.spawn(Story.radio, Text.Radio.Start[1], Text.Radio.Start[2])
+		end
 		task.wait(1)
 		Fx.fade(1, 3)
 	end)
@@ -655,6 +660,13 @@ function Scares.init()
 	-- пастки: лякаємо саме тоді, коли людина зраділа знахідці
 	local TRAPS = { Keys = 0.5, Paper = 0.25, Valve = 0.35, WrongCode = 0.8, Door = 0.4 }
 	World.onEvent = function(name, pos)
+		if name == "Shot3" then
+			task.delay(4.5, function()
+				if ok() and workspace:GetAttribute("Calm") then
+					runScare(Scares.soft.watcher) -- «за вами хтось стояв»
+				end
+			end)
+		end
 		local chance = TRAPS[name]
 		local now = os.clock()
 		if chance and now > trapReady and ok() and (pos - eye().Position).Magnitude < 20 and math.random() < chance then
@@ -668,7 +680,7 @@ function Scares.init()
 		while true do
 			task.wait(0.5)
 			local now = os.clock()
-			local playing = ok()
+			local playing = ok() and not workspace:GetAttribute("Calm") -- під час ефіру скрімерів немає
 			if playing and not wasPlaying then
 				calmUntil = now + 35 -- спершу дай людині видихнути
 				strongAt = now + 70

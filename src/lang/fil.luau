@@ -195,6 +195,13 @@ Nakakakita sa dilim ang kamera nang walang ilaw, pero mas mabilis maubos ang bat
 Taong 2000. Isang panggabing palabas ang nakatanggap ng liham na walang lagda
 «Sarado ang ospital mula 1980. Kunan ninyo ang Ward 13»
 «At huwag bababa sa silong»
+Kunan ang ulat: {1}
+Kunan
+Buksan ang kamera
+Lumapit at hawakan nang matatag ang kamera
+Silong
+NAMATAY ANG ILAW! SARADO ANG MGA PINTO!
+Bukas na ang silong...
 Mga tag
 Gas
 ]==]

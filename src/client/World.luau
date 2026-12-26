@@ -49,7 +49,8 @@ end
 local haze, night
 local function applyMood()
 	local inMatch = player:GetAttribute("InMatch") == true
-	local film = inMatch and player:GetAttribute("Film") == true
+	local calm = inMatch and workspace:GetAttribute("Calm") == true -- ефір: світло горить
+	local film = inMatch and not calm and player:GetAttribute("Film") == true
 	-- у дворі світить місяць і видно нічне небо в серпанку, у лікарні лише лампи
 	Lighting.Brightness = if inMatch then 0 else 0.9
 	Lighting.ExposureCompensation = if film then 1.9 else 1.3 -- загальна яскравість: більше = світліше
@@ -67,6 +68,11 @@ local function applyMood()
 			Lighting.Ambient = C(190, 200, 190)
 			Lighting.OutdoorAmbient = C(190, 200, 190)
 			Lighting.FogEnd = 80
+		elseif calm then
+			Lighting.Ambient = C(128, 122, 110)
+			Lighting.OutdoorAmbient = C(128, 122, 110)
+			Lighting.FogColor = C(20, 20, 18)
+			Lighting.FogEnd = 260
 		end
 	else
 		Lighting.Ambient = C(120, 128, 156)
@@ -76,7 +82,7 @@ local function applyMood()
 	end
 	loops.LobbyMusic.Volume = if inMatch then 0 else 0.6
 	loops.Ambience.Volume = if inMatch then 0.5 else 0.15
-	loops.Drone.Volume = if inMatch then 0.3 else 0
+	loops.Drone.Volume = if inMatch and not calm then 0.3 else 0
 end
 
 local function playerPos()
@@ -110,10 +116,76 @@ local EVENTS = {
 		World.blackout(0.8)
 		Fx.shake(0.5)
 	end,
-	Awake = function()
+	Awake = function(p) -- люк підвалу вибито
+		Sfx.at("Bang1", p, 2, 0.6, 400, 4)
+		Sfx.at("Gate", p, 1.2, 1.4, 300, 3)
+		Fx.shake(0.5)
 		Sfx.play("Growl2", 0.5, 0.6)
 		Sfx.play("Boom", 0.5, 0.7)
 		World.blackout(2.5)
+	end,
+	-- ===== ефір: дивні дрібниці після кожного кадру =====
+	Shot1 = function() -- хтось проходить поверхом вище
+		Sfx.play("Click", 0.7, 0.8)
+		for i = 0, 6 do
+			task.delay(2 + i * 0.6, function()
+				Sfx.at("Step", playerPos() + Vector3.new(i * 4 - 12, 13, 0), 1.3, 0.55, 90, 2)
+			end)
+		end
+	end,
+	Shot2 = function() -- світло блимає, поруч хтось дихає
+		Sfx.play("Click", 0.7, 0.8)
+		task.delay(2.4, function()
+			World.blackout(0.5)
+			Sfx.play("Breath", 0.7, 0.7, 5)
+		end)
+	end,
+	Shot3 = function() -- постать у кінці коридору: її показує режисер скрімерів
+		Sfx.play("Click", 0.7, 0.8)
+		task.delay(2, Sfx.play, "MusicBox", 0.5, 0.8, 9)
+	end,
+	Shot4 = function(p) -- з-під люка стукають
+		Sfx.play("Click", 0.7, 0.8)
+		for i = 0, 4 do
+			task.delay(1.2 + i * 0.8, function()
+				Sfx.at("Bang1", p, 1.4 + i * 0.25, 0.8, 200, 1.5)
+				Fx.shake(0.15 + i * 0.08)
+			end)
+		end
+		task.delay(4.4, Sfx.at, "Cry", p, 1.6, 0.8, 200, 4)
+	end,
+	Night = function(p)
+		World.blackout(4)
+		Sfx.play("Boom", 1, 0.7)
+		Sfx.at("DoorSlam", p, 2, 0.8, 500)
+		Sfx.play("DoorSlam", 0.7, 0.7)
+		Fx.shake(0.9)
+		task.delay(3.4, Hud.bigText, "знайди вихід", nil, 2.4)
+	end,
+	-- ===== після кожного завдання лікарня змінюється =====
+	Scene3 = function() -- червоні двері: хтось тікає вглиб
+		World.blackout(1.2)
+		for i = 0, 9 do
+			task.delay(1 + i * 0.22, function()
+				Sfx.at("Step", playerPos() + Vector3.new(i * 7, 0, 0), 1.6 - i * 0.1, 1, 140, 1.5)
+			end)
+		end
+	end,
+	Scene4 = function() -- сині двері: далеко грає музична скринька
+		World.blackout(0.8)
+		Sfx.at("MusicBox", playerPos() + Vector3.new(10, 3, 45), 1.4, 0.75, 160, 14)
+		task.delay(6, function()
+			Sfx.at("Laugh2", playerPos() + Vector3.new(-12, 3, 30), 0.9, 0.8, 120, 4)
+		end)
+	end,
+	Scene5 = function() -- бирки: дванадцятеро стукають по ліжках
+		World.blackout(5)
+		for i = 0, 11 do
+			task.delay(0.8 + i * 0.34, function()
+				Sfx.at("Knock", playerPos() + Vector3.new(math.random(-18, 18), 0, math.random(-18, 18)), 1, 0.7, 70, 1)
+			end)
+		end
+		task.delay(5, Sfx.play, "Boom", 0.8, 0.6)
 	end,
 	Tape = function(p)
 		Sfx.at("Click", p, 1, 0.7, 60)
@@ -215,7 +287,8 @@ local HOUSE = {
 	function(p) Sfx.at("Thud", p + Vector3.new(math.random(-40, 40), 14, 25), 0.9, 0.6, 100, 4) end,
 }
 local function house(now)
-	if not Controls.playing() or World.chasing or workspace:GetAttribute("Final") then
+	local quiet = workspace:GetAttribute("Calm") and (workspace:GetAttribute("Shots") or 0) == 0 -- до першого кадру лікарня мовчить
+	if quiet or not Controls.playing() or World.chasing or workspace:GetAttribute("Final") then
 		houseAt = math.max(houseAt, now + 12)
 	elseif now > houseAt then
 		houseAt = now + math.random(14, 30)
@@ -327,6 +400,7 @@ function World.init()
 	loops.ChaseDrone = Sfx.loop("ChaseDrone", 0, 1.3)
 	player:GetAttributeChangedSignal("InMatch"):Connect(applyMood)
 	player:GetAttributeChangedSignal("Film"):Connect(applyMood)
+	workspace:GetAttributeChangedSignal("Calm"):Connect(applyMood)
 	applyMood()
 
 	Net.onClient("Travel", travel)
@@ -360,7 +434,7 @@ function World.init()
 		Controls.flicker = math.max(math.clamp(1 - (World.monsterDist - 10) / 34, 0, 1), hushNow * 0.75)
 		if player:GetAttribute("InMatch") then
 			loops.Ambience.Volume = 0.5 * (1 - hushNow)
-			loops.Drone.Volume = 0.3 * (1 - hushNow)
+			loops.Drone.Volume = if workspace:GetAttribute("Calm") then 0 else 0.3 * (1 - hushNow)
 		end
 		loops.Heartbeat.Volume = Fx.danger * 1.6
 		loops.Heartbeat.PlaybackSpeed = 0.75 + Fx.danger * 0.75

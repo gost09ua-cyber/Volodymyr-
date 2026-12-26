@@ -195,14 +195,19 @@ Máy quay nhìn được trong bóng tối mà không phát sáng, nhưng hao pi
 Năm 2000. Một chương trình đêm khuya nhận được lá thư không ký tên
 «Bệnh viện đóng cửa từ năm 1980. Hãy quay Phòng 13»
 «Và đừng xuống tầng hầm»
+Quay phóng sự: {1}
+Quay phim
+Bật máy quay lên
+Lại gần và giữ máy quay thật vững
+Tầng hầm
+ĐÈN TẮT RỒI! CỬA ĐÃ ĐÓNG!
+Tầng hầm đã mở...
 Thẻ
 Khí ga
-PHẦN 1: CA ĐÊM
-Năm 1998. Bệnh viện «Bến Lặng».
-Chỉ trong một đêm, mọi bệnh nhân Phòng 13 biến mất.\nY tá Vira trực đêm đó. Không ai tìm thấy cô.
-Hôm qua bạn nhận được lá thư không ký tên.\nBên trong là ảnh cũ của bệnh viện và mấy chữ:
-«HÃY QUAY LẠI ĐÓN CHÚNG TÔI»
-Cánh cửa đóng lại sau lưng bạn.\nBật đèn lên. Tìm ra sự thật. Thoát khỏi đây.
+PHẦN 1: CHƯƠNG TRÌNH ĐÊM
+Năm 2000. Chúng tôi quay chương trình đêm về ma.\nBản thân chúng tôi không tin có ma.
+Hôm qua trường quay nhận được một lá thư không ký tên:
+Đèn lấy điện từ xe của chúng tôi.\nQuay vài cảnh rồi về nhà.
 Nhật ký của Vira, 3 tháng 10
 Bác sĩ Kryvenko nói khí ga chỉ giúp họ ngủ. Nhưng Phòng 13 đã ngủ ba ngày. Và ai cũng mơ cùng một giấc mơ: cầu thang đi xuống.
 Sổ phòng mổ
@@ -210,38 +215,46 @@ Thí nghiệm «Im lặng». Khi ngủ, bệnh nhân nói bằng giọng từ t�
 Lá thư cuối của Vira
 Tôi không ngủ nữa. Khi ai đó dậy, tôi đưa họ về giường. Không phải vì ác ý. Phải có người canh để họ không đi xuống.
 Dòng chữ dưới gầm giường Phòng 13
-Chúng tôi có mười ba người. Mười hai đã ngủ. Một người đi ra. Cô ấy vẫn tìm người thứ mười ba.
+Chúng tôi có mười ba người. Mười hai người ngủ thiếp đi. Người thứ mười ba đi xuống dưới. Từ đó hắn viết thư và chờ ai đó đến.
 Băng {1}. Bác sĩ Kryvenko
 Bản ghi thứ nhất. Đêm qua họ lại nói. Tất cả cùng lúc. Bằng một giọng. Nó gọi tên tôi.
 Bản ghi thứ bảy. Vira hít phải khí ga và không nhận ra tôi nữa. Cô ấy chỉ nhận thấy ánh sáng và tiếng bước chân. Trong bóng tối và im lặng, có thể đi sát bên cô ấy.
-Bản ghi cuối. Tôi đã khóa tầng hầm. Nếu khí ga bị tắt, nó sẽ thức dậy. Tha thứ cho tôi, Vira. Hãy canh giữ họ.
+Bản ghi cuối, năm 1980. Tôi đã nhốt Vira dưới tầng hầm cùng với nó. Chỉ có điện mới mở được khóa, nên tôi đã phá máy phát. Đừng sửa nó.
 Băng: {1}
+ĐẠO DIỄN
+Tôi nghe rõ các bạn. Quay vài cảnh khi còn đèn đi.
+Được cảnh rồi! Ai giậm chân trên lầu thế?
+Đẹp lắm. Nhưng đừng thở vào micro như thế. Là các bạn mà, phải không?..
+Dừng lại, tôi đang tua. Có ai đó đứng sau các bạn. Quay tầng hầm rồi ta đi khỏi đây.
+Ai đang gõ vậy? Ra ngoài! Ra ngay l...
+BỘ ĐÀM
+Kshhh... đừng bật... kshhh... máy phát điện...
+GIỌNG NÓI TỪ BÊN DƯỚI
+Phải... Thêm chút ánh sáng nữa...
 LOA PHÁT THANH
-Khởi động máy phát. Nhân viên ở yên tại chỗ.
-BƯỚC CHÂN TRONG BÓNG TỐI
-Ca đêm đã bắt đầu...
-Chú ý. Bệnh nhân hãy trở về giường.
+Đã có điện. Khóa tầng hầm đã mở.
+VIRA
+Hai mươi năm ta giữ cánh cửa này. Ai đã mở nó?
 GIỌNG PHỤ NỮ
 Đừng chạm vào van... làm ơn...
-GIỌNG NÓI TỪ BÊN DƯỚI
 Cảm ơn.
-VIRA
-Người thứ mười ba... Là bạn sao?
+Người thứ mười ba... Sao ngươi lại gọi họ đến?
 MƯỜI HAI GIỌNG NÓI
 Chúng tôi lại đủ mười hai. Chỉ thiếu bạn.
 HỒ SƠ GIÁM ĐỐC
-Danh sách Phòng 13. Tên cuối cùng là tên bạn.
+Một chồng thư giống hệt nhau: «Hãy quay Phòng 13». Lá cuối cùng được viết hôm nay.
 ĐỪNG ĐỂ NÓ RA NGOÀI!
 BÓNG TỐI
 CÁNH CỬA ĐỎ
 MƯỜI HAI TẤM THẺ
-Bình minh. Lần đầu sau nhiều năm bệnh viện im lặng.
-Trong hồ sơ giám đốc là danh sách Phòng 13.\nMười hai tên bị gạch. Tên thứ mười ba: {name}.
-Vira không săn đuổi bạn.\nCô ấy ngăn bạn xuống tầng hầm.
-Nhưng khí ga đã khóa. Và sâu dưới bệnh viện\nmột cánh cửa đang từ từ mở ra.
+Bình minh. Chiếc xe trống không.\nTrên ghế có cuộn băng ghi chương trình của chúng tôi.
+Cuộn băng cho thấy: lần nào Vira cũng đứng giữa chúng tôi và tầng hầm.\nBà không săn đuổi. Bà không cho chúng tôi xuống dưới.
+Và lá thư không hề đến qua bưu điện.\nNó được viết ở trong đó. Để ai đó bật điện lên.
+Mặt sau là danh sách Phòng 13.\nCái tên thứ mười ba được thêm bằng mực còn ướt: {name}.
 CÒN TIẾP\nPHẦN 2: TẦNG HẦM
 Một bàn tay lạnh đắp lại chăn cho bạn.
 «Ngủ đi, người thứ mười ba. Dưới đó sẽ không có được bạn».
+Một tuần nữa, một chương trình khác sẽ nhận được lá thư không ký tên.
 ĐỪNG QUAY LẠI
 TA THẤY NGƯƠI
 QUAY LẠI ĐI

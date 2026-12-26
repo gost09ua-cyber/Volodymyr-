@@ -164,6 +164,18 @@ local function watchHints()
 		wasPlaying = playing
 		if playing and now > nextAt then
 			local said = false
+			local lit = player:GetAttribute("Light") or player:GetAttribute("Film")
+			local camera = player:GetAttribute("Hand") == "camera"
+			if workspace:GetAttribute("Calm") then
+				-- ефір: учимо лише знімати
+				if not lit then
+					Story.hint(if keyboard then "[F] Увімкни камеру" else "Увімкни камеру")
+				else
+					Story.hint("Підійди ближче й тримай камеру рівно", "shot")
+				end
+				nextAt = now + 14
+				continue
+			end
 			local near = World.monsterDist
 			if World.state == "chase" and near < 80 then
 				said = Story.hint("Вона женеться! Ховайся в шафу: там вона тебе не дістане", "chase")
@@ -171,8 +183,9 @@ local function watchHints()
 				said = Story.hint("Вона придивляється. Погаси світло й зайди за стіну", "alert")
 			elseif near < 55 then
 				said = Story.hint("Вона близько. Присядь і вимкни ліхтарик", "near")
-			elseif not player:GetAttribute("Light") and not player:GetAttribute("Film") then
-				said = Story.hint(if keyboard then "[F] Увімкни ліхтарик" else "Увімкни ліхтарик", "light")
+			elseif not lit then
+				local what = if camera then "Увімкни камеру" else "Увімкни ліхтарик"
+				said = Story.hint(if keyboard then "[F] " .. what else what, "light")
 			end
 			if not said and not workspace:GetAttribute("MapFound") then
 				said = Story.hint("Знайди мапу: вона світиться блакитним", "findmap")

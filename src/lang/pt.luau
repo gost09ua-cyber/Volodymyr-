@@ -195,14 +195,19 @@ A câmera enxerga no escuro e não ilumina, mas gasta mais bateria
 Ano 2000. Um programa noturno recebe uma carta sem assinatura
 «O hospital está fechado desde 1980. Filmem a ala 13»
 «E não desçam ao porão»
+Filmem a reportagem: {1}
+Filmar
+Ligue a câmera
+Chegue mais perto e segure a câmera firme
+Porão
+A LUZ APAGOU! AS PORTAS FECHARAM!
+O porão está aberto...
 Plaquetas
 Gás
-PARTE 1: TURNO DA NOITE
-1998. Hospital «Porto Calmo».
-Em uma noite, todos os pacientes da Ala 13 sumiram.\nA enfermeira Vira estava de plantão. Nunca foi encontrada.
-Ontem você recebeu uma carta sem assinatura.\nDentro, uma foto antiga do hospital e três palavras:
-«VOLTE POR NÓS»
-As portas se fecharam atrás de você.\nLigue a luz. Descubra a verdade. Saia daqui.
+PARTE 1: TRANSMISSÃO NOTURNA
+Ano 2000. Gravamos um programa noturno sobre fantasmas.\nNós mesmos não acreditamos neles.
+Ontem chegou ao estúdio uma carta sem assinatura:
+A luz vem da nossa van.\nAlgumas tomadas e vamos para casa.
 Diário de Vira, 3 de outubro
 O doutor Kryvenko diz que o gás só os ajuda a dormir. Mas a Ala 13 dorme há três dias. E todos têm o mesmo sonho: uma escada para baixo.
 Registro da cirurgia
@@ -210,38 +215,46 @@ Experimento «Silêncio». Dormindo, os pacientes falam com uma voz do porão. E
 Última carta de Vira
 Não durmo mais. Quando alguém se levanta, eu o coloco de volta na cama. Não é maldade. Alguém precisa vigiar para que não desçam.
 Escrito embaixo de uma cama da Ala 13
-Éramos treze. Doze dormiram. Um saiu. Ela ainda procura o décimo terceiro.
+Éramos treze. Doze adormeceram. O décimo terceiro desceu. Desde então ele escreve cartas e espera quem virá.
 Fita {1}. Doutor Kryvenko
 Primeira gravação. Eles falaram de novo à noite. Todos juntos. Com uma só voz. Ela me chamou pelo nome.
 Sétima gravação. Vira respirou o gás e não me reconhece mais. Ela só nota luz e passos. No escuro e em silêncio dá para passar ao lado dela.
-Última gravação. Tranquei o porão. Se um dia o gás for cortado, aquilo vai acordar. Perdoe-me, Vira. Cuide deles.
+Última gravação, 1980. Tranquei Vira no porão junto com aquilo. Só a energia abre a tranca, por isso quebrei o gerador. Não o consertem.
 Fitas: {1}
+DIRETOR
+Ouço vocês bem. Gravem algumas tomadas enquanto há luz.
+Valeu a tomada! Quem está pisando forte lá em cima?
+Bonito. Só não respirem assim no microfone. São vocês, né?..
+Parem, estou rebobinando. Havia alguém atrás de vocês. Filmem o porão e vamos embora.
+Quem está batendo? Saiam! Saiam ago...
+RÁDIO
+Kshhh... não liguem... kshhh... o gerador...
+VOZ DE BAIXO
+Isso... Mais um pouco de luz...
 ALTO-FALANTE
-Ligando o gerador. Funcionários, fiquem no lugar.
-PASSOS NO ESCURO
-O turno da noite começou...
-Atenção. Pacientes, voltem para as camas.
+Energia ligada. A tranca do porão está aberta.
+VIRA
+Por vinte anos segurei esta porta. Quem a abriu?
 VOZ DE MULHER
 Não toque nas válvulas... por favor...
-VOZ DE BAIXO
 Obrigado.
-VIRA
-Décimo terceiro... É você?
+Décimo terceiro... Por que você os chamou?
 DOZE VOZES
 Somos doze de novo. Só falta você.
 PASTA DO DIRETOR
-Lista da Ala 13. O último nome é o seu.
+Uma pilha de cartas iguais: «Filmem a ala 13». A última foi escrita hoje.
 NÃO DEIXE ELE SAIR!
 ESCURIDÃO
 A PORTA VERMELHA
 DOZE PLAQUETAS
-Amanhece. Pela primeira vez em anos o hospital está em silêncio.
-Na pasta do diretor está a lista da Ala 13.\nDoze nomes riscados. O décimo terceiro: {name}.
-Vira não estava te caçando.\nEla não queria que você descesse ao porão.
-Mas o gás foi fechado. E bem abaixo do hospital\numa porta se abre lentamente.
+Amanhece. A van está vazia.\nNo banco há uma fita com a nossa transmissão.
+A fita mostra: Vira sempre ficava entre nós e o porão.\nEla não caçava. Ela não nos deixava descer.
+E a carta não veio pelo correio.\nFoi escrita lá dentro. Para que alguém ligasse a energia.
+No verso está a lista da Ala 13.\nO décimo terceiro nome foi acrescentado com tinta fresca: {name}.
 CONTINUA\nPARTE 2: O PORÃO
 Uma mão fria ajeita seu cobertor.
 «Durma, décimo terceiro. Lá embaixo não vão te ter».
+Em uma semana, outro programa receberá uma carta sem assinatura.
 NÃO OLHE PARA TRÁS
 EU TE VEJO
 OLHE PARA TRÁS

@@ -195,6 +195,13 @@ Kamera sheh në errësirë pa dritë, por e harxhon baterinë më shpejt
 Viti 2000. Një emision nate merr një letër pa firmë
 «Spitali është mbyllur që nga 1980. Filmoni pavijonin 13»
 «Dhe mos zbritni në bodrum»
+Filmoni reportazhin: {1}
+Filmo
+Ndize kamerën
+Afrohu dhe mbaje kamerën drejt
+Bodrumi
+DRITA U FIK! DYERT U MBYLLËN!
+Bodrumi është hapur...
 Etiketat
 Gazi
 ]==]

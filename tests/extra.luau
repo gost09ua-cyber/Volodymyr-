@@ -1,5 +1,5 @@
 --!nocheck
--- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | bag | turns
+-- Окремі сценарії: tests/extra scares | teleport | reserved | leave | closet | floors | dolls | buttons | admin | bag | turns | show
 local process = require("@lune/process")
 local Mock = require("./mock")
 local V3 = require("@lune/roblox").Vector3
@@ -33,6 +33,10 @@ local function run(sec, fn)
 	return false
 end
 local Match = server.require(Mock.serverTree:FindFirstChild("Match"))
+local Config = server.require(rs.Shared.Config)
+if table.find({ "dolls", "bag", "turns", "buttons", "closet", "floors", "scares" }, what) then
+	Config.Show = false -- одразу темрява: ефір перевіряє сценарій show
+end
 local function onPad(p, dz)
 	p.Character.HumanoidRootPart.CFrame = Mock.CFrame.new(118, 3, -457 + dz)
 end
@@ -148,6 +152,8 @@ elseif what == "bag" then
 	run(20)
 	local rec = m.records[p]
 	local hud = p.PlayerGui.Hud
+	assert(rec.hand == "camera", "камера має бути в руках")
+	m:setHand(p, "light")
 	m:toggleLight(p)
 	assert(rec.light and not rec.film and m:targets()[1].light, "ліхтарик не світить")
 	m:setHand(p, "camera")
@@ -172,6 +178,79 @@ elseif what == "bag" then
 	assert(hud.Bag.Visible)
 	hud.Tools.Settings.Activated:Fire()
 	assert(hud.Settings.Visible and not hud.Bag.Visible, "два вікна одразу")
+elseif what == "show" then
+	-- ефір: світло й тиша, кадри, люк останнім, темрява; Віра виходить лише після генератора
+	local p = Mock.addPlayer("A")
+	Mock.localPlayer = p
+	Mock.service("Players").LocalPlayer = p
+	local client = Mock.context(false)
+	client.client = true
+	Mock.task.spawn(function()
+		client.load(Mock.clientTree)
+	end)
+	table.insert(contexts, client)
+	local ws, cam = Mock.service("Workspace"), Mock.service("Workspace").CurrentCamera
+	for _, quick in { false, true } do
+		p:SetAttribute("InMatch", nil)
+		local m = Match.new(function() end, 2, 1, quick)
+		m:add(p)
+		run(30)
+		local rec, root = m.records[p], p.Character.HumanoidRootPart
+		assert(m.calm and ws:GetAttribute("Calm") and #m.lost == 0, "ефір не почався")
+		for _, l in m.map.lamps do
+			assert(l:GetAttribute("On"), "лампа не горить")
+		end
+		local gate = m.map.doors.Exit.slab.Position.Y
+		assert(gate > 12, "брама зачинена під час ефіру")
+		local last = m.shots[#m.shots]
+		local function film(s, sec)
+			root.CFrame = Mock.CFrame.lookAt(s.pos + V3.new(0, 0, 8), s.pos)
+			cam.CFrame = root.CFrame
+			run(sec)
+		end
+		m:toggleLight(p)
+		assert(rec.film and not Mock.service("Lighting").NightVision.Enabled, "при світлі нічна зйомка зайва")
+		if not quick then
+			film(last, 6)
+			assert(not last.done, "люк знято раніше за інші кадри")
+			root.CFrame = Mock.CFrame.lookAt(m.shots[1].pos + V3.new(0, 0, 8), m.shots[1].pos + V3.new(0, 0, 20))
+			run(6)
+			assert(not m.shots[1].done, "знято спиною")
+			film(m.shots[1], 2)
+			assert(p:GetAttribute("Shot") and p.PlayerGui.Hud.Match.Film.Bar.Visible, "немає смужки зйомки")
+			for i = 1, 3 do
+				film(m.shots[i], 10)
+				assert(m.shots[i].done, `кадр {i} не знято`)
+			end
+		end
+		assert(m.calm and not m.monster and rec.battery == 100)
+		film(last, 5)
+		assert(last.done, "люк не знято")
+		run(9)
+		assert(not m.calm and not ws:GetAttribute("Calm") and #m.lost == m.plan.Fuses, "темрява не настала")
+		assert(m.map.doors.Exit.slab.Position.Y < 5, "брама не впала")
+		assert(Mock.service("Lighting").NightVision.Enabled, "камера не перейшла на нічну зйомку")
+		run(60)
+		assert(not m.monster, "вона вийшла до генератора")
+		m:powerOn()
+		run(m.diff.Release - 2)
+		assert(not m.monster, "вона вийшла зарано")
+		run(4)
+		assert(m.monster and not m.folder:FindFirstChild("LockLamp", true), "підвал не відчинився")
+		m:destroy()
+		run(1)
+		assert(ws:GetAttribute("Shots") == nil)
+	end
+	-- нічого не робимо: світло гасне саме, а згодом вона виб'є люк
+	Config.ShowTime = 20
+	local m = Match.new(function() end, 3)
+	p:SetAttribute("InMatch", nil)
+	m:add(p)
+	run(22)
+	assert(not m.calm)
+	m.records[p].safeUntil = math.huge
+	run(m.diff.Delay + 2)
+	assert(m.monster, "без генератора вона не виходить ніколи")
 elseif what == "turns" then
 	-- вона ганяється за всіма по черзі, а на легших рівнях втомлюється й іде
 	local a, b = Mock.addPlayer("A"), Mock.addPlayer("B")

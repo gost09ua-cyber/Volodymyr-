@@ -195,6 +195,13 @@ Kaamera näeb pimedas ega valgusta, kuid kulutab akut kiiremini
 Aasta 2000. Öine telesaade saab allkirjata kirja
 «Haigla on suletud alates 1980. aastast. Filmige palatit 13»
 «Ja ärge minge keldrisse»
+Filmige reportaaž: {1}
+Filmi
+Lülita kaamera sisse
+Mine lähemale ja hoia kaamerat paigal
+Kelder
+TULED KUSTUSID! UKSED ON SULETUD!
+Kelder on avatud...
 Sildid
 Gaas
 ]==]

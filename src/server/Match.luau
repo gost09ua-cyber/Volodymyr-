@@ -14,6 +14,7 @@ local MapBuilder = require(script.Parent.MapBuilder)
 local Props = require(script.Parent.Props)
 local Monster = require(script.Parent.Monster)
 local Mannequins = require(script.Parent.Mannequins)
+local Show = require(script.Parent.Show)
 
 local Match = {}
 Match.__index = Match
@@ -34,8 +35,8 @@ local function humanoidOf(player)
 	return char and char:FindFirstChildOfClass("Humanoid")
 end
 
--- party — розмір команди: від нього залежить, скільки роботи (Config.Plan)
-function Match.new(onDone, level, party)
+-- party — розмір команди: від нього залежить, скільки роботи (Config.Plan); quick — «ще раз»: знімаємо лише люк
+function Match.new(onDone, level, party, quick)
 	if type(level) ~= "number" or not Config.Difficulty[level] then
 		level = Config.DefaultDifficulty
 	end
@@ -71,6 +72,9 @@ function Match.new(onDone, level, party)
 		exitOpening = false,
 		exitOpen = false,
 		clock = 0,
+		quick = quick == true,
+		calm = false, -- іде ефір: світло, без монстра (Show.luau)
+		nightAt = 0, -- коли згасло світло
 	}, Match)
 
 	local folder = Instance.new("Folder")
@@ -88,12 +92,16 @@ function Match.new(onDone, level, party)
 	self:wireObjectives()
 	self:wireClosets()
 	self:wirePortals()
-	self:setLamps(0.16)
-	self:startChapter(1)
-
+	Show.build(self)
 	workspace:SetAttribute("Difficulty", level)
 	folder.Parent = workspace
 	Match.current = self
+	if Config.Show then
+		Show.start(self)
+	else
+		self:setLamps(0.16)
+		self:startChapter(1)
+	end
 
 	table.insert(self.conns, RunService.Heartbeat:Connect(function(dt)
 		if self.running then
@@ -118,7 +126,7 @@ function Match:add(player)
 		mode = "walk",
 		light = false, -- світить ліхтарик: вона його бачить
 		film = false, -- знімає камера: бачить у темряві, але не світить
-		hand = "light",
+		hand = "camera", -- ми телевізійники: у руках стара камера, ліхтарик у рюкзаку
 		closet = nil,
 		safeUntil = self.clock + 5,
 		busy = false,
@@ -665,6 +673,9 @@ function Match:startChapter(n)
 	elseif n == 5 then
 		self:openDoor("Bolt") -- короткий шлях із палати 13 назад до сходів і виходу
 	end
+	if n > 2 then
+		self:broadcast("Event", "Scene" .. n, START) -- після кожного завдання в лікарні щось міняється
+	end
 	if n > 1 then
 		self:broadcast("Msg", `РОЗДІЛ {n} · {Story.Chapters[n]}`, "good")
 		self:revive()
@@ -721,7 +732,8 @@ function Match:powerOn()
 		end
 	end
 	self:broadcast("Event", "Power", gen.panel.Position)
-	self:radio("Power")
+	self:radio("Power") -- струм відмикає замки підвалу
+	self.freeAt = self.clock + self.diff.Release
 	self:startChapter(2)
 end
 
@@ -820,7 +832,7 @@ function Match:wireObjectives()
 	local gen = map.generator
 	local genPrompt = Props.prompt(gen.panel, "Вставити запобіжники", "Генератор", 1.5)
 	self:onPrompt(genPrompt, function(player)
-		if self.power or self.warm then
+		if self.calm or self.power or self.warm then
 			return
 		end
 		if team.fuses == 0 then
@@ -961,7 +973,7 @@ function Match:wireObjectives()
 	local exit = map.doors.Exit
 	local exitPrompt = Props.prompt(exit.lock, "Відімкнути", "Вихід", 3)
 	self:onPrompt(exitPrompt, function(player)
-		if self.exitOpening then
+		if self.calm or self.exitOpening then
 			return
 		end
 		local missing = {}
@@ -1049,6 +1061,16 @@ function Match:pushState()
 	local function add(text, done)
 		table.insert(list, { text = text, done = done and true or false })
 	end
+	if self.calm then
+		add(`Зніміть сюжет: {Show.done(self)}/{#self.shots}`)
+		for _, s in self.shots do
+			if s.done or Show.open(self, s) then
+				add(`Зняти → {s.label}`, s.done)
+			end
+		end
+		self:broadcast("State", { objectives = list, final = false, steps = self.steps, items = {}, goals = self:goals(), places = if self.mapFound then self:places() else {} })
+		return
+	end
 	add(`РОЗДІЛ {self.chapter}/5 · {Story.Chapters[self.chapter]}`, false)
 	if not self.mapFound then
 		add("Знайди мапу: вона в одній із кімнат поблизу")
@@ -1112,6 +1134,14 @@ function Match:goals()
 	-- main: точно відомо, куди йти, тож позначку видно просто в кімнаті. Для схованих речей — лише кімната
 	local function mark(kind, pos, where, main)
 		table.insert(out, { kind = kind, x = pos.X, z = pos.Z, where = where, main = main })
+	end
+	if self.calm then
+		for _, s in self.shots do
+			if Show.open(self, s) then
+				mark("shot", s.pos, s.label, true)
+			end
+		end
+		return out
 	end
 	if not self.mapFound then
 		mark("map", MapBuilder.center(ROOMS[self.mapRoom]), self.mapRoom)
@@ -1323,9 +1353,10 @@ function Match:spawnMonster()
 			self:broadcast("Event", name, pos)
 		end,
 	}, self.diff)
+	self.openHatch()
 	self:radio("Awake")
 	self:broadcast("Event", "Awake", root.Position)
-	self:broadcast("Msg", "Ти більше не один тут...", "bad")
+	self:broadcast("Msg", "Підвал відчинено...", "bad")
 end
 
 function Match:caught(rec, kind)
@@ -1362,9 +1393,14 @@ end
 -- ===== головний цикл =====
 function Match:step(dt)
 	self.clock += dt
-	self:stepTimers(dt)
-	if not self.monster and (self.clock > self.diff.Delay or self:progress() >= self.diff.Early) then
-		self:spawnMonster()
+	if self.calm then
+		Show.step(self, dt)
+	else
+		self:stepTimers(dt)
+		-- вона виходить, коли струм відімкне підвал. А якщо довго не лагодити — виб'є люк сама
+		if not self.monster and self.clock > (self.freeAt or self.nightAt + self.diff.Delay) then
+			self:spawnMonster()
+		end
 	end
 	for player, rec in self.records do
 		local root = rootOf(player)
@@ -1395,7 +1431,7 @@ function Match:step(dt)
 				rec.stamina = math.min(100, rec.stamina + Config.StaminaRegen * dt)
 			end
 			-- батарейка
-			if rec.light or rec.film then
+			if (rec.light or rec.film) and not self.calm then
 				rec.battery = math.max(0, rec.battery - (if rec.film then Config.CameraDrain else Config.BatteryDrain) * dt)
 				if rec.battery <= 0 then
 					self:setLight(rec, false)
@@ -1527,7 +1563,7 @@ function Match:destroy()
 	end
 	table.clear(self.records)
 	self.folder:Destroy()
-	for _, name in { "MapFound", "Difficulty", "Power", "Final", "DoorRed", "DoorBlue", "DoorBolt", "DoorExit" } do
+	for _, name in { "MapFound", "Difficulty", "Power", "Final", "DoorRed", "DoorBlue", "DoorBolt", "DoorExit", "Calm", "Shots" } do
 		workspace:SetAttribute(name, nil)
 	end
 	Match.current = nil

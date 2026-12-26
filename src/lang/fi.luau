@@ -195,6 +195,13 @@ Kamera näkee pimeässä eikä valaise, mutta kuluttaa akkua nopeammin
 Vuosi 2000. Yöohjelma saa allekirjoittamattoman kirjeen
 «Sairaala on ollut suljettu vuodesta 1980. Kuvatkaa osasto 13»
 «Älkääkä menkö kellariin»
+Kuvatkaa juttu: {1}
+Kuvaa
+Käynnistä kamera
+Mene lähemmäs ja pidä kamera vakaana
+Kellari
+VALOT SAMMUIVAT! OVET OVAT KIINNI!
+Kellari on auki...
 Laatat
 Kaasu
 ]==]

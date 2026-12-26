@@ -195,6 +195,13 @@ Kamera redz tumsā un nespīd, bet ātrāk tērē bateriju
 2000. gads. Nakts raidījums saņem neparakstītu vēstuli
 «Slimnīca slēgta kopš 1980. gada. Nofilmējiet 13. palātu»
 «Un nekāpiet pagrabā»
+Nofilmējiet sižetu: {1}
+Filmēt
+Ieslēdz kameru
+Pieej tuvāk un turi kameru mierīgi
+Pagrabs
+GAISMA NODZISA! DURVIS AIZVĒRTAS!
+Pagrabs ir atvērts...
 Birkas
 Gāze
 ]==]

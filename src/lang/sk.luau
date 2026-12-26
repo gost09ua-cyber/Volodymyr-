@@ -195,6 +195,13 @@ Kamera vidí v tme a nesvieti, ale rýchlejšie vybíja batériu
 Rok 2000. Nočná televízna šou dostáva list bez podpisu
 «Nemocnica je zatvorená od roku 1980. Nakrúťte izbu 13»
 «A nechoďte do pivnice»
+Natočte reportáž: {1}
+Natočiť
+Zapni kameru
+Choď bližšie a drž kameru rovno
+Pivnica
+SVETLO ZHASLO! DVERE SÚ ZATVORENÉ!
+Pivnica je otvorená...
 Štítky
 Plyn
 ]==]

@@ -195,14 +195,19 @@ La cámara ve en la oscuridad y no da luz, pero gasta más batería
 Año 2000. Un programa nocturno recibe una carta sin firma
 «El hospital está cerrado desde 1980. Grabad la sala 13»
 «Y no bajéis al sótano»
+Grabad el reportaje: {1}
+Grabar
+Enciende la cámara
+Acércate y mantén la cámara firme
+Sótano
+¡SE FUE LA LUZ! ¡LAS PUERTAS SE HAN CERRADO!
+El sótano está abierto...
 Placas
 Gas
-PARTE 1: TURNO DE NOCHE
-1998. Hospital «Puerto Tranquilo».
-En una noche desaparecieron todos los pacientes de la Sala 13.\nEstaba de guardia la enfermera Vira. Nunca la encontraron.
-Ayer recibiste una carta sin firma.\nDentro, una foto vieja del hospital y tres palabras:
-«VUELVE POR NOSOTROS»
-Las puertas se cerraron tras de ti.\nEnciende la luz. Descubre la verdad. Sal de aquí.
+PARTE 1: EMISIÓN NOCTURNA
+Año 2000. Grabamos un programa nocturno sobre fantasmas.\nNosotros no creemos en ellos.
+Ayer llegó al estudio una carta sin firma:
+La luz viene de nuestra furgoneta.\nUnas tomas y a casa.
 Diario de Vira, 3 de octubre
 El doctor Kryvenko dice que el gas solo les ayuda a dormir. Pero la Sala 13 lleva tres días dormida. Y todos ven el mismo sueño: una escalera hacia abajo.
 Registro del quirófano
@@ -210,38 +215,46 @@ Experimento «Silencio». Dormidos, los pacientes hablan con una voz del sótano
 Última carta de Vira
 Ya no duermo. Cuando alguien se levanta, lo devuelvo a su cama. No es maldad. Alguien debe vigilar para que no bajen.
 Escrito bajo una cama de la Sala 13
-Éramos trece. Doce se durmieron. Uno salió. Ella aún busca al decimotercero.
+Éramos trece. Doce se durmieron. El decimotercero bajó. Desde entonces escribe cartas y espera a que alguien venga.
 Cinta {1}. Doctor Kryvenko
 Primera grabación. Anoche hablaron otra vez. Todos juntos. Con una sola voz. Me llamó por mi nombre.
 Séptima grabación. Vira respiró el gas y ya no me reconoce. Solo nota la luz y los pasos. A oscuras y en silencio puedes pasar a su lado.
-Última grabación. Cerré el sótano. Si algún día cortan el gas, despertará. Perdóname, Vira. Cuida de ellos.
+Última grabación, 1980. Encerré a Vira en el sótano junto a eso. Solo la corriente abre la cerradura, así que rompí el generador. No lo reparéis.
 Cintas: {1}
+DIRECTOR
+Os oigo bien. Grabad unas tomas mientras haya luz.
+¡Toma lista! ¿Quién da esos pisotones arriba?
+Bonito. Pero no respiréis así en el micrófono. Sois vosotros, ¿no?..
+Parad, rebobino. Había alguien detrás de vosotros. Grabad el sótano y nos vamos.
+¿Quién llama? ¡Salid! ¡Salid ahora mis...
+WALKIE-TALKIE
+Kshhh... no encendáis... kshhh... el generador...
+VOZ DE ABAJO
+Sí... Un poco más de luz...
 ALTAVOZ
-Arranque del generador. El personal debe quedarse en su sitio.
-PASOS EN LA OSCURIDAD
-El turno de noche ha empezado...
-Atención. Los pacientes deben volver a sus camas.
+Hay corriente. La cerradura del sótano está abierta.
+VIRA
+Veinte años sujeté esta puerta. ¿Quién la ha abierto?
 VOZ DE MUJER
 No toques las válvulas... te lo ruego...
-VOZ DE ABAJO
 Gracias.
-VIRA
-Decimotercero... ¿Eres tú?
+Decimotercero... ¿Por qué los llamaste?
 DOCE VOCES
 Volvemos a ser doce. Solo faltas tú.
 CARPETA DEL DIRECTOR
-Lista de la Sala 13. El último nombre es el tuyo.
+Un montón de cartas iguales: «Grabad la sala 13». La última se escribió hoy.
 ¡NO LO DEJES SALIR!
 OSCURIDAD
 LA PUERTA ROJA
 DOCE PLACAS
-Amanece. Por primera vez en años, el hospital calla.
-En la carpeta del director está la lista de la Sala 13.\nDoce nombres tachados. El decimotercero: {name}.
-Vira no te cazaba.\nNo quería que bajaras al sótano.
-Pero el gas está cerrado. Y muy por debajo del hospital\nse abre lentamente una puerta.
+Amanece. La furgoneta está vacía.\nEn el asiento hay una cinta con nuestra emisión.
+En la cinta se ve: Vira siempre se ponía entre nosotros y el sótano.\nNo cazaba. No nos dejaba bajar.
+Y la carta no llegó por correo.\nLa escribieron ahí dentro. Para que alguien diera la corriente.
+Detrás está la lista de la Sala 13.\nEl decimotercer nombre está añadido con tinta fresca: {name}.
 CONTINUARÁ\nPARTE 2: EL SÓTANO
 Una mano fría te arropa.
 «Duerme, decimotercero. Abajo no te tendrán».
+En una semana, otro programa recibirá una carta sin firma.
 NO TE GIRES
 TE VEO
 GÍRATE

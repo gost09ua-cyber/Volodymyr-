@@ -29,6 +29,9 @@ local function viewfinder()
 	end
 	local rec = Hud.text({ Name = "Rec", Text = "● REC", TextColor3 = C(255, 50, 40), Size = UDim2.fromScale(0.09, 0.05), Position = UDim2.fromScale(0.43, 0.175) }, film)
 	local clock = Hud.text({ Name = "Clock", Text = "", TextColor3 = C(220, 255, 220), Size = UDim2.fromScale(0.09, 0.05), Position = UDim2.fromScale(0.52, 0.175) }, film)
+	-- скільки вже знято для сюжету
+	local bar = make("Frame", { Name = "Bar", Size = UDim2.fromScale(0.3, 0.014), Position = UDim2.fromScale(0.35, 0.7), BackgroundColor3 = C(20, 24, 20), BackgroundTransparency = 0.4, BorderSizePixel = 0, Visible = false }, film)
+	local fill = make("Frame", { Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = C(255, 60, 48), BorderSizePixel = 0 }, bar)
 	local lines = {}
 	for i = 1, 7 do
 		lines[i] = make("Frame", { Name = "Line", Size = UDim2.new(1, 0, 0, i % 3 + 1), BackgroundColor3 = C(210, 255, 215), BackgroundTransparency = 0.9, BorderSizePixel = 0 }, film)
@@ -41,6 +44,13 @@ local function viewfinder()
 		end
 		shot += dt
 		rec.TextTransparency = if shot % 1 < 0.6 then 0 else 1
+		local done = player:GetAttribute("Shot")
+		bar.Visible = done ~= nil
+		if done then
+			fill.Size = UDim2.fromScale(fill.Size.X.Scale + (done - fill.Size.X.Scale) * math.min(1, dt * 8), 1)
+		else
+			fill.Size = UDim2.fromScale(0, 1)
+		end
 		clock.Text = string.format("%02d:%02d", shot // 60 % 60, shot % 60)
 		for i, l in lines do
 			l.Position = UDim2.fromScale(0, if i == 1 then shot * 0.16 % 1 else math.random())
